@@ -31,7 +31,7 @@ export function SearchShelf({ hotspots, found, questionsDone, urgent, onSearch }
   const [message, setMessage] = useState<{ id: string; text: string; kind: Hotspot['kind'] | 'stuck' } | null>(null)
 
   return (
-    <section aria-labelledby="search-title" className={`rounded-2xl border-2 p-4 ${urgent ? 'border-amber bg-ink/95' : 'border-white/10 bg-ink/90'} shadow-lg`}>
+    <section aria-labelledby="search-title" className={`rounded-[28px] border-2 p-4 ${urgent ? 'border-amber bg-ink/95' : 'border-white/10 bg-ink/90'} shadow-lg`}>
       <h2 id="search-title" className="flex items-center gap-2 font-display text-lg">
         <Search size={20} aria-hidden /> Search the room
       </h2>
@@ -91,7 +91,7 @@ function HotspotButton({ h, searched, onClick }: { h: Hotspot; searched: boolean
           const ok = onClick()
           void controls.start(ok ? { rotate: [0, -6, 6, -3, 0], scale: [1, 1.06, 1] } : { x: [0, -6, 6, -4, 4, 0] }, { duration: 0.4 })
         }}
-        className={`relative flex min-h-[84px] w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-center text-sm font-bold transition-[background-color,border-color] duration-150 ${
+        className={`relative flex min-h-[84px] w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-center text-sm font-bold transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] ${
           searched ? 'border-[#3f9a5d]/60 bg-mint/10 text-mist' : 'border-white/15 bg-white/5 text-white hover:border-amber hover:bg-amber/10'
         }`}
         aria-label={`${h.label}${searched ? ' (searched)' : ''}`}

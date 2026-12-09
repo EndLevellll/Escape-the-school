@@ -78,8 +78,11 @@ p, li { text-wrap: pretty; }
   transition-duration: 120ms;
   transition-timing-function: ease-out;
 }
-.btn-game:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--btn-edge), 0 14px 22px rgb(0 0 0 / 0.4); }
-.btn-game:active { transform: translateY(4px) scale(0.98); box-shadow: 0 2px 0 var(--btn-edge), 0 4px 8px rgb(0 0 0 / 0.3); }
+/* Lift on hover only where there is a real mouse, so buttons don't stay lifted after a tap on phones. */
+@media (hover: hover) and (pointer: fine) {
+  .btn-game:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--btn-edge), 0 14px 22px rgb(0 0 0 / 0.4); }
+  }
+.btn-game:not(:disabled):active { transform: translateY(4px) scale(0.98); box-shadow: 0 2px 0 var(--btn-edge), 0 4px 8px rgb(0 0 0 / 0.3); }
 .btn-game:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .btn-game.ghost {
   --btn-bg: var(--color-ink-2);

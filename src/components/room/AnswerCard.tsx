@@ -140,7 +140,7 @@ export function AnswerCard({ question, onCorrect, onWrong, onHint, onSay, filled
                 disabled={!next}
                 onClick={revealHint}
                 aria-label={`Hint ${i + 1}: ${name}${shown ? ' (shown below)' : next ? '' : ' (open the previous hint first)'}`}
-                className={`relative min-h-[40px] rounded-lg border-2 px-3 text-sm font-extrabold transition-[background-color,transform,border-color] duration-150 active:scale-95 ${
+                className={`relative min-h-[44px] rounded-lg border-2 px-3 text-sm font-extrabold transition-[background-color,transform,border-color] duration-150 active:scale-95 ${
                   shown
                     ? 'border-[#3f9a5d] bg-mint/50 text-[#1f4f2f]'
                     : next

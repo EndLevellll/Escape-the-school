@@ -126,7 +126,7 @@ function HousePicker({ onPick, onClose }: { onPick: (h: HouseId) => void; onClos
       className="fixed inset-0 z-50 grid place-items-center bg-ink/80 p-4 backdrop-blur-sm"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      exit={{ opacity: 0, transition: { duration: 0.15 } }}
       onClick={onClose}
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
@@ -135,14 +135,14 @@ function HousePicker({ onPick, onClose }: { onPick: (h: HouseId) => void; onClos
         aria-modal="true"
         aria-labelledby="house-title"
         className="paper relative w-full max-w-lg p-6 pt-8"
-        initial={{ y: 30, scale: 0.96 }}
-        animate={{ y: 0, scale: 1 }}
-        exit={{ y: 20, scale: 0.96 }}
+        initial={{ opacity: 0, y: 24, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.15 } }}
         transition={springs.gentle}
         onClick={(e) => e.stopPropagation()}
       >
         <span className="tape" aria-hidden />
-        <button type="button" onClick={onClose} className="absolute right-3 top-3 rounded-full p-2 hover:bg-paper-ink/10" aria-label="Close">
+        <button type="button" onClick={onClose} className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full transition-[background-color,transform] duration-150 hover:bg-paper-ink/10 active:scale-95" aria-label="Close">
           <X size={20} aria-hidden />
         </button>
         <h2 id="house-title" className="font-display text-2xl">Which house are you in?</h2>
@@ -156,7 +156,7 @@ function HousePicker({ onPick, onClose }: { onPick: (h: HouseId) => void; onClos
                 type="button"
                 autoFocus={i === 0}
                 onClick={() => onPick(h.id)}
-                className="flex items-center gap-3 rounded-xl border-4 bg-white px-3 py-3 text-left font-display text-lg shadow transition-transform hover:-translate-y-0.5 focus-visible:outline-4 focus-visible:outline-offset-2 sm:flex-col sm:text-center"
+                className="flex min-h-[60px] items-center gap-3 rounded-xl border-4 bg-white px-3 py-3 text-left font-display text-lg shadow-[0_1px_2px_rgb(0_0_0/0.12),0_6px_14px_rgb(0_0_0/0.12)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgb(0_0_0/0.14),0_10px_20px_rgb(0_0_0/0.16)] active:translate-y-0 active:scale-[0.97] focus-visible:outline-4 focus-visible:outline-offset-2 sm:flex-col sm:text-center"
                 style={{ borderColor: h.color, outlineColor: h.color }}
               >
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white" style={{ background: h.color }}>
