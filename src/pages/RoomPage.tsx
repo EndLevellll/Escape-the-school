@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Check, KeyRound, Sparkles } from 'lucide-react'
 import { levels } from '../data/levels'
-import { kevinTaunts } from '../data/story'
+import { houseTaunts, kevinTaunts } from '../data/story'
+import { houseName } from '../data/school'
 import { Hud } from '../components/hud/Hud'
 import { Dialog } from '../components/ui/Dialog'
 import { RoomScene } from '../components/room/RoomScene'
@@ -74,7 +75,9 @@ export function RoomPage() {
     if (reaction) return say(reaction)
     // Otherwise threat goes up in the reducer; Mr. Kevin shows up once he's close enough
     const nextBand = threatBand(state.threat + 18)
-    if (isCafe || nextBand >= 1) say(kevinTaunts[Math.floor(Math.random() * kevinTaunts.length)])
+    const house = houseName(state.house)
+    const pool = house ? [...kevinTaunts, ...houseTaunts(house)] : kevinTaunts
+    if (isCafe || nextBand >= 1) say(pool[Math.floor(Math.random() * pool.length)])
   }
 
   return (

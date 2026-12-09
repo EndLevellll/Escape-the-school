@@ -24,6 +24,15 @@ export const kevinTaunts = [
   ...school.catchphrases,
 ]
 
+/** Extra lines once Mr. Kevin knows the player's house. */
+export function houseTaunts(house: string) {
+  return [
+    `That's a house point off for the ${house}.`,
+    `The ${house} are counting on you. Apparently.`,
+    `I'll be telling the ${house} about this.`,
+  ]
+}
+
 /** Said when Mr. Kevin catches the player. */
 export const caughtLines = [
   `${school.lines.tooManyWrong} …For now, finish the question.`,

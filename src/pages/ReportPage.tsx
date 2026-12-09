@@ -4,7 +4,7 @@ import { motion } from 'motion/react'
 import { RotateCcw } from 'lucide-react'
 import { levels } from '../data/levels'
 import { endings, escapeScore } from '../data/story'
-import { school } from '../data/school'
+import { houseName, school } from '../data/school'
 import { MrKevin } from '../components/characters/MrKevin'
 import { useGame } from '../game/state'
 import { startMusic } from '../game/audio'
@@ -55,6 +55,14 @@ export function ReportPage() {
             </motion.div>
           </div>
           <p className="mt-1 font-display text-lg text-[#8a5a00]">Title earned: {ending.title}</p>
+          {houseName(state.house) && (
+            <p
+              className="mt-2 inline-block rounded-full px-3 py-1 font-display text-sm text-white"
+              style={{ background: school.houses.find((h) => h.id === state.house)?.color }}
+            >
+              {houseName(state.house)}: +{Math.max(1, Math.round(score / 10))} house points
+            </p>
+          )}
 
           <motion.ul className="mt-5 divide-y-2 divide-dashed divide-paper-ink/15" variants={stagger} initial="hidden" animate="visible">
             {levels.map((l) => (

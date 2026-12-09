@@ -70,11 +70,28 @@ export function YardScene({ time, gateOpen, shot, fit = 'contain', children }: P
       </g>
 
       {/* distant houses and trees */}
-      <rect x="880" y="560" width="160" height="90" fill={time === 0 ? '#5a4656' : '#d9c7b0'} />
-      <path d="M865 565 L960 505 L1055 565 Z" fill={time === 0 ? '#5a2a2a' : '#b5523b'} />
       {[[700, 600, 70], [780, 590, 60], [1100, 600, 80], [1180, 590, 60]].map(([x, y, r]) => (
         <circle key={x} cx={x} cy={y} r={r} fill={time === 0 ? '#1d3a2a' : '#4f8a4a'} />
       ))}
+
+      {/* the colourful climbing wall by the main entrance */}
+      <g opacity={time === 0 ? 0.55 : 1}>
+        <rect x="850" y="610" width="220" height="150" fill="#fff" />
+        {[
+          ['M850 610 L930 610 L850 690 Z', '#e53935'],
+          ['M930 610 L1010 610 L960 690 Z', '#ffc61a'],
+          ['M1010 610 L1070 610 L1070 680 Z', '#2f63c9'],
+          ['M850 690 L930 610 L960 690 L900 760 L850 760 Z', '#2f63c9'],
+          ['M960 690 L1010 610 L1070 680 L1030 760 L960 760 Z', '#e53935'],
+          ['M900 760 L960 690 L960 760 Z', '#3f8f3a'],
+          ['M1030 760 L1070 680 L1070 760 Z', '#ef7d2a'],
+        ].map(([d, c]) => (
+          <path key={d} d={d} fill={c} stroke="#fff" strokeWidth="4" />
+        ))}
+        {[[880, 640], [950, 640], [1040, 640], [900, 720], [990, 700], [1050, 730], [940, 740]].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="5" fill={(x + y) % 3 ? '#7a3fa0' : '#2b2f36'} />
+        ))}
+      </g>
 
       {/* ground: brick paving + court */}
       <rect y={GROUND_Y} width="1600" height="140" fill="url(#bricks)" />

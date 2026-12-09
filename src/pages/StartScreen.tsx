@@ -1,12 +1,13 @@
 /* Opening screen: the BIS yard at night, drawn from photos of the real school.
    One window is lit, Mr. Kevin's silhouette passes it, and his flashlight
    sweeps across the yard. The game ends in this same yard at sunrise. */
-import { motion } from 'motion/react'
-import { Play, RotateCcw } from 'lucide-react'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Fish, Flame, PawPrint, Play, RotateCcw, X } from 'lucide-react'
 import { YardScene } from '../components/scenes/YardScene'
 import { SoundToggle } from '../components/ui/SoundToggle'
 import { story } from '../data/story'
-import { school } from '../data/school'
+import { school, type HouseId } from '../data/school'
 import { BisEmblem } from '../components/school/BisEmblem'
 import { hasProgress, useGame } from '../game/state'
 import { sfx, startMusic } from '../game/audio'
@@ -16,10 +17,17 @@ export function StartScreen() {
   const { state, dispatch } = useGame()
   const saved = hasProgress(state)
 
-  const begin = (type: 'newGame' | 'continue') => {
+  const [picking, setPicking] = useState(false)
+
+  const resume = () => {
     startMusic()
     sfx.door()
-    dispatch({ type })
+    dispatch({ type: 'continue' })
+  }
+  const start = (house: HouseId) => {
+    startMusic()
+    sfx.door()
+    dispatch({ type: 'newGame', house })
   }
 
   return (
@@ -85,15 +93,15 @@ export function StartScreen() {
           >
             {saved ? (
               <>
-                <button type="button" className="btn-game pulse-ring px-10 py-4 text-2xl" onClick={() => begin('continue')}>
+                <button type="button" className="btn-game pulse-ring px-10 py-4 text-2xl" onClick={resume}>
                   <Play aria-hidden size={26} fill="currentColor" className="ml-0.5" /> Continue
                 </button>
-                <button type="button" className="btn-game ghost" onClick={() => begin('newGame')}>
+                <button type="button" className="btn-game ghost" onClick={() => setPicking(true)}>
                   <RotateCcw aria-hidden size={18} /> New game
                 </button>
               </>
             ) : (
-              <button type="button" className="btn-game pulse-ring px-12 py-5 text-3xl" onClick={() => begin('newGame')}>
+              <button type="button" className="btn-game pulse-ring px-12 py-5 text-3xl" onClick={() => setPicking(true)}>
                 <Play aria-hidden size={30} fill="currentColor" className="ml-0.5" /> Play
               </button>
             )}
@@ -101,7 +109,66 @@ export function StartScreen() {
           </motion.div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {picking && <HousePicker key="houses" onPick={start} onClose={() => setPicking(false)} />}
+      </AnimatePresence>
     </main>
+  )
+}
+
+const HOUSE_ICONS = { paw: PawPrint, flame: Flame, fish: Fish }
+
+/** Pick your house before a new game. Mr. Kevin will remember it. */
+function HousePicker({ onPick, onClose }: { onPick: (h: HouseId) => void; onClose: () => void }) {
+  return (
+    <motion.div
+      className="fixed inset-0 z-50 grid place-items-center bg-ink/80 p-4 backdrop-blur-sm"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+      onKeyDown={(e) => e.key === 'Escape' && onClose()}
+    >
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="house-title"
+        className="paper relative w-full max-w-lg p-6 pt-8"
+        initial={{ y: 30, scale: 0.96 }}
+        animate={{ y: 0, scale: 1 }}
+        exit={{ y: 20, scale: 0.96 }}
+        transition={springs.gentle}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span className="tape" aria-hidden />
+        <button type="button" onClick={onClose} className="absolute right-3 top-3 rounded-full p-2 hover:bg-paper-ink/10" aria-label="Close">
+          <X size={20} aria-hidden />
+        </button>
+        <h2 id="house-title" className="font-display text-2xl">Which house are you in?</h2>
+        <p className="mt-1 font-semibold">Every right answer earns points for your house. Mr. Kevin will know who to blame.</p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {school.houses.map((h, i) => {
+            const Icon = HOUSE_ICONS[h.icon]
+            return (
+              <button
+                key={h.id}
+                type="button"
+                autoFocus={i === 0}
+                onClick={() => onPick(h.id)}
+                className="flex items-center gap-3 rounded-xl border-4 bg-white px-3 py-3 text-left font-display text-lg shadow transition-transform hover:-translate-y-0.5 focus-visible:outline-4 focus-visible:outline-offset-2 sm:flex-col sm:text-center"
+                style={{ borderColor: h.color, outlineColor: h.color }}
+              >
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white" style={{ background: h.color }}>
+                  <Icon size={26} aria-hidden />
+                </span>
+                {h.name}
+              </button>
+            )
+          })}
+        </div>
+      </motion.div>
+    </motion.div>
   )
 }
 

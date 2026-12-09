@@ -4,6 +4,7 @@
    bald head, full dark-brown beard, thick brows, light-blue
    shirt with rolled sleeves, black knit vest, navy tie,
    TEACHER lanyard badge, wristwatch, arms crossed.
+   He carries his fancy coffee bottle, and wears a cap outdoors.
    ========================================================= */
 import { useId } from 'react'
 
@@ -15,6 +16,10 @@ interface Props {
   silhouette?: boolean
   /** Draw legs and shoes too (for hallways and the map). */
   fullBody?: boolean
+  /** His cap, which he wears outside. */
+  hat?: boolean
+  /** His fancy coffee bottle, which he carries almost everywhere. */
+  bottle?: boolean
   className?: string
   title?: string
 }
@@ -34,7 +39,7 @@ const C = {
   watch: '#2B2B30',
 }
 
-export function MrKevin({ mood = 'stern', silhouette = false, fullBody = false, className, title = 'Mr. Kevin' }: Props) {
+export function MrKevin({ mood = 'stern', silhouette = false, fullBody = false, hat = false, bottle = true, className, title = 'Mr. Kevin' }: Props) {
   const id = useId().replace(/:/g, '')
   const c = silhouette
     ? Object.fromEntries(Object.keys(C).map((k) => [k, '#0c0e1c'])) as typeof C
@@ -112,6 +117,18 @@ export function MrKevin({ mood = 'stern', silhouette = false, fullBody = false, 
       <rect x="66" y="203" width="9" height="22" rx="2" fill={c.watch} />
       <circle cx="70.5" cy="214" r="5.5" fill={silhouette ? c.watch : '#555'} stroke={silhouette ? c.watch : '#ccc'} strokeWidth="1.5" />
 
+      {/* His fancy coffee bottle, held in the tucked hand */}
+      {bottle && (
+        <g>
+          <rect x="49" y="166" width="22" height="58" rx="7" fill={silhouette ? c.vest : '#1f5f5b'} />
+          {!silhouette && <rect x="53" y="172" width="4" height="44" rx="2" fill="#fff" opacity=".25" />}
+          <rect x="49" y="186" width="22" height="5" fill={silhouette ? c.vest : '#d9a441'} />
+          <rect x="52" y="156" width="16" height="12" rx="3" fill={silhouette ? c.vest : '#d9a441'} />
+          <rect x="56" y="151" width="8" height="6" rx="2" fill={silhouette ? c.vest : '#8a6a2a'} />
+          <ellipse cx="60" cy="219" rx="9" ry="10" fill={c.skin} />
+        </g>
+      )}
+
       {/* Neck */}
       <rect x="86" y="108" width="28" height="36" rx="8" fill={c.skinShade} />
 
@@ -129,6 +146,15 @@ export function MrKevin({ mood = 'stern', silhouette = false, fullBody = false, 
         fill={c.beard}
       />
       <path d="M72 96 C76 120 86 136 100 142 C88 132 80 118 78 98 Z" fill={c.beardDark} opacity="0.6" />
+
+      {/* Flat cap, for outdoors */}
+      {hat && (
+        <g>
+          <path d="M62 54 C60 26 80 14 102 14 C126 14 142 28 140 54 Z" fill={silhouette ? c.vest : '#4a4f5c'} />
+          <path d="M66 52 C80 44 122 44 136 52 C124 60 78 60 66 52 Z" fill={silhouette ? c.vest : '#363a45'} />
+          {!silhouette && <path d="M74 30 C88 22 114 22 128 30" stroke="#5c6272" strokeWidth="3" fill="none" />}
+        </g>
+      )}
 
       {/* Face features */}
       {!silhouette && <Face mood={mood} c={c} />}

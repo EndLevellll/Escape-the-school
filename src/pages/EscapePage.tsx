@@ -58,7 +58,7 @@ export function EscapePage() {
         animate={{ left: ['-20%', '30%', '28%'] }}
         transition={{ duration: 2.4, times: [0, 0.8, 1], delay: 1.1 }}
       >
-        <MrKevin fullBody mood="shock" className="h-full" />
+        <MrKevin fullBody hat mood="shock" className="h-full" />
         <motion.p
           className="absolute -top-16 left-[70%] w-max max-w-[15rem] rounded-2xl border-[3px] border-paper-ink bg-paper px-4 py-2 font-hand text-xl text-paper-ink shadow-lg"
           initial={{ scale: 0, opacity: 0 }}

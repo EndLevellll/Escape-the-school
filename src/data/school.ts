@@ -43,9 +43,21 @@ export const school = {
    * - taunts: plays sometimes when he peeks in after a wrong answer
    * - escape: plays when you escape
    */
+  /** The school's houses. The player picks one at the start. */
+  houses: [
+    { id: 'snow-leopards', name: 'Snow Leopards', color: '#7fa6cf', icon: 'paw' },
+    { id: 'phoenixes', name: 'Phoenixes', color: '#e4572e', icon: 'flame' },
+    { id: 'piranhas', name: 'Piranhas', color: '#2fa37a', icon: 'fish' },
+  ] as const,
   voice: {
     caught: [] as string[],
     taunts: [] as string[],
     escape: [] as string[],
   },
+}
+
+export type HouseId = (typeof school.houses)[number]['id']
+
+export function houseName(id: HouseId | null) {
+  return school.houses.find((h) => h.id === id)?.name ?? null
 }

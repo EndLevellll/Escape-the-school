@@ -1,8 +1,8 @@
 /* The background of each room, drawn from photos of the real
    Bishkek International School: white walls, square ceiling lights,
    light plywood furniture, grey speckled floors, and each room's own
-   details (yellow library chairs, green ICT chairs, the E-centre's
-   wooden slats, the cafeteria's world flags…). */
+   details (yellow library chairs, green ICT chairs, E-centre 1's
+   mint chairs and brown doors, the cafeteria's world flags…). */
 import type { ReactNode } from 'react'
 import type { LevelId } from '../../game/types'
 
@@ -190,40 +190,82 @@ const SCENES: Record<LevelId, ReactNode> = {
     </g>
   ),
 
-  // History is in E-centre 1: wooden-slat wall like the building outside,
-  // a world map, a timeline, a globe and the Greek vase.
+  // History is in E-centre 1: white walls, a brown double door, a plywood
+  // cabinet with glass doors (holding the globe and the Greek vase), the
+  // learner-profile banner, an open door onto the E-centre's wooden stairs,
+  // and two long plywood tables with mint-green chairs.
   history: (
     <g>
-      {Array.from({ length: 22 }, (_, k) => (
-        <rect key={k} x="0" y={80 + k * 26} width="1600" height="22" fill={k % 2 ? '#c9a77a' : '#d4b386'} />
-      ))}
-      {/* world map */}
-      <rect x="470" y="150" width="660" height="330" fill="#bfe3ff" stroke="#7a4a2e" strokeWidth="10" />
-      <path d="M520 220 q60 -40 120 -10 q30 40 -10 80 q-40 50 -20 110 q-40 10 -60 -40 q-60 -60 -30 -140 z M700 200 q80 -30 150 0 q40 30 0 60 q-30 20 -20 70 q-40 40 -60 0 q-20 -60 -70 -130 z M860 210 q120 -40 220 20 q20 60 -60 80 q-60 0 -80 40 q-60 -20 -80 -140 z M960 390 q50 -10 80 30 q-20 40 -80 10 z" fill="#8fc46a" />
-      <circle cx="905" cy="275" r="7" fill="#c8402e" />
-      {/* timeline */}
-      <rect x="40" y="150" width="380" height="190" fill="#fff8e6" stroke="#8a6a44" strokeWidth="6" />
-      <path d="M70 250 H390" stroke="#3a3f47" strokeWidth="5" />
-      {[90, 170, 250, 330, 380].map((x, k) => (
+      {/* radiator cover and glass-front cabinet */}
+      <rect x="20" y="420" width="170" height="240" fill="#f4f5f7" stroke="#d0d3d8" strokeWidth="4" />
+      <rect x="34" y="436" width="142" height="208" fill="url(#speckle)" opacity=".25" />
+      <rect x="200" y="170" width="270" height="490" fill={PLY} stroke={PLY_EDGE} strokeWidth="5" />
+      <rect x="214" y="186" width="116" height="250" fill="#e8f1f4" stroke={PLY_EDGE} strokeWidth="4" />
+      <rect x="340" y="186" width="116" height="250" fill="#e8f1f4" stroke={PLY_EDGE} strokeWidth="4" />
+      <path d="M214 310 H456" stroke={PLY_EDGE} strokeWidth="4" />
+      <circle cx="272" cy="268" r="34" fill="#2f63c9" />
+      <path d="M252 256 q14 -14 30 0 q8 22 -14 30 z M280 276 q14 0 18 14 q-14 8 -18 -14 z" fill="#c9b38a" />
+      <path d="M272 302 V310" stroke="#7a4a2e" strokeWidth="6" />
+      <path d="M398 306 q-30 -22 -14 -58 q-10 -8 0 -18 h28 q10 10 0 18 q16 36 -14 58 z" fill="#c2662d" />
+      <path d="M382 270 h32" stroke="#1e1e1e" strokeWidth="5" />
+      <rect x="230" y="380" width="80" height="16" fill="#7cc34a" />
+      <rect x="352" y="390" width="70" height="12" fill="#c8402e" />
+      <path d="M332 470 V520 M348 470 V520" stroke="#8d939b" strokeWidth="5" strokeLinecap="round" />
+      <path d="M200 450 H470" stroke={PLY_EDGE} strokeWidth="4" />
+
+      {/* world map and timeline posters */}
+      <rect x="500" y="200" width="200" height="120" fill="#bfe3ff" stroke="#3a3f47" strokeWidth="4" />
+      <path d="M520 240 q20 -16 44 -4 q10 16 -4 30 q-14 20 -6 40 q-16 4 -22 -14 q-22 -22 -12 -52 z M590 232 q30 -12 56 0 q14 12 0 22 q-10 8 -8 26 q-14 14 -22 0 q-8 -22 -26 -48 z M650 236 q30 -10 40 8 q4 20 -20 24 q-16 0 -20 -32 z" fill="#8fc46a" />
+      <rect x="900" y="240" width="210" height="120" fill="#fff8e6" stroke="#8a6a44" strokeWidth="4" />
+      <path d="M916 300 H1094" stroke="#3a3f47" strokeWidth="4" />
+      {[930, 975, 1020, 1065, 1088].map((x, k) => (
         <g key={x}>
-          <circle cx={x} cy="250" r="9" fill={['#c8402e', '#ffc61a', '#2f63c9', '#3f8f3a', '#ef7d2a'][k]} />
-          <text x={x} y={k % 2 ? 300 : 220} textAnchor="middle" fontFamily="Patrick Hand, cursive" fontSize="20" fill="#3a3f47">{['3000 BC', '500 BC', '1066', '1492', '1945'][k]}</text>
+          <circle cx={x} cy="300" r="7" fill={['#c8402e', '#ffc61a', '#2f63c9', '#3f8f3a', '#ef7d2a'][k]} />
+          <text x={x} y={k % 2 ? 336 : 278} textAnchor="middle" fontFamily="Patrick Hand, cursive" fontSize="15" fill="#3a3f47">{['3000 BC', '500 BC', '1066', '1492', '1945'][k]}</text>
         </g>
       ))}
-      <AirCon x={1300} y={110} />
-      <Window x={1260} y={220} w={260} h={240} />
+
+      {/* brown double door with a poster in the glass */}
+      <rect x="640" y="250" width="230" height="410" fill="#6b3d22" />
+      <rect x="656" y="266" width="108" height="300" fill="#e9eef2" />
+      <rect x="780" y="266" width="74" height="300" fill="#dfe6ec" />
+      <rect x="676" y="290" width="68" height="90" fill="#fff" stroke="#c6cbd2" strokeWidth="2" />
+      <circle cx="710" cy="320" r="16" fill="#3a3f47" />
+      <rect x="676" y="400" width="68" height="60" fill="#c8402e" opacity=".7" />
+      <rect x="766" y="420" width="10" height="40" rx="3" fill="#cfd3d8" />
+
+      {/* learner-profile banner and small posters */}
+      <rect x="1140" y="230" width="100" height="250" fill="#1f7a3a" stroke="#14532a" strokeWidth="3" />
+      {[['#2f63c9', 290], ['#ffc61a', 350], ['#c8402e', 410]].map(([c, y]) => (
+        <circle key={y as number} cx="1190" cy={y as number} r="22" fill={c as string} />
+      ))}
+      <rect x="980" y="390" width="60" height="80" fill="#2f63c9" />
+      <rect x="1050" y="390" width="60" height="80" fill="#e8eef8" stroke="#c6cbd2" strokeWidth="2" />
+
+      {/* wall clock */}
+      <circle cx="1330" cy="160" r="32" fill="#fff" stroke="#8d939b" strokeWidth="6" />
+      <path d="M1330 160 V138 M1330 160 L1346 168" stroke="#1e1e1e" strokeWidth="4" strokeLinecap="round" />
+
+      {/* open door onto the E-centre's wooden stairs */}
+      <rect x="1280" y="240" width="230" height="420" fill="#6b3d22" />
+      <rect x="1296" y="256" width="198" height="404" fill="#eceef0" />
+      {Array.from({ length: 7 }, (_, k) => (
+        <g key={k}>
+          <rect x={1300 + k * 26} y={640 - k * 50} width="70" height="14" fill="#e0a65a" />
+          <rect x={1300 + k * 26} y={654 - k * 50} width="70" height="6" fill="#2b2f36" />
+        </g>
+      ))}
+      <path d="M1300 600 L1490 290" stroke="#2b2f36" strokeWidth="8" />
+      <path d="M1286 250 L1232 300 V660 L1286 660 Z" fill="#7a4a2e" opacity=".85" />
+      <rect x="1520" y="440" width="66" height="84" fill="#c8402e" />
+      <rect x="1530" y="452" width="46" height="8" fill="#fff" opacity=".8" />
+
       <Floor />
-      {/* globe and Greek vase on a plywood cabinet */}
-      <rect x="60" y="520" width="300" height="140" fill={PLY} stroke={PLY_EDGE} strokeWidth="4" />
-      <circle cx="140" cy="460" r="52" fill="#2f63c9" />
-      <path d="M110 440 q20 -20 40 0 q10 30 -20 40 z M150 470 q20 0 26 20 q-20 10 -26 -20 z" fill="#c9b38a" />
-      <path d="M140 512 V520 M110 520 H170" stroke="#7a4a2e" strokeWidth="8" />
-      <path d="M270 520 q-40 -30 -20 -80 q-14 -10 0 -24 h40 q14 14 0 24 q20 50 -20 80 z" fill="#c2662d" />
-      <path d="M248 470 h44" stroke="#1e1e1e" strokeWidth="6" />
-      <PlyTable x={40} y={720} w={360} />
-      <PlyTable x={1200} y={720} w={360} />
-      {[130, 300, 1290, 1460].map((x) => (
-        <Chair key={x} x={x} y={826} color="#ef7d2a" />
+      {/* two long plywood tables running to the back of the room */}
+      <path d="M140 900 L560 900 L600 690 L470 690 Z" fill={PLY} stroke={PLY_EDGE} strokeWidth="5" />
+      <path d="M980 900 L1480 900 L1080 690 L960 690 Z" fill={PLY} stroke={PLY_EDGE} strokeWidth="5" />
+      {[[400, 770, 0.62], [300, 870, 0.82], [650, 770, 0.62], [690, 880, 0.85], [910, 770, 0.62], [880, 885, 0.85]].map(([x, y, sc]) => (
+        <Chair key={`${x}-${y}`} x={x} y={y} color="#a8dcb0" s={sc} />
       ))}
     </g>
   ),
@@ -395,6 +437,21 @@ const SCENES: Record<LevelId, ReactNode> = {
       <circle cx="900" cy="330" r="90" fill="#2f63c9" />
       <path d="M840 300 q30 -40 70 -20 q20 40 -20 60 q-40 10 -50 -40 z M920 350 q40 -10 50 30 q-30 30 -50 -30 z" fill="#7cc34a" />
       <circle cx="900" cy="330" r="90" fill="none" stroke="#ffc61a" strokeWidth="8" />
+      {/* serving counter with two TVs above it */}
+      {[520, 650].map((x) => (
+        <rect key={x} x={x} y="340" width="110" height="66" rx="4" fill="#1e2228" stroke="#3a3f47" strokeWidth="4" />
+      ))}
+      <rect x="500" y="500" width="300" height="70" fill={PLY} stroke={PLY_EDGE} strokeWidth="4" />
+      <rect x="500" y="490" width="300" height="12" fill="#3a3f47" />
+      {/* plywood pillar */}
+      <rect x="1060" y="70" width="60" height="590" fill={PLY} stroke={PLY_EDGE} strokeWidth="4" />
+      <rect x="1050" y="70" width="80" height="26" fill="#fbfbfc" />
+      {/* glass doors out to the yard */}
+      <rect x="1140" y="470" width="460" height="190" fill="#3a3f47" />
+      {[1150, 1240, 1330, 1420, 1510].map((x) => (
+        <rect key={x} x={x} y="480" width="80" height="180" fill="#bfe3ff" opacity=".85" />
+      ))}
+      <path d="M1376 540 v60 M1384 540 v60" stroke="#1e2228" strokeWidth="5" strokeLinecap="round" />
       <Floor />
       {/* plywood shoe cubbies */}
       <rect x="0" y="600" width="520" height="110" fill={PLY} stroke={PLY_EDGE} strokeWidth="4" />

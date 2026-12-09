@@ -2,6 +2,7 @@
    Game state: one reducer, saved to localStorage.
    Components read it with useGame() and change it with dispatch().
    ========================================================= */
+import type { HouseId } from '../data/school'
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import { levels } from '../data/levels'
 import type { LevelId, Screen } from './types'
@@ -36,11 +37,13 @@ export interface GameState {
   caught: boolean
   /** Ids of room objects the player has searched (see hotspots in data/levels.ts). */
   found: string[]
+  /** The player's house (see school.houses). */
+  house: HouseId | null
   stats: { wrong: number; hints: number; caught: number; hides: number; startedAt: number; finishedAt: number | null }
 }
 
 export type Action =
-  | { type: 'newGame' }
+  | { type: 'newGame'; house?: HouseId }
   | { type: 'continue' }
   | { type: 'goMap' }
   | { type: 'moveTo'; spot: Spot }
@@ -74,6 +77,7 @@ export function freshState(): GameState {
     hunt: false,
     caught: false,
     found: [],
+    house: null,
     stats: { wrong: 0, hints: 0, caught: 0, hides: 0, startedAt: Date.now(), finishedAt: null },
   }
 }
@@ -91,7 +95,7 @@ function withThreat(s: GameState, delta: number): GameState {
 function reducer(s: GameState, a: Action): GameState {
   switch (a.type) {
     case 'newGame':
-      return { ...freshState(), screen: 'map' }
+      return { ...freshState(), house: a.house ?? null, screen: 'map' }
     case 'continue':
       return {
         ...s,
@@ -148,7 +152,7 @@ function load(): GameState {
     const saved = JSON.parse(raw) as GameState
     // Always land on the start screen; it offers Continue.
     const fresh = freshState()
-    return { ...fresh, ...saved, progress: { ...emptyProgress(), ...saved.progress }, stats: { ...fresh.stats, ...saved.stats }, found: saved.found ?? [], screen: 'start', caught: false, hunt: false }
+    return { ...fresh, ...saved, progress: { ...emptyProgress(), ...saved.progress }, stats: { ...fresh.stats, ...saved.stats }, found: saved.found ?? [], house: saved.house ?? null, screen: 'start', caught: false, hunt: false }
   } catch {
     return freshState()
   }
