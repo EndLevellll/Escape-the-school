@@ -4,7 +4,7 @@
    bald head, full dark-brown beard, thick brows, light-blue
    shirt with rolled sleeves, black knit vest, navy tie,
    TEACHER lanyard badge, wristwatch, arms crossed.
-   He carries his fancy coffee bottle, and wears a cap outdoors.
+   He carries his sage-green insulated coffee mug, and wears a cap outdoors.
    ========================================================= */
 import { useId } from 'react'
 
@@ -18,7 +18,7 @@ interface Props {
   fullBody?: boolean
   /** His cap, which he wears outside. */
   hat?: boolean
-  /** His fancy coffee bottle, which he carries almost everywhere. */
+  /** His sage-green insulated coffee mug, which he carries almost everywhere. */
   bottle?: boolean
   className?: string
   title?: string
@@ -117,14 +117,17 @@ export function MrKevin({ mood = 'stern', silhouette = false, fullBody = false, 
       <rect x="66" y="203" width="9" height="22" rx="2" fill={c.watch} />
       <circle cx="70.5" cy="214" r="5.5" fill={silhouette ? c.watch : '#555'} stroke={silhouette ? c.watch : '#ccc'} strokeWidth="1.5" />
 
-      {/* His fancy coffee bottle, held in the tucked hand */}
+      {/* His insulated coffee mug (sage green, steel rim and lid, side handle):
+          taller than it is wide, held in the tucked hand */}
       {bottle && (
         <g>
-          <rect x="49" y="166" width="22" height="58" rx="7" fill={silhouette ? c.vest : '#1f5f5b'} />
-          {!silhouette && <rect x="53" y="172" width="4" height="44" rx="2" fill="#fff" opacity=".25" />}
-          <rect x="49" y="186" width="22" height="5" fill={silhouette ? c.vest : '#d9a441'} />
-          <rect x="52" y="156" width="16" height="12" rx="3" fill={silhouette ? c.vest : '#d9a441'} />
-          <rect x="56" y="151" width="8" height="6" rx="2" fill={silhouette ? c.vest : '#8a6a2a'} />
+          <path d="M48 190 C36 190 36 214 48 214" stroke={silhouette ? c.vest : '#93ab98'} strokeWidth="5" fill="none" strokeLinecap="round" />
+          <rect x="47" y="176" width="26" height="48" rx="5" fill={silhouette ? c.vest : '#a9c1ad'} />
+          {!silhouette && <rect x="51" y="181" width="4" height="38" rx="2" fill="#fff" opacity=".28" />}
+          {!silhouette && <path d="M57 200 l3 -5 l3 5 M60 195 v8" stroke="#6f8a74" strokeWidth="1.6" fill="none" strokeLinecap="round" />}
+          <rect x="46" y="170" width="28" height="8" rx="2" fill={silhouette ? c.vest : '#d6dadd'} />
+          <rect x="47" y="165" width="26" height="6" rx="3" fill={silhouette ? c.vest : '#b9bfc4'} />
+          <rect x="63" y="163" width="7" height="3" rx="1.5" fill={silhouette ? c.vest : '#9aa1a8'} />
           <ellipse cx="60" cy="219" rx="9" ry="10" fill={c.skin} />
         </g>
       )}
