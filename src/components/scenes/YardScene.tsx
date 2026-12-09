@@ -3,6 +3,7 @@
    and the colourful climbing tower, the basketball court, big trees, and the
    Ala-Too mountains behind. 1600 × 900, so positions in % line up with
    characters placed over it (see YARD in pages/YardPage.tsx). */
+import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 
 interface Props {
@@ -11,15 +12,19 @@ interface Props {
   gateOpen: boolean
   /** Changes every shot so the ball animation replays. */
   shot?: { n: number; made: boolean }
+  /** 'cover' fills the screen and keeps the building (left side) in view. */
+  fit?: 'contain' | 'cover'
+  /** Extra layers drawn on top, in the same 1600 × 900 coordinates. */
+  children?: ReactNode
 }
 
 const WOOD = '#b0773f'
 const WOOD_DARK = '#7d5128'
 const GROUND_Y = 760
 
-export function YardScene({ time, gateOpen, shot }: Props) {
+export function YardScene({ time, gateOpen, shot, fit = 'contain', children }: Props) {
   return (
-    <svg viewBox="0 0 1600 900" className="absolute inset-0 h-full w-full" aria-hidden>
+    <svg viewBox="0 0 1600 900" preserveAspectRatio={fit === 'cover' ? 'xMinYMax slice' : 'xMidYMid meet'} className="absolute inset-0 h-full w-full" aria-hidden>
       <defs>
         <linearGradient id="sky-night" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0b1030" />
@@ -174,6 +179,7 @@ export function YardScene({ time, gateOpen, shot }: Props) {
           EXIT
         </text>
       </g>
+      {children}
     </svg>
   )
 }

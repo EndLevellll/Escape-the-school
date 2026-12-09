@@ -1,9 +1,9 @@
-/* Opening screen: a dark corridor, Mr. Kevin at the far end, and the
-   title hanging from the ceiling like a lit exit sign. */
+/* Opening screen: the BIS yard at night, drawn from photos of the real school.
+   One window is lit, Mr. Kevin's silhouette passes it, and his flashlight
+   sweeps across the yard. The game ends in this same yard at sunrise. */
 import { motion } from 'motion/react'
 import { Play, RotateCcw } from 'lucide-react'
-import { HallwayScene } from '../components/scenes/HallwayScene'
-import { MrKevin } from '../components/characters/MrKevin'
+import { YardScene } from '../components/scenes/YardScene'
 import { SoundToggle } from '../components/ui/SoundToggle'
 import { story } from '../data/story'
 import { school } from '../data/school'
@@ -24,19 +24,15 @@ export function StartScreen() {
 
   return (
     <main className="relative min-h-dvh overflow-hidden bg-ink">
-      <HallwayScene className="absolute inset-x-0 top-0 h-[60%] sm:h-full" beam>
-        {/* Mr. Kevin waits at the end of the corridor, flashlight sweeping */}
-        <motion.div
-          className="h-full"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: durations.slow }}
-        >
-          <MrKevin fullBody silhouette className="h-full" title="Mr. Kevin, waiting at the end of the hallway" />
-        </motion.div>
-      </HallwayScene>
-      {/* on phones the hallway takes the top of the screen and fades into the note area */}
-      <div aria-hidden className="absolute inset-x-0 top-[45%] h-[15%] bg-gradient-to-b from-transparent to-ink sm:hidden" />
+      {/* The real BIS yard at night. Every window is dark except one: yours.
+          Mr. Kevin walks past it, and his flashlight sweeps the yard. */}
+      {/* on phones the yard fills the top half so more of it is visible */}
+      <div className="absolute inset-x-0 top-[19%] h-[38%] sm:top-0 sm:h-full">
+        <YardScene time={0} gateOpen={false} fit="cover">
+          <NightWatch />
+        </YardScene>
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/20 sm:from-ink/90" />
+      </div>
 
       <div className="relative z-10 mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pb-8 pt-4 sm:px-8">
         <div className="flex justify-end">
@@ -106,5 +102,52 @@ export function StartScreen() {
         </div>
       </div>
     </main>
+  )
+}
+
+/** Night-time layers on top of the yard (same 1600 × 900 coordinates). */
+function NightWatch() {
+  return (
+    <g>
+      <defs>
+        <clipPath id="lit-window">
+          <rect x="203" y="223" width="74" height="64" />
+        </clipPath>
+        <radialGradient id="window-glow">
+          <stop offset="0" stopColor="#ffd76a" stopOpacity=".55" />
+          <stop offset="1" stopColor="#ffd76a" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="torch" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff3b0" stopOpacity=".55" />
+          <stop offset="1" stopColor="#fff3b0" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      {/* glow around the one lit window */}
+      <motion.circle cx="240" cy="255" r="120" fill="url(#window-glow)" animate={{ opacity: [0.7, 1, 0.7] }} transition={{ duration: 3, repeat: Infinity }} />
+
+      {/* Mr. Kevin's silhouette walking past the lit window */}
+      <g clipPath="url(#lit-window)">
+        <motion.g
+          initial={{ x: -60 }}
+          animate={{ x: [-60, 140, 140, -60] }}
+          transition={{ duration: 9, times: [0, 0.35, 0.6, 1], repeat: Infinity, repeatDelay: 2.5, ease: 'easeInOut', delay: 1.5 }}
+        >
+          <circle cx="215" cy="248" r="12" fill="#14121c" />
+          <path d="M193 290 Q195 262 215 262 Q235 262 237 290 Z" fill="#14121c" />
+        </motion.g>
+      </g>
+      <path d="M243 223V287" stroke="#3a3f47" strokeWidth="4" />
+
+      {/* his flashlight shines out of the window and sweeps the yard */}
+      <motion.path
+        d="M262 262 L1400 560 L1400 900 Z"
+        fill="url(#torch)"
+        style={{ transformOrigin: '262px 262px', transformBox: 'view-box', mixBlendMode: 'screen' }}
+        animate={{ rotate: [-14, 6, -14] }}
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      
+    </g>
   )
 }
