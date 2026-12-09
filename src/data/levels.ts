@@ -101,7 +101,7 @@ export const levels: Level[] = [
   },
   {
     id: 'history',
-    name: 'Small Hall',
+    name: 'E-centre 1',
     subject: 'History',
     roomNumber: '',
     floor: 2,
@@ -113,10 +113,10 @@ export const levels: Level[] = [
     outro: 'The next clue is hidden between the bookshelves. Go to the library.',
     learned: 'The Caesar cipher',
     hotspots: [
-      { id: 'hist-vase', label: 'Prop vase from the school play', icon: 'vase', kind: 'digit', text: 'Rolled up inside the cardboard vase: a scrap of "papyrus" with a number on it.' },
-      { id: 'hist-scroll', label: 'Map of Rome backdrop', icon: 'scroll', kind: 'excuse', text: '"I was busy conquering Gaul. It took longer than expected."' },
-      { id: 'hist-drawer', label: 'Costume box', icon: 'cabinet', kind: 'note', text: 'A toga, a plastic sword, and a note from Mr. Kevin: "DQVZHU WKH TXHVWLRQV." (Shift back 3.)' },
-      { id: 'hist-globe', label: 'Red velvet curtains', icon: 'shelf', kind: 'empty', text: 'You check behind the red curtains. Dust, and one lost shoe. Nothing useful.' },
+      { id: 'hist-vase', label: 'Greek vase replica', icon: 'vase', kind: 'digit', text: 'Rolled up inside the vase: a scrap of papyrus with a number on it.' },
+      { id: 'hist-scroll', label: 'Map of Rome', icon: 'scroll', kind: 'excuse', text: '"I was busy conquering Gaul. It took longer than expected."' },
+      { id: 'hist-drawer', label: 'Teacher\'s desk drawer', icon: 'drawer', kind: 'note', text: 'A note from Mr. Kevin: "DQVZHU WKH TXHVWLRQV." (Shift back 3.)' },
+      { id: 'hist-globe', label: 'Old globe', icon: 'globe', kind: 'empty', text: 'This globe still shows the Roman Empire. Nothing hidden.' },
     ],
     questions: [
       {
