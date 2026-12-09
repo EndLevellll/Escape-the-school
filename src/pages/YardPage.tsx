@@ -387,7 +387,7 @@ function QuickQuestion({ title, q, onCorrect, onWrong }: { title: string; q: Que
   return (
     <form onSubmit={submit} noValidate>
       <h2 className="font-display text-lg">{title}</h2>
-      <p className="mt-1 text-xl font-bold leading-snug">{q.q}</p>
+      <p data-yard-question className="mt-1 text-xl font-bold leading-snug">{q.q}</p>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row">
         <input
           ref={input}

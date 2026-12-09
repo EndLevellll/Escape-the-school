@@ -14,3 +14,6 @@ src/assets/reference/
 
 # Photos of the real school: a private guide for drawing the art, never uploaded.
 school-photos/
+test-results/
+playwright-report/
+blob-report/

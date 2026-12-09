@@ -1,4 +1,5 @@
 # Publishes the game to GitHub Pages every time you push to main.
+# The playthrough tests (tests/e2e) must pass first, so a broken game never goes live.
 # One-time setup on github.com: Settings → Pages → Source: GitHub Actions.
 name: Deploy to GitHub Pages
 
@@ -17,7 +18,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -75,3 +75,15 @@ The Reflection Report gives a grade (A+, A, B or C) and a different Mr. Kevin li
 ## Saving
 
 Progress saves in the browser (localStorage), so refreshing doesn't reset the game. The restart button in the top bar starts over.
+
+## Automatic tests
+
+The game has browser tests that play it from start to finish: picking a house, every room, Mr. Kevin's lines, the exit keypad, both Yard Escape routes and the Reflection Report. They run on a desktop screen and a phone screen.
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e                   # run all tests
+npm run test:e2e:report            # open the last results
+```
+
+GitHub runs them on every push. The game is only published if they all pass.
