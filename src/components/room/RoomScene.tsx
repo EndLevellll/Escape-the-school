@@ -264,8 +264,9 @@ const SCENES: Record<LevelId, ReactNode> = {
     </g>
   ),
 
-  // The chemistry lab: plywood benches with glass tops and sinks, a planet mobile,
-  // geometric mirrors, a window onto the willows, and the DANGER door.
+  // The chemistry lab: plywood benches with glass tops and sinks, lab coats on
+  // hooks, the learner-profile poster, a planet mobile, geometric mirrors,
+  // a window onto the willows, and the DANGER door.
   science: (
     <g>
       <Window x={600} y={190} w={400} h={250} />
@@ -283,6 +284,22 @@ const SCENES: Record<LevelId, ReactNode> = {
       ].map((d, i) => (
         <path key={i} d={d} fill="#dfe9f2" stroke={['#c8402e', '#2f63c9', '#ffc61a', '#3f8f3a'][i]} strokeWidth="6" />
       ))}
+      {/* lab coats hanging on a plywood hook rail */}
+      <rect x="270" y="372" width="300" height="14" fill={PLY_DARK} />
+      {[290, 340, 390, 440, 490, 540].map((x, k) => (
+        <g key={x}>
+          <path d={`M${x} 386 l-22 26 v${120 + (k % 2) * 14} h44 v${-120 - (k % 2) * 14} z`} fill={k % 3 === 1 ? '#e4ebf3' : '#f4f7fb'} stroke="#c6cfda" strokeWidth="3" />
+          <path d={`M${x} 390 V${500 + (k % 2) * 14}`} stroke="#c6cfda" strokeWidth="2" />
+        </g>
+      ))}
+      {/* green IB learner-profile poster */}
+      <rect x="1026" y="290" width="104" height="170" fill="#1f7a3a" stroke="#14532a" strokeWidth="3" />
+      {[['#2f63c9', 330], ['#ffc61a', 375], ['#c8402e', 420]].map(([c, y]) => (
+        <circle key={y as number} cx="1078" cy={y as number} r="18" fill={c as string} />
+      ))}
+      {/* wall clock */}
+      <circle cx="840" cy="130" r="30" fill="#fff" stroke="#1f3f8f" strokeWidth="6" />
+      <path d="M840 130 V110 M840 130 L854 138" stroke="#1e1e1e" strokeWidth="4" strokeLinecap="round" />
       {/* door with DANGER sign */}
       <rect x="1400" y="250" width="150" height="400" fill="#fff" stroke="#d0d3d8" strokeWidth="6" />
       <rect x="1420" y="290" width="110" height="200" fill="#dbe3ea" />
