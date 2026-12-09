@@ -105,10 +105,24 @@ function Stairwell({ side }: { side: 'left' | 'right' }) {
             pts.push(`${x},${y}`, `${x + dx},${y}`)
           }
           const under = `${fl.to.x},${fl.to.y + 2.2} ${fl.from.x},${fl.from.y + 2.2}`
+          // BIS stairs: steps painted yellow and blue, one after the other
+          const baseY = (x: number) => fl.from.y + 2.2 + ((x - fl.from.x) / (fl.to.x - fl.from.x)) * (fl.to.y - fl.from.y)
+          const blocks = Array.from({ length: steps }, (_, k) => {
+            const x0 = fl.from.x + dx * k
+            const x1 = x0 + dx
+            const top = fl.from.y + dy * (k + 1)
+            return { pts: `${x0},${top} ${x1},${top} ${x1},${baseY(x1)} ${x0},${baseY(x0)}`, top, x0, x1 }
+          })
           return (
             <g key={i}>
-              <polygon points={`${pts.join(' ')} ${under}`} fill="#4a5578" stroke="#11152a" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-              <polyline points={pts.join(' ')} fill="none" stroke="#ffc857" strokeOpacity="0.85" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+              <polygon points={`${pts.join(' ')} ${under}`} fill="#1f3f8f" stroke="#0d1530" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+              {blocks.map((b, k) => (
+                <g key={k}>
+                  <polygon points={b.pts} fill={k % 2 ? '#2f63c9' : '#ffc61a'} />
+                  <line x1={b.x0} y1={b.top} x2={b.x1} y2={b.top} stroke={k % 2 ? '#ffc61a' : '#2f63c9'} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                </g>
+              ))}
+              <polyline points={pts.join(' ')} fill="none" stroke="#0d1530" strokeOpacity="0.9" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
               {/* handrail */}
               <line x1={fl.from.x} y1={fl.from.y - 9} x2={fl.to.x} y2={fl.to.y - 9} stroke="#c3cae6" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               <line x1={fl.from.x} y1={fl.from.y - 9} x2={fl.from.x} y2={fl.from.y} stroke="#c3cae6" strokeWidth="2" vectorEffect="non-scaling-stroke" />

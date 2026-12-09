@@ -5,7 +5,9 @@
 
 export const school = {
   /** Shown on the Reflection Report, e.g. "Riverside International School". Leave '' to hide. */
-  name: '',
+  name: 'Bishkek International School',
+  /** Short name for small signs. */
+  shortName: 'BIS',
   /** When lunch time reflection starts. */
   reflectionTime: '12:30',
   /** Where reflection happens, e.g. "Room 112". */
@@ -15,7 +17,23 @@ export const school = {
    * Things Mr. Kevin really says. They are mixed into his taunts.
    * Example: ['Eyes on me.', 'We do not run in the corridors.']
    */
-  catchphrases: [] as string[],
+  catchphrases: ["Do you want to go to Mr. Nurbek's lunchtime reflection?"] as string[],
+
+  /** Mr. Kevin's lines for particular moments in the game. */
+  lines: {
+    /** Start of every room. */
+    levelStart: "Phones away. Let's begin.",
+    /** First wrong answer on a question. */
+    wrong: 'Are you sure about that?',
+    /** First hint opened on a question. */
+    hint: 'Think. I know you can.',
+    /** Third wrong answer on the same question, and when he catches you. */
+    tooManyWrong: "We'll talk about this at reflection.",
+    /** Room cleared. */
+    levelCleared: 'Not bad. Not bad at all.',
+    /** Answer typed in Russian or Kyrgyz (Cyrillic letters). */
+    english: 'English please!',
+  },
 
   /**
    * Recorded voice clips (only with Mr. Kevin's permission!).

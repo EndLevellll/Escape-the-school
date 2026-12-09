@@ -26,6 +26,8 @@ export const kevinTaunts = [
 
 /** Said when Mr. Kevin catches the player. */
 export const caughtLines = [
+  `${school.lines.tooManyWrong} …For now, finish the question.`,
+  "Caught you! Do you want to go to Mr. Nurbek's lunchtime reflection? No? Then get back to work.",
   'Caught you! …Go on, then. Finish the question.',
   'Found you. I’ll pretend I didn’t. This time.',
   'Aha! …Okay, you look busy learning. Carry on.',

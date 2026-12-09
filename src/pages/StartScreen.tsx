@@ -6,6 +6,8 @@ import { HallwayScene } from '../components/scenes/HallwayScene'
 import { MrKevin } from '../components/characters/MrKevin'
 import { SoundToggle } from '../components/ui/SoundToggle'
 import { story } from '../data/story'
+import { school } from '../data/school'
+import { BisEmblem } from '../components/school/BisEmblem'
 import { hasProgress, useGame } from '../game/state'
 import { sfx, startMusic } from '../game/audio'
 import { durations, easings, springs } from '../game/motion'
@@ -58,6 +60,10 @@ export function StartScreen() {
               <span className="block text-[0.55em] tracking-wide">the School</span>
             </h1>
           </div>
+          <p className="mx-auto mt-3 flex w-max items-center gap-2 rounded-full border-2 border-[#ffc61a] bg-[#1f3f8f] py-1 pl-1 pr-4 font-display text-xs text-white shadow-lg sm:text-sm">
+            <BisEmblem className="h-7 w-7 sm:h-8 sm:w-8" />
+            {school.name}
+          </p>
         </motion.div>
 
         <div className="mt-auto grid items-end gap-6 pt-10 md:grid-cols-[minmax(0,26rem)_1fr]">

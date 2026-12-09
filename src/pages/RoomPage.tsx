@@ -16,6 +16,7 @@ import { KevinPeek } from '../components/room/KevinPeek'
 import { SearchShelf } from '../components/room/SearchShelf'
 import { InteractivePuzzle } from '../components/room/InteractivePuzzle'
 import { playVoice } from '../game/voice'
+import { school } from '../data/school'
 import { MrKevin } from '../components/characters/MrKevin'
 import { threatBand, useGame } from '../game/state'
 import { sfx } from '../game/audio'
@@ -35,7 +36,7 @@ export function RoomPage() {
   const [burst, setBurst] = useState(0)
   const [peek, setPeek] = useState<{ line: string; key: number } | null>(null)
   const peekTimer = useRef<number>()
-  const [cafeLine, setCafeLine] = useState('Five questions. Then we talk about that reflection.')
+  const [cafeLine, setCafeLine] = useState(`${school.lines.levelStart} Five questions. Then we talk about that reflection.`)
   const [filled, setFilled] = useState<{ value: string; n: number } | undefined>()
 
   // The exit-code digit is hidden in one of the room's objects. The room is
@@ -156,7 +157,11 @@ export function RoomPage() {
                     dispatch({ type: 'wrong' })
                     handleWrong(reaction)
                   }}
-                  onHint={() => dispatch({ type: 'hint' })}
+                  onHint={(n) => {
+                    dispatch({ type: 'hint' })
+                    if (n === 1) say(school.lines.hint)
+                  }}
+                  onSay={say}
                   filled={filled}
                 />
               </div>
@@ -185,6 +190,9 @@ export function RoomPage() {
               <span className="tape" aria-hidden />
               <h2 id="intro-title" className="font-display text-2xl">{level.name}</h2>
               <p className="mt-3 font-hand text-2xl leading-snug">{level.intro}</p>
+              <p className="mt-3 rounded-lg bg-paper-ink/5 px-3 py-2 font-semibold">
+                <span className="font-display text-sm">Mr. Kevin:</span> “{school.lines.levelStart}”
+              </p>
               <p className="mt-3 font-semibold">Five questions, from easy to 11th grade. Stuck? Each question has three hints. The exit-code digit is hidden somewhere in this room: search it once you've answered all five.</p>
               <button type="button" data-autofocus className="btn-game mt-5" onClick={() => setShowIntro(false)}>
                 Start
@@ -312,7 +320,8 @@ function RoomClearedDialog({ digit, outro, isCafe, onContinue }: { digit: number
             </motion.div>
           </>
         )}
-        <p className="mt-5 font-hand text-2xl leading-snug">{outro}</p>
+        {!isCafe && <p className="mt-4 font-semibold">Mr. Kevin, from somewhere down the corridor: “{school.lines.levelCleared}”</p>}
+        <p className="mt-4 font-hand text-2xl leading-snug">{outro}</p>
         <button type="button" data-autofocus className="btn-game mt-6" onClick={onContinue}>
           {isCafe ? (
             <>

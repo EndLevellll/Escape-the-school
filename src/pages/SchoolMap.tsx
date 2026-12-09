@@ -2,6 +2,8 @@
    Click a door → the student walks there (taking the stairs) → the door
    swings open → the room loads. Mr. Kevin patrols a floor; the closer he
    is (threat), the closer his floor is to yours. */
+import { BisEmblem } from '../components/school/BisEmblem'
+import { school } from '../data/school'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useTransform } from 'motion/react'
 import { levels } from '../data/levels'
@@ -102,13 +104,14 @@ export function SchoolMap() {
           <div className="mx-auto" style={{ width: 'min(100%, calc((100dvh - 150px) * 1.6))', minWidth: 760 }}>
             {/* roof */}
             <div aria-hidden className="relative mx-[3%] h-10 sm:h-14">
-              <div className="absolute inset-0 bg-[#3a2230]" style={{ clipPath: 'polygon(4% 100%, 12% 0, 88% 0, 96% 100%)' }} />
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded border-2 border-black/40 bg-chalk px-3 py-0.5 font-display text-sm text-white sm:text-base">
-                School
+              <div className="absolute inset-0 bg-[#1a2a5c]" style={{ clipPath: 'polygon(4% 100%, 12% 0, 88% 0, 96% 100%)' }} />
+              <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded border-2 border-[#ffc61a] bg-[#1f3f8f] py-0.5 pl-1 pr-3 font-display text-xs text-white sm:text-sm">
+                <BisEmblem className="h-7 w-7 sm:h-9 sm:w-9" />
+                {school.name}
               </div>
             </div>
 
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-b-lg border-x-[6px] border-b-[6px] border-[#3a2230] shadow-[0_20px_60px_rgb(0_0_0/0.6)]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-b-lg border-x-[6px] border-b-[6px] border-[#1a2a5c] shadow-[0_20px_60px_rgb(0_0_0/0.6)]">
               <SchoolBuilding />
 
               <KevinOnMap playerFloor={spotPoint(state.spot, levels).floor} threat={state.threat} />

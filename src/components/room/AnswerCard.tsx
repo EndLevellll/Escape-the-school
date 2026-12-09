@@ -7,6 +7,7 @@ import type { Question } from '../../game/types'
 import { isCorrect, wrongMessage } from '../../game/answers'
 import { sfx } from '../../game/audio'
 import { springs } from '../../game/motion'
+import { school } from '../../data/school'
 
 const HINT_NAMES = ['The idea', 'An example', 'Almost the answer']
 
@@ -15,12 +16,15 @@ interface Props {
   onCorrect: (given: string) => void
   /** reaction: Mr. Kevin's comeback for this exact wrong answer, if there is one. */
   onWrong: (reaction?: string) => void
-  onHint: () => void
+  /** n = how many hints are now open on this question. */
+  onHint: (n: number) => void
+  /** Mr. Kevin says something without it counting as a wrong answer. */
+  onSay?: (line: string) => void
   /** A value put in by a hands-on puzzle (bulbs, dials…). */
   filled?: { value: string; n: number }
 }
 
-export function AnswerCard({ question, onCorrect, onWrong, onHint, filled }: Props) {
+export function AnswerCard({ question, onCorrect, onWrong, onHint, onSay, filled }: Props) {
   const [value, setValue] = useState('')
   const [attempts, setAttempts] = useState(0)
   const [hints, setHints] = useState(0)
@@ -41,6 +45,14 @@ export function AnswerCard({ question, onCorrect, onWrong, onHint, filled }: Pro
       input.current?.focus()
       return
     }
+    // Typed in Russian/Kyrgyz? Mr. Kevin's favourite line, and it doesn't count as wrong.
+    if (/[\u0400-\u04FF]/.test(value)) {
+      setFeedback(`Mr. Kevin: "${school.lines.english}" Try again in English.`)
+      sfx.locked()
+      onSay?.(school.lines.english)
+      input.current?.select()
+      return
+    }
     if (isCorrect(value, question.answers)) {
       sfx.correct()
       setFeedback(null)
@@ -53,7 +65,7 @@ export function AnswerCard({ question, onCorrect, onWrong, onHint, filled }: Pro
     setFeedback(reaction ? `Not quite. ${reaction.line}` : wrongMessage(value, question.answers, n))
     sfx.wrong()
     void shake.start({ x: [0, -10, 10, -7, 7, -3, 0], transition: { duration: 0.4 } })
-    onWrong(reaction?.line)
+    onWrong(reaction?.line ?? (n === 1 ? school.lines.wrong : n === 3 ? school.lines.tooManyWrong : undefined))
     input.current?.select()
   }
 
@@ -61,7 +73,7 @@ export function AnswerCard({ question, onCorrect, onWrong, onHint, filled }: Pro
     if (hints >= 3) return
     sfx.hint()
     setHints(hints + 1)
-    onHint()
+    onHint(hints + 1)
   }
 
   return (
