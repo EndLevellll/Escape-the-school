@@ -59,10 +59,10 @@ export const RoomDoor = forwardRef<DoorHandle, Props>(function RoomDoor({ level,
 
   const label =
     state === 'locked'
-      ? `${level.name}, room ${level.roomNumber}. Locked.`
+      ? `${level.name}. Locked.`
       : state === 'cleared'
-        ? `${level.name}, room ${level.roomNumber}. Cleared. Enter again to review.`
-        : `${level.name}, room ${level.roomNumber}. Unlocked. Enter.`
+        ? `${level.name}. Cleared. Enter again to review.`
+        : `${level.name}. Unlocked. Enter.`
 
   return (
     <motion.button
@@ -86,7 +86,7 @@ export const RoomDoor = forwardRef<DoorHandle, Props>(function RoomDoor({ level,
       >
         <Icon aria-hidden className="h-[1.1em] w-[1.1em] shrink-0" />
         <span className="font-display text-[clamp(9px,0.95vw,14px)] leading-none">
-          {level.roomNumber === 'Lunch' ? 'Cafeteria' : `${level.roomNumber} ${level.name}`}
+          {level.roomNumber ? `${level.roomNumber} ${level.name}` : level.name}
         </span>
       </span>
 

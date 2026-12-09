@@ -93,12 +93,12 @@ export function RoomPage() {
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-5 sm:px-6">
           {/* Room title + question pips */}
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl bg-ink/90 px-4 py-3 shadow-lg">
             <div>
               <p className="font-hand text-xl text-amber">{level.subject}</p>
               <h1 className="font-display text-3xl leading-none sm:text-4xl">
                 {level.name}
-                {!isCafe && <span className="ml-2 text-xl text-mist">{level.roomNumber}</span>}
+                {level.roomNumber && <span className="ml-2 text-xl text-mist">{level.roomNumber}</span>}
               </h1>
             </div>
             <QuestionPips total={level.questions.length} current={index} difficulties={level.questions.map((q) => q.difficulty)} />

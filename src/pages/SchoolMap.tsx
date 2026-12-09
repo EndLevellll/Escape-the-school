@@ -37,7 +37,7 @@ export function SchoolMap() {
   const lightY = useTransform(y, (v) => v - 7)
   const studentLeft = useMotionTemplate`${x}%`
   const studentTop = useMotionTemplate`${y}%`
-  const darkness = useMotionTemplate`radial-gradient(ellipse 17% 24% at ${x}% ${lightY}%, rgb(5 6 15 / 0) 0%, rgb(5 6 15 / 0) 55%, rgb(5 6 15 / 0.55) 100%)`
+  const darkness = useMotionTemplate`radial-gradient(ellipse 17% 24% at ${x}% ${lightY}%, rgb(5 6 15 / 0) 0%, rgb(5 6 15 / 0) 55%, rgb(5 6 15 / 0.38) 100%)`
 
   const doorState = (id: LevelId): DoorState =>
     state.cleared.includes(id) ? 'cleared' : isUnlocked(state, id) ? 'open' : 'locked'

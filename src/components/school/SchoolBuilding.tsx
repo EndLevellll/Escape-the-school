@@ -16,7 +16,7 @@ export function SchoolBuilding() {
       <Stairwell side="right" />
       {/* concrete slabs between floors */}
       {[FLOOR_TOP[2], FLOOR_TOP[1]].map((y) => (
-        <div key={y} className="absolute h-[1.4%] bg-[#151a30] shadow-[0_3px_0_rgb(0_0_0/0.35)]" style={{ top: `${y - 0.7}%`, left: `${STAIR_W}%`, right: `${STAIR_W}%` }} />
+        <div key={y} className="absolute h-[1.4%] bg-[#8f939a] shadow-[0_3px_0_rgb(0_0_0/0.2)]" style={{ top: `${y - 0.7}%`, left: `${STAIR_W}%`, right: `${STAIR_W}%` }} />
       ))}
     </div>
   )
@@ -29,28 +29,44 @@ function FloorBand({ floor }: { floor: 1 | 2 | 3 }) {
   const gap = (top + 33.33 - feet) * 3
   return (
     <div className="absolute inset-x-0" style={{ top: `${top}%`, height: '33.34%' }}>
-      {/* wall + wainscot + floor */}
-      <div className="tex-wall absolute inset-0" />
-      <div className="tex-wainscot absolute inset-x-0" style={{ top: '62%', bottom: `${gap}%` }} />
-      <div className="absolute inset-x-0 h-[2px] bg-[#7d8bb8]/40" style={{ top: '62%' }} />
-      <div className="tex-floor absolute inset-x-0 bottom-0" style={{ height: `${gap + 0.5}%` }} />
+      {/* BIS corridors: white walls, grey speckled floor, plywood skirting */}
+      <div className="absolute inset-0 bg-[#e8eaee]" />
+      <div className="absolute inset-x-0 top-0 h-[5%] bg-[#f7f8f9]" />
+      <div className="absolute inset-x-0 h-[1.6%] bg-[#c4a573]" style={{ bottom: `${gap}%` }} />
+      <div
+        className="absolute inset-x-0 bottom-0"
+        style={{
+          height: `${gap + 0.5}%`,
+          backgroundColor: '#a7aab0',
+          backgroundImage: 'radial-gradient(#8d9096 1px, transparent 1.4px), radial-gradient(#c4c6ca 1px, transparent 1.4px)',
+          backgroundSize: '9px 9px, 13px 13px',
+        }}
+      />
 
-      {/* ceiling lamps with light pools */}
+      {/* square ceiling lights */}
       {[22, 50, 78].map((x, i) => (
         <div key={x} className="absolute top-0 h-full -translate-x-1/2" style={{ left: `${x}%`, width: '22%' }}>
-          <div className={`mx-auto h-[3%] w-[30%] rounded-b-md bg-[#fff1c9] shadow-[0_0_14px_#ffd98a] ${floor === 2 && i === 1 ? 'flicker' : ''}`} />
+          <div className={`mx-auto mt-[0.6%] h-[3%] w-[22%] rounded-sm border border-[#d0d3d8] bg-white shadow-[0_0_14px_#fff] ${floor === 2 && i === 1 ? 'flicker' : ''}`} />
           <div
-            className={`mx-auto h-[97%] w-full ${floor === 2 && i === 1 ? 'flicker' : ''}`}
-            style={{ background: 'linear-gradient(to bottom, rgb(255 217 138 / 0.16), rgb(255 217 138 / 0.03))', clipPath: 'polygon(38% 0, 62% 0, 100% 100%, 0 100%)' }}
+            className={`mx-auto h-[96%] w-full ${floor === 2 && i === 1 ? 'flicker' : ''}`}
+            style={{ background: 'linear-gradient(to bottom, rgb(255 255 240 / 0.35), rgb(255 255 240 / 0.04))', clipPath: 'polygon(40% 0, 60% 0, 100% 100%, 0 100%)' }}
           />
+        </div>
+      ))}
+
+      {/* plywood-clad pillars, like the real corridors */}
+      {[30.5, 69.5].map((x) => (
+        <div key={x} className="absolute top-[5%] w-[1.6%] -translate-x-1/2 border-x border-[#a98a5c] bg-[#e2c79a]" style={{ left: `${x}%`, bottom: `${gap}%` }}>
+          <div className="h-[6%] w-[130%] -translate-x-[12%] bg-[#f7f8f9]" />
         </div>
       ))}
 
       {floor === 1 && (
         <>
-          <Lockers x={37} width={26} />
-          <Window x={17.5} />
+          <FlagBunting from={33} to={67} />
+          <ShoeCubbies x={37} width={26} />
           <Sign x={50} text="No running in the halls" />
+          <Window x={17.5} />
         </>
       )}
       {floor === 2 && (
@@ -58,19 +74,20 @@ function FloorBand({ floor }: { floor: 1 | 2 | 3 }) {
           <NoticeBoard x={50} />
           <Window x={17.5} />
           <Lockers x={80.5} width={5} />
-          <Lockers x={38} width={5} />
+          <Pennant x={39.5} />
+          <WaterCooler x={64} />
         </>
       )}
       {floor === 3 && (
         <>
           <Window x={42} />
           <Window x={58} />
-          <PeriodicPoster x={17.5} />
+          <ScienceMural x={17.5} />
           <Clock x={83} />
         </>
       )}
 
-      <span className="absolute left-[14%] top-[7%] rounded bg-black/40 px-1.5 py-0.5 font-display text-[clamp(7px,0.8vw,12px)] text-white/70">
+      <span className="absolute left-[14%] top-[7%] rounded bg-[#1f3f8f] px-1.5 py-0.5 font-display text-[clamp(7px,0.8vw,12px)] text-white">
         Floor {floor}
       </span>
     </div>
@@ -86,7 +103,7 @@ function Stairwell({ side }: { side: 'left' | 'right' }) {
   const steps = 9
   return (
     <div className="absolute inset-y-0" style={{ [side]: 0, width: `${STAIR_W}%` }}>
-      <div className="absolute inset-0 bg-[#1b2242]" style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgb(0 0 0 / .12) 0 2px, transparent 2px 22px)' }} />
+      <div className="absolute inset-0 bg-[#dfe2e7]" style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgb(0 0 0 / .12) 0 2px, transparent 2px 22px)' }} />
       <div className={`absolute inset-y-0 w-[3px] bg-black/40 ${side === 'left' ? 'right-0' : 'left-0'}`} />
       {/* the flights are drawn across the whole map box so they line up with the route */}
       <svg
@@ -124,15 +141,15 @@ function Stairwell({ side }: { side: 'left' | 'right' }) {
               ))}
               <polyline points={pts.join(' ')} fill="none" stroke="#0d1530" strokeOpacity="0.9" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
               {/* handrail */}
-              <line x1={fl.from.x} y1={fl.from.y - 9} x2={fl.to.x} y2={fl.to.y - 9} stroke="#c3cae6" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-              <line x1={fl.from.x} y1={fl.from.y - 9} x2={fl.from.x} y2={fl.from.y} stroke="#c3cae6" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-              <line x1={fl.to.x} y1={fl.to.y - 9} x2={fl.to.x} y2={fl.to.y} stroke="#c3cae6" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <line x1={fl.from.x} y1={fl.from.y - 9} x2={fl.to.x} y2={fl.to.y - 9} stroke="#5f7a78" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <line x1={fl.from.x} y1={fl.from.y - 9} x2={fl.from.x} y2={fl.from.y} stroke="#5f7a78" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <line x1={fl.to.x} y1={fl.to.y - 9} x2={fl.to.x} y2={fl.to.y} stroke="#5f7a78" strokeWidth="2" vectorEffect="non-scaling-stroke" />
             </g>
           )
         })}
         {/* landings */}
         {[FLOOR_Y[1], FLOOR_Y[2], FLOOR_Y[3]].map((y) => (
-          <rect key={y} x={side === 'left' ? 0 : 87} y={y} width="13" height="3.2" fill="#5a4334" />
+          <rect key={y} x={side === 'left' ? 0 : 87} y={y} width="13" height="3.2" fill="#8f939a" />
         ))}
       </svg>
       <span className="absolute left-1/2 top-[2%] -translate-x-1/2 rounded bg-amber px-1.5 py-0.5 font-display text-[clamp(7px,0.85vw,12px)] text-paper-ink shadow">
@@ -142,28 +159,106 @@ function Stairwell({ side }: { side: 'left' | 'right' }) {
   )
 }
 
+/** Light plywood lockers, like the ones in the BIS corridors. */
 function Lockers({ x, width }: { x: number; width: number }) {
   const n = Math.max(2, Math.round(width / 2.2))
   return (
     <div className="absolute flex" style={{ left: `${x}%`, width: `${width}%`, top: '30%', bottom: '9.6%' }}>
       {Array.from({ length: n }, (_, i) => (
-        <div key={i} className="relative flex-1 border border-[#18484c]" style={{ background: i % 2 ? '#2f7a7f' : '#3A8F94' }}>
-          <div className="absolute inset-x-[20%] top-[8%] h-[14%] bg-[repeating-linear-gradient(0deg,#1d5559_0_2px,transparent_2px_5px)]" />
-          <div className="absolute right-[18%] top-[50%] h-[8%] w-[14%] rounded-sm bg-[#cfe6e8]" />
+        <div key={i} className="relative flex-1 border border-[#a98a5c]" style={{ background: i % 2 ? '#dcc08f' : '#e2c79a' }}>
+          <div className="absolute inset-x-0 top-1/2 h-px bg-[#a98a5c]" />
+          <div className="absolute right-[16%] top-[24%] h-[6%] w-[12%] rounded-sm bg-[#8d939b]" />
+          <div className="absolute right-[16%] top-[74%] h-[6%] w-[12%] rounded-sm bg-[#8d939b]" />
         </div>
       ))}
     </div>
   )
 }
 
+/** Plywood shoe cubbies along the cafeteria corridor. */
+function ShoeCubbies({ x, width }: { x: number; width: number }) {
+  return (
+    <div className="absolute grid grid-cols-8 gap-[2px] border-2 border-[#a98a5c] bg-[#e2c79a] p-[2px]" style={{ left: `${x}%`, width: `${width}%`, top: '62%', bottom: '9.6%' }}>
+      {Array.from({ length: 16 }, (_, i) => (
+        <div key={i} className="relative bg-[#cdb07e]">
+          {i % 3 === 0 && <div className="absolute inset-x-[20%] bottom-[10%] h-[30%] rounded-sm" style={{ background: ['#2f63c9', '#c8402e', '#3a3f47'][i % 3 === 0 ? (i / 3) % 3 : 0] }} />}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Brown-framed window with the willow trees outside, at dusk. */
 function Window({ x }: { x: number }) {
   return (
-    <div className="absolute -translate-x-1/2 overflow-hidden rounded-t-[40%] border-[3px] border-[#d8dff5]/70" style={{ left: `${x}%`, top: '14%', width: '7%', height: '40%', background: 'linear-gradient(#0b0f2a, #24305e)' }}>
-      <div className="absolute right-[18%] top-[16%] aspect-square w-[34%] rounded-full bg-[#fff6d8] shadow-[0_0_16px_#fff6d8]" />
-      <div className="absolute left-[20%] top-[55%] h-[3%] w-[3%] rounded-full bg-white" />
-      <div className="absolute left-[60%] top-[70%] h-[3%] w-[3%] rounded-full bg-white/70" />
-      <div className="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 bg-[#d8dff5]/70" />
-      <div className="absolute inset-x-0 top-1/2 h-[3px] bg-[#d8dff5]/70" />
+    <div className="absolute -translate-x-1/2 overflow-hidden border-[3px] border-[#7a4a2e]" style={{ left: `${x}%`, top: '16%', width: '7%', height: '36%', background: 'linear-gradient(#f0a27a, #ffd98a)' }}>
+      <div className="absolute -bottom-[30%] -left-[10%] h-[80%] w-[70%] rounded-full bg-[#5e8f45]" />
+      <div className="absolute -bottom-[30%] right-[-20%] h-[70%] w-[60%] rounded-full bg-[#4f7d3a]" />
+      <div className="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 bg-[#7a4a2e]" />
+      <div className="absolute inset-x-[-10%] -bottom-[2px] h-[6%] bg-white" />
+    </div>
+  )
+}
+
+/** The science mural from the corridor outside the chemistry and biology rooms. */
+function ScienceMural({ x }: { x: number }) {
+  return (
+    <svg className="absolute -translate-x-1/2" style={{ left: `${x}%`, top: '12%', width: '12%', height: '46%' }} viewBox="0 0 120 100" aria-hidden>
+      <text x="4" y="22" fontFamily="Patrick Hand, cursive" fontSize="18" fill="#3a3f47">H₂SO₄</text>
+      <path d="M62 6 h10 v14 l10 18 h-30 l10 -18 z" fill="#2f63c9" opacity=".85" />
+      <path d="M20 60 l34 -10 l-6 8 l14 4 z" fill="#2f63c9" />
+      <circle cx="96" cy="30" r="13" fill="#7cc34a" />
+      <rect x="94" y="40" width="4" height="22" fill="#7a4a2e" />
+      <path d="M78 72 l8 -12 l8 12 z" fill="#3a3f47" opacity=".7" />
+      <circle cx="104" cy="74" r="8" fill="#2f63c9" />
+      <path d="M100 72 q4 -4 8 0" stroke="#7cc34a" strokeWidth="3" fill="none" />
+      <text x="6" y="90" fontFamily="Patrick Hand, cursive" fontSize="12" fill="#3a3f47">Cu[NH₃]₄</text>
+    </svg>
+  )
+}
+
+/** World flags hung along the cafeteria corridor. */
+function FlagBunting({ from, to }: { from: number; to: number }) {
+  const colors = [
+    ['#e8112d', '#ffef00'],
+    ['#0055a4', '#ef4135'],
+    ['#d52b1e', '#fff'],
+    ['#000', '#ffce00'],
+    ['#003580', '#fff'],
+    ['#009246', '#ce2b37'],
+    ['#00a1de', '#ffd700'],
+  ]
+  const n = 14
+  return (
+    <div className="absolute flex justify-between" style={{ left: `${from}%`, right: `${100 - to}%`, top: '7%', height: '9%' }}>
+      {Array.from({ length: n }, (_, i) => {
+        const [a, b] = colors[i % colors.length]
+        return <div key={i} className="h-full w-[5.5%] border border-black/10" style={{ background: `linear-gradient(90deg, ${a} 0 50%, ${b} 50%)` }} />
+      })}
+    </div>
+  )
+}
+
+/** Go Taigans! The school team's pennant. */
+function Pennant({ x }: { x: number }) {
+  return (
+    <div className="absolute -translate-x-1/2 border border-[#d0d3d8] bg-white px-[0.4%] py-[0.3%] text-center shadow" style={{ left: `${x}%`, top: '18%', width: '6%' }}>
+      <div className="mx-auto aspect-square w-[60%] rounded-full bg-[#ffc61a]" />
+      <span className="block font-display text-[clamp(6px,0.75vw,11px)] leading-tight text-[#1f3f8f]">TAIGANS</span>
+    </div>
+  )
+}
+
+/** Water cooler and plant pots by the stairs. */
+function WaterCooler({ x }: { x: number }) {
+  return (
+    <div className="absolute flex items-end gap-[8%]" style={{ left: `${x}%`, width: '5%', top: '30%', bottom: '9.6%' }}>
+      <div className="relative h-full w-[45%] rounded-sm bg-white shadow">
+        <div className="absolute -top-[30%] left-[10%] h-[34%] w-[80%] rounded-t-full bg-[#9fd3f5]/90" />
+      </div>
+      <div className="relative h-[45%] w-[45%] rounded-b-md bg-[#2b2f36]">
+        <div className="absolute -top-[90%] left-[-20%] h-[100%] w-[140%] rounded-full bg-[#3f8f3a]" />
+      </div>
     </div>
   )
 }
@@ -181,17 +276,7 @@ function NoticeBoard({ x }: { x: number }) {
           <div className="mx-auto mt-[10%] h-[8%] w-[20%] rounded-full bg-alarm" />
         </div>
       ))}
-      <span className="absolute inset-x-0 -bottom-[22%] text-center font-hand text-[clamp(8px,1vw,15px)] text-white/80">Lunch time reflection: 12:30, Cafeteria</span>
-    </div>
-  )
-}
-
-function PeriodicPoster({ x }: { x: number }) {
-  return (
-    <div className="absolute grid -translate-x-1/2 grid-cols-6 gap-[3%] rounded-sm border-2 border-black/40 bg-[#e8eef8] p-[1.5%]" style={{ left: `${x}%`, top: '18%', width: '8%', height: '30%' }}>
-      {Array.from({ length: 18 }, (_, i) => (
-        <span key={i} style={{ background: ['#ffb59f', '#a9f0c0', '#bcd2ff', '#ffd98a'][i % 4] }} />
-      ))}
+      <span className="absolute inset-x-0 -bottom-[22%] text-center font-hand text-[clamp(8px,1vw,15px)] text-paper-ink">Lunch time reflection: 12:30, Cafeteria</span>
     </div>
   )
 }

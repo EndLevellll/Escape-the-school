@@ -31,7 +31,7 @@ export function SearchShelf({ hotspots, found, questionsDone, urgent, onSearch }
   const [message, setMessage] = useState<{ id: string; text: string; kind: Hotspot['kind'] | 'stuck' } | null>(null)
 
   return (
-    <section aria-labelledby="search-title" className={`rounded-2xl border-2 p-4 ${urgent ? 'border-amber bg-amber/10' : 'border-white/10 bg-black/25'}`}>
+    <section aria-labelledby="search-title" className={`rounded-2xl border-2 p-4 ${urgent ? 'border-amber bg-ink/95' : 'border-white/10 bg-ink/90'} shadow-lg`}>
       <h2 id="search-title" className="flex items-center gap-2 font-display text-lg">
         <Search size={20} aria-hidden /> Search the room
       </h2>

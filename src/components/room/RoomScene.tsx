@@ -1,143 +1,418 @@
-/* The background of each room: wall colour plus room-specific furniture
-   (desks, shelves, lab benches, monitors, cafeteria tables). */
+/* The background of each room, drawn from photos of the real
+   Bishkek International School: white walls, square ceiling lights,
+   light plywood furniture, grey speckled floors, and each room's own
+   details (yellow library chairs, green ICT chairs, the Small Hall's red
+   curtains, the cafeteria's world flags…). */
+import type { ReactNode } from 'react'
 import type { LevelId } from '../../game/types'
 
-const WALLS: Record<LevelId, string> = {
-  math: 'linear-gradient(#24304f, #1a2240)',
-  history: 'linear-gradient(#3a2a22, #231812)',
-  library: 'linear-gradient(#2b1f2e, #1a1220)',
-  science: 'linear-gradient(#1d3a3a, #11262a)',
-  computer: 'linear-gradient(#0e1630, #070b1c)',
-  cafeteria: 'linear-gradient(#3a2e22, #22190f)',
-}
+const PLY = '#e2c79a'
+const PLY_DARK = '#c4a573'
+const PLY_EDGE = '#a98a5c'
+const WALL = '#f3f4f5'
+const FLOOR = '#a7aab0'
 
 export function RoomScene({ id }: { id: LevelId }) {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-0 overflow-hidden" style={{ background: WALLS[id] }}>
-      <div className="absolute inset-x-0 bottom-0 h-[22%] tex-floor opacity-80" />
-      <svg viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 bottom-0 h-[38%] w-full opacity-70">
-        {id === 'math' && <Desks color="#6b4a35" />}
-        {id === 'history' && (
-          <>
-            <Desks color="#5a3b26" />
-            <Scroll x={120} /> <Scroll x={1380} />
-          </>
-        )}
-        {id === 'library' && <Shelves />}
-        {id === 'science' && <LabBench />}
-        {id === 'computer' && <Monitors />}
-        {id === 'cafeteria' && <Tables />}
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-0 overflow-hidden bg-[#f3f4f5]">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+        <defs>
+          <pattern id="speckle" width="18" height="18" patternUnits="userSpaceOnUse">
+            <rect width="18" height="18" fill={FLOOR} />
+            <circle cx="3" cy="4" r="1.2" fill="#8d9096" />
+            <circle cx="12" cy="9" r="1" fill="#c4c6ca" />
+            <circle cx="7" cy="15" r="1.1" fill="#92959b" />
+          </pattern>
+          <pattern id="laminate" width="160" height="26" patternUnits="userSpaceOnUse">
+            <rect width="160" height="26" fill="#dcc7a2" />
+            <path d="M0 26H160M60 0V26" stroke="#c4ad86" strokeWidth="2" />
+          </pattern>
+          <linearGradient id="outside" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#bfe3ff" />
+            <stop offset="1" stopColor="#e8f6ff" />
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="900" fill={WALL} />
+        {SCENES[id]}
+        <Ceiling />
       </svg>
-      {id === 'computer' && (
-        <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'repeating-linear-gradient(0deg, #7cff9b 0 1px, transparent 1px 4px)' }} />
-      )}
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 35%, transparent 30%, rgb(5 6 15 / .75) 100%)' }} />
+      {/* soft shade at the edges so the cards in front stand out */}
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 45%, transparent 45%, rgb(20 23 46 / .28) 100%)' }} />
     </div>
   )
 }
 
-function Desks({ color }: { color: string }) {
+/* ---------- shared pieces ---------- */
+
+function Ceiling() {
   return (
     <g>
-      {[60, 380, 1060, 1380].map((x) => (
-        <g key={x}>
-          <rect x={x} y={170} width={180} height={16} rx={3} fill={color} />
-          <rect x={x + 12} y={186} width={10} height={90} fill="#2a1a10" />
-          <rect x={x + 158} y={186} width={10} height={90} fill="#2a1a10" />
-          {/* chair */}
-          <rect x={x + 60} y={120} width={60} height={50} rx={6} fill="#3A8F94" />
-          <rect x={x + 60} y={205} width={60} height={12} rx={3} fill="#3A8F94" />
-          <rect x={x + 64} y={217} width={6} height={60} fill="#18484c" />
-          <rect x={x + 110} y={217} width={6} height={60} fill="#18484c" />
-        </g>
+      <rect width="1600" height="70" fill="#fbfbfc" />
+      <path d="M0 70H1600" stroke="#d9dbde" strokeWidth="4" />
+      {[220, 620, 980, 1380].map((x) => (
+        <rect key={x} x={x - 60} y="22" width="120" height="30" rx="3" fill="#fff" stroke="#d0d3d8" strokeWidth="3" />
       ))}
     </g>
   )
 }
 
-function Scroll({ x }: { x: number }) {
+function Floor({ y = 660, fill = 'url(#speckle)' }: { y?: number; fill?: string }) {
   return (
     <g>
-      <rect x={x} y={60} width={90} height={110} fill="#d9c08a" />
-      <rect x={x - 6} y={52} width={102} height={14} rx={7} fill="#8a6a3a" />
-      <rect x={x - 6} y={164} width={102} height={14} rx={7} fill="#8a6a3a" />
+      <rect y={y} width="1600" height={900 - y} fill={fill} />
+      <rect y={y - 10} width="1600" height="10" fill="#8f939a" />
     </g>
   )
 }
 
-function Shelves() {
-  const colors = ['#8a2b2b', '#2b5a8a', '#3a7a4a', '#b08a3a', '#6a3a7a', '#a0522d']
+function Window({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   return (
     <g>
-      {[0, 1100].map((x0) => (
-        <g key={x0}>
-          <rect x={x0} y={0} width={500} height={300} fill="#3b2618" />
-          {[20, 110, 200].map((y) => (
-            <g key={y}>
-              <rect x={x0 + 10} y={y + 76} width={480} height={10} fill="#24160e" />
-              {Array.from({ length: 16 }, (_, i) => (
-                <rect key={i} x={x0 + 16 + i * 29} y={y + 76 - (50 + (i * 7) % 22)} width={24} height={50 + (i * 7) % 22} fill={colors[(i + y) % colors.length]} />
-              ))}
+      <rect x={x} y={y} width={w} height={h} fill="url(#outside)" stroke="#7a4a2e" strokeWidth="10" />
+      {/* willow trees outside, like the real view */}
+      <ellipse cx={x + w * 0.35} cy={y + h * 0.75} rx={w * 0.4} ry={h * 0.45} fill="#8fbf5e" />
+      <ellipse cx={x + w * 0.75} cy={y + h * 0.8} rx={w * 0.3} ry={h * 0.35} fill="#76a94c" />
+      <path d={`M${x + w / 2} ${y}V${y + h}`} stroke="#7a4a2e" strokeWidth="8" />
+      <rect x={x - 12} y={y + h} width={w + 24} height="14" fill="#fff" stroke="#d0d3d8" strokeWidth="2" />
+    </g>
+  )
+}
+
+function AirCon({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <rect x={x} y={y} width="150" height="46" rx="8" fill="#fff" stroke="#cfd2d7" strokeWidth="3" />
+      <path d={`M${x + 14} ${y + 34}H${x + 136}`} stroke="#cfd2d7" strokeWidth="3" />
+    </g>
+  )
+}
+
+function Chair({ x, y, color, s = 1 }: { x: number; y: number; color: string; s?: number }) {
+  // plastic shell chair on metal legs, seen from the front
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-34 -70 Q0 -84 34 -70 L30 -20 L-30 -20 Z" fill={color} />
+      <path d="M-38 -22 H38 L32 0 H-32 Z" fill={color} />
+      <path d="M-26 0 L-32 64 M26 0 L32 64 M-14 0 L-10 64 M14 0 L10 64" stroke="#9aa0a8" strokeWidth="5" />
+    </g>
+  )
+}
+
+function PlyTable({ x, y, w, round = false }: { x: number; y: number; w: number; round?: boolean }) {
+  if (round)
+    return (
+      <g>
+        <ellipse cx={x} cy={y} rx={w / 2} ry={w / 7} fill={PLY} stroke={PLY_EDGE} strokeWidth="4" />
+        <rect x={x - 8} y={y + 6} width="16" height="96" fill="#9aa0a8" />
+      </g>
+    )
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height="22" fill={PLY} stroke={PLY_EDGE} strokeWidth="4" />
+      <rect x={x + 16} y={y + 22} width="12" height="100" fill="#9aa0a8" />
+      <rect x={x + w - 28} y={y + 22} width="12" height="100" fill="#9aa0a8" />
+    </g>
+  )
+}
+
+function Plant({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {[-50, -25, 0, 25, 50].map((a, i) => (
+        <path key={i} d={`M0 0 Q${a * 0.6} -60 ${a * 1.4} -${110 + (i % 2) * 30}`} stroke="#3f8f3a" strokeWidth="9" fill="none" strokeLinecap="round" />
+      ))}
+      {[-60, -30, 10, 40, 70].map((a, i) => (
+        <ellipse key={i} cx={a} cy={-90 - (i % 3) * 20} rx="26" ry="11" fill="#4ea845" transform={`rotate(${a / 2} ${a} ${-90 - (i % 3) * 20})`} />
+      ))}
+    </g>
+  )
+}
+
+function Books({ x, y, w }: { x: number; y: number; w: number }) {
+  const colors = ['#c8402e', '#2f63c9', '#ffc61a', '#3f8f3a', '#ef7d2a', '#6a3fa0', '#1f3f8f', '#e9e2d0']
+  const out: ReactNode[] = []
+  let cx = x
+  let i = 0
+  while (cx < x + w - 12) {
+    const bw = 10 + ((i * 7) % 9)
+    const bh = 54 + ((i * 13) % 18)
+    out.push(<rect key={i} x={cx} y={y - bh} width={bw} height={bh} fill={colors[(i * 5) % colors.length]} />)
+    cx += bw + 2
+    i++
+  }
+  return <g>{out}</g>
+}
+
+function Bookcase({ x, w, letters }: { x: number; w: number; letters?: string[] }) {
+  const shelves = [250, 350, 450, 550, 650]
+  return (
+    <g>
+      <rect x={x} y="150" width={w} height="520" fill={PLY} stroke={PLY_EDGE} strokeWidth="5" />
+      {shelves.map((y, i) => (
+        <g key={y}>
+          <Books x={x + 10} y={y} w={w - 20} />
+          <rect x={x} y={y} width={w} height="10" fill={PLY_DARK} />
+          {letters?.[i] && (
+            <g>
+              <rect x={x + w / 2 - 18} y={y - 40} width="36" height="30" fill={['#ffc61a', '#2f63c9', '#c8402e'][i % 3]} />
+              <text x={x + w / 2} y={y - 17} textAnchor="middle" fontFamily="Bungee, sans-serif" fontSize="22" fill="#fff">{letters[i]}</text>
             </g>
-          ))}
+          )}
         </g>
       ))}
     </g>
   )
 }
 
-function LabBench() {
-  return (
-    <g>
-      <rect x={0} y={170} width={1600} height={22} fill="#1f2b2b" />
-      <rect x={0} y={192} width={1600} height={110} fill="#2f4a4a" />
-      {[120, 300, 1180, 1400].map((x, i) => (
-        <g key={x}>
-          <path d={`M${x} 100 L${x + 20} 100 L${x + 20} 130 L${x + 50} 170 L${x - 30} 170 L${x} 130 Z`} fill={['#7ad89a', '#ffc857', '#ff8a6a', '#9fd3ff'][i]} opacity="0.8" />
-          <rect x={x - 2} y={92} width={24} height={10} fill="#ccc" />
-        </g>
-      ))}
-      <rect x={560} y={40} width={480} height={130} fill="#9aa3ad" stroke="#555" strokeWidth={4} />
-      <text x={800} y={115} textAnchor="middle" fontFamily="Bungee" fontSize={34} fill="#333">CHEMICALS</text>
-    </g>
-  )
-}
+/* ---------- the six rooms ---------- */
 
-function Monitors() {
-  return (
+const SCENES: Record<LevelId, ReactNode> = {
+  // An ordinary BIS classroom: whiteboard, brown-framed windows, plywood desks, blue chairs.
+  math: (
     <g>
-      <rect x={0} y={190} width={1600} height={20} fill="#222" />
-      {[40, 300, 1080, 1340].map((x) => (
-        <g key={x}>
-          <rect x={x} y={60} width={220} height={130} rx={8} fill="#1b1b1b" />
-          <rect x={x + 12} y={72} width={196} height={100} fill="#06210f" />
-          {[0, 1, 2, 3].map((r) => (
-            <rect key={r} x={x + 24} y={86 + r * 20} width={60 + ((x + r * 37) % 110)} height={7} fill="#3fdc6e" opacity=".6" />
-          ))}
-          <rect x={x + 95} y={190} width={30} height={30} fill="#1b1b1b" />
-        </g>
+      <Window x={60} y={170} w={300} h={300} />
+      <AirCon x={1300} y={110} />
+      <rect x="1270" y="220" width="260" height="190" fill="#c9a77a" stroke="#8a6a44" strokeWidth="8" />
+      {['#ffd98a', '#a9f0c0', '#bcd2ff', '#ffb59f', '#fff'].map((c, i) => (
+        <rect key={i} x={1290 + (i % 3) * 78} y={238 + Math.floor(i / 3) * 84} width="62" height="70" fill={c} transform={`rotate(${(i % 2) * 6 - 3} ${1320 + (i % 3) * 78} ${270 + Math.floor(i / 3) * 84})`} />
+      ))}
+      <rect x="470" y="150" width="660" height="330" fill="#fdfefe" stroke="#b9bec6" strokeWidth="10" />
+      <Floor />
+      <rect x="80" y="520" width="260" height="60" fill="#fff" stroke="#d6d9dd" strokeWidth="3" />
+      {[100, 140, 180, 220, 260, 300].map((x) => (
+        <path key={x} d={`M${x} 525V575`} stroke="#d6d9dd" strokeWidth="3" />
+      ))}
+      <PlyTable x={40} y={720} w={360} />
+      <PlyTable x={1200} y={720} w={360} />
+      {[130, 300, 1290, 1460].map((x) => (
+        <Chair key={x} x={x} y={826} color="#2f63c9" />
       ))}
     </g>
-  )
-}
+  ),
 
-function Tables() {
-  return (
+  // History happens in the Small Hall: a stage, red velvet curtains, light laminate floor.
+  history: (
     <g>
-      {[0, 900].map((x) => (
-        <g key={x}>
-          <rect x={x + 60} y={160} width={640} height={22} rx={6} fill="#c9b48a" />
-          <rect x={x + 80} y={182} width={14} height={100} fill="#555" />
-          <rect x={x + 666} y={182} width={14} height={100} fill="#555" />
-          {[0, 1, 2, 3].map((i) => (
-            <g key={i}>
-              <rect x={x + 110 + i * 150} y={146} width={70} height={14} rx={4} fill="#e8e1d0" />
-              <circle cx={x + 145 + i * 150} cy={146} r={14} fill={['#ffb59f', '#a9f0c0', '#ffd98a', '#bcd2ff'][i]} />
-            </g>
+      <path d="M260 120 H1340 V620 H260 Z" fill="#f6f7f8" />
+      <path d="M260 120 Q320 120 330 200 V620 H260 Z M1340 120 Q1280 120 1270 200 V620 H1340 Z" fill="#e9ebee" />
+      <rect x="1180" y="330" width="80" height="230" fill="#fff" stroke="#d0d3d8" strokeWidth="4" />
+      <circle cx="1196" cy="450" r="5" fill="#9aa0a8" />
+      <rect x="360" y="300" width="60" height="30" fill="#1f8a4c" />
+      <path d="M372 315 H396 M388 307 L398 315 L388 323" stroke="#fff" strokeWidth="4" fill="none" />
+      <rect x="430" y="250" width="740" height="26" fill="#f0f1f3" stroke="#d6d9dd" strokeWidth="3" />
+      {/* stage */}
+      <rect x="0" y="560" width="1600" height="90" fill="#8a6a4a" />
+      <path d="M0 560 H1600" stroke="#6e5238" strokeWidth="4" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <path key={i} d={`M${i * 140} 568 V650`} stroke="#7a5c40" strokeWidth="3" />
+      ))}
+      <rect x="0" y="648" width="1600" height="8" fill="#d4a52a" />
+      <Floor y={664} fill="url(#laminate)" />
+      <rect x="0" y="820" width="1600" height="80" fill="#d8ccb8" />
+      {/* red velvet curtains */}
+      {[0, 1].map((side) => (
+        <g key={side} transform={side ? 'translate(1600 0) scale(-1 1)' : undefined}>
+          <path d="M0 70 H300 Q280 360 250 660 H0 Z" fill="#b3122a" />
+          {[40, 100, 160, 220].map((x) => (
+            <path key={x} d={`M${x} 70 Q${x - 10} 360 ${x - 20} 660`} stroke="#8a0d20" strokeWidth="14" fill="none" opacity=".7" />
           ))}
-          <rect x={x + 80} y={220} width={600} height={14} rx={4} fill="#E4572E" />
+          <path d="M0 70 H300 V96 H0 Z" fill="#8a0d20" />
         </g>
       ))}
+    </g>
+  ),
+
+  // The secondary library: lettered bookcases, long plywood tables, yellow chairs,
+  // glass doors to the balcony, and beanbags + lanterns from the primary library.
+  library: (
+    <g>
+      <Bookcase x={20} w={230} letters={['E', 'F', 'G', 'H', '']} />
+      <Bookcase x={262} w={230} letters={['I', 'J', 'K', '', '']} />
+      <Bookcase x={1110} w={230} letters={['', 'B', 'C', 'D', '']} />
+      <Bookcase x={1352} w={230} />
+      <rect x="560" y="200" width="480" height="420" fill="url(#outside)" stroke="#3a3f47" strokeWidth="8" />
+      <ellipse cx="700" cy="560" rx="150" ry="110" fill="#8fbf5e" />
+      <ellipse cx="930" cy="580" rx="140" ry="90" fill="#c99ad8" opacity=".8" />
+      {[680, 800, 920].map((x) => (
+        <path key={x} d={`M${x} 200V620`} stroke="#3a3f47" strokeWidth="6" />
+      ))}
+      <path d="M560 520 H1040 M560 560 H1040" stroke="#3a3f47" strokeWidth="4" />
+      {/* green paper lanterns */}
+      {[600, 660, 720, 780, 840].map((x, i) => (
+        <g key={x}>
+          <path d={`M${x} 70 V${110 + (i % 2) * 14}`} stroke="#9aa0a8" strokeWidth="2" />
+          <circle cx={x} cy={140 + (i % 2) * 14} r="28" fill={i === 4 ? '#e3443a' : '#7cc34a'} />
+        </g>
+      ))}
+      <Floor />
+      <PlyTable x={60} y={730} w={470} />
+      <PlyTable x={1080} y={730} w={470} />
+      {[150, 300, 450, 1170, 1320, 1470].map((x) => (
+        <Chair key={x} x={x} y={838} color="#ffc61a" s={0.95} />
+      ))}
+      {/* beanbags */}
+      <path d="M560 900 Q540 790 640 780 Q740 770 730 900 Z" fill="#1f8a95" />
+      <path d="M600 800 Q650 760 720 800 Q680 830 600 800 Z" fill="#ffc61a" />
+      <path d="M880 900 Q860 800 960 790 Q1060 790 1040 900 Z" fill="#d92b2b" />
+      <path d="M930 800 Q990 770 1040 820 L1030 860 Z" fill="#2f63c9" />
+    </g>
+  ),
+
+  // The chemistry lab: plywood benches with glass tops and sinks, a planet mobile,
+  // geometric mirrors, a window onto the willows, and the DANGER door.
+  science: (
+    <g>
+      <Window x={600} y={190} w={400} h={250} />
+      <AirCon x={300} y={150} />
+      <rect x="40" y="170" width="200" height="140" fill="#0c1240" />
+      <circle cx="140" cy="240" r="40" fill="#ffb347" opacity=".9" />
+      <rect x="40" y="330" width="200" height="140" fill="#2f63c9" />
+      <ellipse cx="140" cy="400" rx="60" ry="30" fill="#bcd2ff" />
+      {/* geometric mirrors */}
+      {[
+        'M1150 330 L1190 260 L1230 330 Z',
+        'M1250 330 a34 34 0 1 0 1 0 Z',
+        'M1170 350 h60 v60 h-60 Z',
+        'M1260 360 l30 -18 l30 18 v36 l-30 18 l-30 -18 Z',
+      ].map((d, i) => (
+        <path key={i} d={d} fill="#dfe9f2" stroke={['#c8402e', '#2f63c9', '#ffc61a', '#3f8f3a'][i]} strokeWidth="6" />
+      ))}
+      {/* door with DANGER sign */}
+      <rect x="1400" y="250" width="150" height="400" fill="#fff" stroke="#d0d3d8" strokeWidth="6" />
+      <rect x="1420" y="290" width="110" height="200" fill="#dbe3ea" />
+      <rect x="1430" y="320" width="90" height="50" fill="#fff" stroke="#c8402e" strokeWidth="3" />
+      <rect x="1430" y="320" width="90" height="16" fill="#c8402e" />
+      {/* planet mobile */}
+      <path d="M1100 70 V110 M980 110 H1260" stroke="#9aa0a8" strokeWidth="3" />
+      {[
+        [990, 170, 20, '#2b3a6a'],
+        [1060, 210, 44, '#a0522d'],
+        [1150, 160, 28, '#c9b38a'],
+        [1240, 200, 30, '#6d7fa3'],
+      ].map(([x, y, r, c]) => (
+        <g key={x as number}>
+          <path d={`M${x} 110 V${(y as number) - (r as number)}`} stroke="#9aa0a8" strokeWidth="2" />
+          <circle cx={x as number} cy={y as number} r={r as number} fill={c as string} />
+        </g>
+      ))}
+      <Floor />
+      {/* lab bench: plywood with glass top and steel sinks */}
+      <rect x="0" y="700" width="1600" height="200" fill={PLY} />
+      <path d="M0 700 H1600" stroke="#bfe3ee" strokeWidth="10" opacity=".9" />
+      {[160, 1240].map((x) => (
+        <g key={x}>
+          <rect x={x} y="712" width="200" height="60" rx="8" fill="#c9ced6" stroke="#8d939b" strokeWidth="4" />
+          <path d={`M${x + 170} 712 V640 Q${x + 170} 620 ${x + 140} 620 H${x + 120}`} stroke="#c9ced6" strokeWidth="10" fill="none" />
+        </g>
+      ))}
+      {[200, 600, 1000, 1400].map((x) => (
+        <path key={x} d={`M${x} 720 V900`} stroke={PLY_DARK} strokeWidth="4" />
+      ))}
+    </g>
+  ),
+
+  // The ICT room: whiteboard, computers with headphones, colourful browser badges
+  // on the wall, round plywood tables and green chairs.
+  computer: (
+    <g>
+      <rect x="40" y="200" width="420" height="250" fill="#fdfefe" stroke="#b9bec6" strokeWidth="8" />
+      <Window x={520} y={200} w={220} h={220} />
+      <AirCon x={820} y={150} />
+      {[
+        ['#1e88e5', 'e'],
+        ['#e53935', 'O'],
+        ['#00897b', 'e'],
+        ['#fb8c00', 'f'],
+      ].map(([c, t], i) => (
+        <g key={i}>
+          <circle cx={1050 + i * 140} cy="240" r="46" fill="none" stroke={c} strokeWidth="18" />
+          <text x={1050 + i * 140} y="258" textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight="900" fontSize="50" fill={c}>{t}</text>
+        </g>
+      ))}
+      {[1060, 1220, 1380].map((x, i) => (
+        <rect key={x} x={x} y="330" width="110" height="80" fill={['#fff', '#ffe08a', '#c7f0d3'][i]} stroke="#d0d3d8" strokeWidth="2" />
+      ))}
+      <Floor />
+      {/* row of computers along the wall */}
+      <rect x="900" y="540" width="700" height="20" fill={PLY} stroke={PLY_EDGE} strokeWidth="3" />
+      {[940, 1100, 1260, 1420].map((x) => (
+        <g key={x}>
+          <rect x={x} y="450" width="120" height="80" rx="4" fill="#1e2228" />
+          <rect x={x + 50} y="530" width="20" height="12" fill="#1e2228" />
+          <path d={`M${x + 100} 470 a18 18 0 1 1 30 0`} stroke="#2a2e35" strokeWidth="6" fill="none" />
+        </g>
+      ))}
+      <PlyTable x={250} y={760} w={420} round />
+      <PlyTable x={1350} y={790} w={420} round />
+      {[90, 410, 1190, 1510].map((x) => (
+        <Chair key={x} x={x} y={846} color="#7cc34a" />
+      ))}
+    </g>
+  ),
+
+  // The cafeteria: world flags, the "seed of kindness" board, plywood shoe
+  // cubbies and planters, plywood tables and lime-green chairs.
+  cafeteria: (
+    <g>
+      {/* world flags along the wall (Kyrgyzstan first) */}
+      <path d="M0 110 Q800 150 1600 110" stroke="#9aa0a8" strokeWidth="3" fill="none" />
+      {Array.from({ length: 16 }, (_, i) => {
+        const x = 20 + i * 100
+        const y = 112 + Math.sin((i / 15) * Math.PI) * 30
+        return <Flag key={i} x={x} y={y} i={i} />
+      })}
+      <rect x="60" y="260" width="400" height="230" rx="6" fill="#1f6fa8" />
+      <text x="260" y="340" textAnchor="middle" fontFamily="Patrick Hand, cursive" fontSize="46" fill="#fff">the seed of kindness</text>
+      <text x="260" y="400" textAnchor="middle" fontFamily="Patrick Hand, cursive" fontSize="34" fill="#ffe08a">grows through what we do</text>
+      {[110, 200, 320, 410].map((x, i) => (
+        <circle key={x} cx={x} cy={450} r="14" fill={['#ffc61a', '#ef7d2a', '#e3443a', '#7cc34a'][i]} />
+      ))}
+      <rect x="1150" y="230" width="380" height="220" fill="#bfe3ff" stroke="#3a3f47" strokeWidth="6" />
+      <path d="M1180 300 q40 -30 80 0 t60 30 q30 40 -20 60 t-80 -10 z M1340 270 q60 -20 120 20 q20 60 -40 80 q-50 10 -80 -40 z M1400 390 q30 10 40 40 q-30 10 -40 -40 z" fill="#8fc46a" />
+      <circle cx="900" cy="330" r="90" fill="#2f63c9" />
+      <path d="M840 300 q30 -40 70 -20 q20 40 -20 60 q-40 10 -50 -40 z M920 350 q40 -10 50 30 q-30 30 -50 -30 z" fill="#7cc34a" />
+      <circle cx="900" cy="330" r="90" fill="none" stroke="#ffc61a" strokeWidth="8" />
+      <Floor />
+      {/* plywood shoe cubbies */}
+      <rect x="0" y="600" width="520" height="110" fill={PLY} stroke={PLY_EDGE} strokeWidth="4" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={i} x={14 + i * 100} y="616" width="88" height="80" fill="#d2b583" />
+      ))}
+      {/* plywood planters with plants */}
+      <rect x="980" y="620" width="360" height="110" fill={PLY} stroke={PLY_EDGE} strokeWidth="4" />
+      <Plant x={1060} y={630} />
+      <Plant x={1240} y={630} s={1.2} />
+      <PlyTable x={20} y={770} w={420} />
+      <PlyTable x={1180} y={780} w={420} />
+      {[110, 300, 1270, 1470].map((x) => (
+        <Chair key={x} x={x} y={880} color="#a6e04a" />
+      ))}
+    </g>
+  ),
+}
+
+function Flag({ x, y, i }: { x: number; y: number; i: number }) {
+  const w = 80
+  const h = 54
+  const kinds: ReactNode[] = [
+    // Kyrgyzstan: red with a yellow sun
+    <g key="kg">
+      <rect width={w} height={h} fill="#e8112d" />
+      <circle cx={w / 2} cy={h / 2} r="14" fill="#ffef00" />
+      <circle cx={w / 2} cy={h / 2} r="7" fill="#e8112d" />
+    </g>,
+    <g key="a"><rect width={w} height={h} fill="#fff" /><rect width={w / 3} height={h} fill="#0055a4" /><rect x={(2 * w) / 3} width={w / 3} height={h} fill="#ef4135" /></g>,
+    <g key="b"><rect width={w} height={h} fill="#d52b1e" /><path d={`M${w / 2} 14 V${h - 14} M${w / 2 - 14} ${h / 2} H${w / 2 + 14}`} stroke="#fff" strokeWidth="8" /></g>,
+    <g key="c"><rect width={w} height={h / 3} fill="#000" /><rect y={h / 3} width={w} height={h / 3} fill="#dd0000" /><rect y={(2 * h) / 3} width={w} height={h / 3} fill="#ffce00" /></g>,
+    <g key="d"><rect width={w} height={h} fill="#fff" /><path d={`M28 0 V${h} M0 ${h / 2} H${w}`} stroke="#003580" strokeWidth="12" /></g>,
+    <g key="e"><rect width={w} height={h} fill="#fff" /><circle cx={w / 2} cy={h / 2} r="14" fill="#bc002d" /></g>,
+    <g key="f"><rect width={w} height={h} fill="#00a1de" /><circle cx={w / 2} cy={h / 2} r="12" fill="#ffd700" /></g>,
+    <g key="g"><rect width={w / 3} height={h} fill="#009246" /><rect x={w / 3} width={w / 3} height={h} fill="#fff" /><rect x={(2 * w) / 3} width={w / 3} height={h} fill="#ce2b37" /></g>,
+  ]
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${(i % 3) - 1})`}>
+      {kinds[i % kinds.length]}
+      <rect width={w} height={h} fill="none" stroke="rgb(0 0 0 / .12)" strokeWidth="2" />
     </g>
   )
 }
