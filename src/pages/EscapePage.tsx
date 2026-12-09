@@ -9,6 +9,7 @@ import { story } from '../data/story'
 import { useGame } from '../game/state'
 import { sfx, stopMusic } from '../game/audio'
 import { springs } from '../game/motion'
+import { playVoice } from '../game/voice'
 
 export function EscapePage() {
   const { dispatch } = useGame()
@@ -17,8 +18,9 @@ export function EscapePage() {
   useEffect(() => {
     stopMusic()
     sfx.fanfare()
+    const v = window.setTimeout(() => playVoice('escape'), 2600)
     const t = window.setTimeout(() => setReady(true), 4200)
-    return () => window.clearTimeout(t)
+    return () => [v, t].forEach((id) => window.clearTimeout(id))
   }, [])
 
   return (

@@ -8,13 +8,14 @@ import { caughtLines } from '../../data/story'
 import { useGame } from '../../game/state'
 import { sfx } from '../../game/audio'
 import { springs } from '../../game/motion'
+import { playVoice } from '../../game/voice'
 
 export function CaughtOverlay() {
   const { state, dispatch } = useGame()
   const line = useMemo(() => caughtLines[state.stats.caught % caughtLines.length], [state.stats.caught])
 
   useEffect(() => {
-    if (state.caught) sfx.kevin()
+    if (state.caught && !playVoice('caught')) sfx.kevin()
   }, [state.caught])
 
   return (

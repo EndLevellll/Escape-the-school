@@ -3,7 +3,6 @@
 import { Lightbulb } from 'lucide-react'
 import type { Visual } from '../../game/types'
 
-const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
 export function QuestionVisual({ visual }: { visual: Visual }) {
   switch (visual.kind) {
@@ -56,32 +55,6 @@ export function QuestionVisual({ visual }: { visual: Visual }) {
             <span key={i} className="rounded bg-black/10 px-1.5">{w}</span>
           ))}
         </p>
-      )
-
-    case 'cipherWheel':
-      return (
-        <div className="mt-4 overflow-x-auto rounded-md bg-black/10 p-2" aria-label="Caesar shift helper: each letter in the top row becomes the letter below it">
-          <table className="mx-auto border-collapse font-display text-[0.8rem] sm:text-sm">
-            <tbody>
-              <tr>
-                {ABC.split('').map((c) => (
-                  <td key={c} className="px-[3px] text-center">{c}</td>
-                ))}
-              </tr>
-              <tr aria-hidden>
-                {ABC.split('').map((c) => (
-                  <td key={c} className="text-center opacity-60">↓</td>
-                ))}
-              </tr>
-              <tr>
-                {ABC.split('').map((c, i) => (
-                  <td key={c} className="px-[3px] text-center text-[#a8341a]">{ABC[(i + 3) % 26]}</td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-          <p className="mt-1 text-center font-hand text-lg">Top row: normal. Bottom row: shifted 3 forward.</p>
-        </div>
       )
 
     case 'mirrorRay': {

@@ -2,6 +2,8 @@
 
 An educational escape-room game. You skipped lunch time reflection, Mr. Kevin has locked the school, and you have to clear five rooms (Math, History, Literature, Chemistry, Computer Science) and beat him in the cafeteria (Physics) to escape.
 
+**▶ Play it: https://endlevellll.github.io/Escape-the-school/**
+
 Built with React, TypeScript, Tailwind CSS 4, Motion (Framer Motion) and Lucide icons, on Vite.
 
 ## Run it
@@ -48,9 +50,23 @@ src/
   assets/reference/  the photo Mr. Kevin's drawing is based on
 ```
 
+## Make it your school
+
+Open `src/data/school.ts` to add your school's name, the reflection time and room, Mr. Kevin's real catchphrases, and recorded voice clips (put audio files in `public/voice/` and list them there; only with his permission).
+
+## What's in each room
+
+- **Five questions** with three hints each. Some are hands-on: a Caesar cipher wheel (History), tapping poem letters (Library), lock dials (Science), light bulbs (Computer Lab) and a pocket mirror (Cafeteria).
+- **Mr. Kevin's comebacks**: type a common wrong answer and he has a line for it (`reactions` in `levels.ts`).
+- **Search the room**: every room has objects to click. One hides the exit-code digit (only after all five questions), one has an excuse note, others have jokes or nothing.
+
 ## Mr. Kevin's chase
 
-The footprints meter (0–100) goes up by 18 for each wrong answer and 25 for a wrong exit code, and down by 12 for each correct answer and 30 for each cleared room. The closer it is to full, the closer Mr. Kevin's floor is to yours on the map. At 100 he catches you; you keep your progress and he backs off. Tune the numbers in `THREAT` in `src/game/state.tsx`.
+The footprints meter (0–100) goes up by 18 for each wrong answer and 25 for a wrong exit code, and down by 12 for each correct answer and 30 for each cleared room. The closer it is to full, the closer Mr. Kevin's floor is to yours on the map. At 100 his footsteps come: you have 7 seconds to pick a hiding place outside his flashlight beam. Hide well and he walks past; too slow or in the light and he catches you (you keep your progress). Tune the numbers in `THREAT` in `src/game/state.tsx`.
+
+## Endings
+
+The Reflection Report gives a grade (A+, A, B or C) and a different Mr. Kevin line based on wrong guesses, hints and catches, and reads out the excuse notes you found. Edit them in `endings` in `src/data/story.ts`.
 
 ## Saving
 

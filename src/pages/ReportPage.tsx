@@ -3,7 +3,8 @@
 import { motion } from 'motion/react'
 import { RotateCcw } from 'lucide-react'
 import { levels } from '../data/levels'
-import { story } from '../data/story'
+import { endings, escapeScore } from '../data/story'
+import { school } from '../data/school'
 import { MrKevin } from '../components/characters/MrKevin'
 import { useGame } from '../game/state'
 import { startMusic } from '../game/audio'
@@ -16,14 +17,18 @@ export function ReportPage() {
   const { state, dispatch } = useGame()
   const { wrong, hints, caught, startedAt, finishedAt } = state.stats
   const minutes = finishedAt ? Math.max(1, Math.round((finishedAt - startedAt) / 60000)) : null
+  const score = escapeScore(state.stats)
+  const ending = endings.find((e) => score >= e.min) ?? endings[endings.length - 1]
+  const excuses = levels.flatMap((l) => l.hotspots).filter((h) => h.kind === 'excuse')
+  const foundExcuses = excuses.filter((h) => state.found.includes(h.id))
 
   return (
     <main className="relative min-h-dvh overflow-hidden bg-ink px-4 py-8 sm:py-12">
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 30% 40%, rgb(255 200 87 / .14), transparent 60%)' }} />
       <div className="relative mx-auto grid max-w-5xl items-end gap-6 md:grid-cols-[16rem_1fr]">
         <motion.div className="flex flex-col items-center" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={springs.gentle}>
-          <p className="paper relative mb-3 rounded-2xl px-4 py-3 text-center font-hand text-xl leading-snug">{story.reportQuote}</p>
-          <MrKevin mood="smile" className="h-64 md:h-80" title="Mr. Kevin, smiling" />
+          <p className="paper relative mb-3 rounded-2xl px-4 py-3 text-center font-hand text-xl leading-snug">{ending.kevin}</p>
+          <MrKevin mood={ending.grade === 'C' ? 'stern' : 'smile'} className="h-64 md:h-80" title="Mr. Kevin" />
         </motion.div>
 
         <motion.section
@@ -35,7 +40,21 @@ export function ReportPage() {
         >
           <span className="tape" aria-hidden />
           <h1 id="report-title" className="font-display text-3xl sm:text-4xl">Reflection Report</h1>
-          <p className="font-hand text-xl">Student: you. Teacher: Mr. Kevin. Lunch time reflection: skipped.</p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <p className="font-hand text-xl">
+              {school.name ? `${school.name}. ` : ''}Student: you. Teacher: Mr. Kevin. Lunch time reflection: skipped.
+            </p>
+            <motion.div
+              className="grid h-20 w-20 shrink-0 rotate-6 place-items-center rounded-full border-4 border-[#a8341a] font-display text-3xl text-[#a8341a]"
+              initial={{ scale: 2.4, opacity: 0, rotate: -30 }}
+              animate={{ scale: 1, opacity: 1, rotate: 6 }}
+              transition={{ ...springs.snappy, delay: 1.1 }}
+              aria-label={`Grade ${ending.grade}`}
+            >
+              {ending.grade}
+            </motion.div>
+          </div>
+          <p className="mt-1 font-display text-lg text-[#8a5a00]">Title earned: {ending.title}</p>
 
           <motion.ul className="mt-5 divide-y-2 divide-dashed divide-paper-ink/15" variants={stagger} initial="hidden" animate="visible">
             {levels.map((l) => (
@@ -46,11 +65,30 @@ export function ReportPage() {
             ))}
           </motion.ul>
 
-          <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <section aria-labelledby="excuses-title" className="mt-5 rounded-lg border-2 border-dashed border-paper-ink/25 p-4">
+            <h2 id="excuses-title" className="font-display text-lg">
+              Excuse notes found: {foundExcuses.length} of {excuses.length}
+            </h2>
+            {foundExcuses.length ? (
+              <>
+                <p className="text-sm font-semibold">Mr. Kevin reads them out loud, one eyebrow raised:</p>
+                <ul className="mt-2 space-y-1">
+                  {foundExcuses.map((h) => (
+                    <li key={h.id} className="font-hand text-xl leading-snug">{h.text}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="text-sm font-semibold">None! Search the rooms next time. Mr. Kevin hides funny things.</p>
+            )}
+          </section>
+
+          <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
             {[
               ['Wrong guesses', wrong],
               ['Hints used', hints],
               ['Times caught', caught],
+              ['Hid from him', state.stats.hides],
               ['Minutes', minutes ?? '–'],
             ].map(([k, v]) => (
               <div key={k} className="rounded-lg bg-paper-ink/5 px-3 py-2">

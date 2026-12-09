@@ -1,6 +1,6 @@
 /* The answer card: input, check button, feedback, and the three-step
    hint ladder (idea → example → almost the answer). */
-import { useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
 import { ArrowRight, Lightbulb } from 'lucide-react'
 import type { Question } from '../../game/types'
@@ -13,11 +13,14 @@ const HINT_NAMES = ['The idea', 'An example', 'Almost the answer']
 interface Props {
   question: Question
   onCorrect: (given: string) => void
-  onWrong: () => void
+  /** reaction: Mr. Kevin's comeback for this exact wrong answer, if there is one. */
+  onWrong: (reaction?: string) => void
   onHint: () => void
+  /** A value put in by a hands-on puzzle (bulbs, dials…). */
+  filled?: { value: string; n: number }
 }
 
-export function AnswerCard({ question, onCorrect, onWrong, onHint }: Props) {
+export function AnswerCard({ question, onCorrect, onWrong, onHint, filled }: Props) {
   const [value, setValue] = useState('')
   const [attempts, setAttempts] = useState(0)
   const [hints, setHints] = useState(0)
@@ -26,6 +29,10 @@ export function AnswerCard({ question, onCorrect, onWrong, onHint }: Props) {
   const shake = useAnimationControls()
   const id = useId()
   const nudge = attempts >= 2 && hints < 3
+
+  useEffect(() => {
+    if (filled) setValue(filled.value)
+  }, [filled])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -42,10 +49,11 @@ export function AnswerCard({ question, onCorrect, onWrong, onHint }: Props) {
     }
     const n = attempts + 1
     setAttempts(n)
-    setFeedback(wrongMessage(value, question.answers, n))
+    const reaction = question.reactions?.find((r) => isCorrect(value, r.match))
+    setFeedback(reaction ? `Not quite. ${reaction.line}` : wrongMessage(value, question.answers, n))
     sfx.wrong()
     void shake.start({ x: [0, -10, 10, -7, 7, -3, 0], transition: { duration: 0.4 } })
-    onWrong()
+    onWrong(reaction?.line)
     input.current?.select()
   }
 

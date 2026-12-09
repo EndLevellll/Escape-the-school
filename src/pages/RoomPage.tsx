@@ -13,6 +13,9 @@ import { Surface } from '../components/room/Surface'
 import { QuestionVisual } from '../components/room/QuestionVisual'
 import { AnswerCard } from '../components/room/AnswerCard'
 import { KevinPeek } from '../components/room/KevinPeek'
+import { SearchShelf } from '../components/room/SearchShelf'
+import { InteractivePuzzle } from '../components/room/InteractivePuzzle'
+import { playVoice } from '../game/voice'
 import { MrKevin } from '../components/characters/MrKevin'
 import { threatBand, useGame } from '../game/state'
 import { sfx } from '../game/audio'
@@ -33,6 +36,17 @@ export function RoomPage() {
   const [peek, setPeek] = useState<{ line: string; key: number } | null>(null)
   const peekTimer = useRef<number>()
   const [cafeLine, setCafeLine] = useState('Five questions. Then we talk about that reflection.')
+  const [filled, setFilled] = useState<{ value: string; n: number } | undefined>()
+
+  // The exit-code digit is hidden in one of the room's objects. The room is
+  // only cleared once the player has answered all five AND found it.
+  const digitSpot = level.hotspots.find((h) => h.kind === 'digit')
+  const foundDigit = !!digitSpot && state.found.includes(digitSpot.id)
+  const searching = done && !alreadyCleared && !isCafe && !foundDigit && !lesson
+
+  useEffect(() => {
+    if (searching) document.getElementById('search-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [searching])
 
   const question = level.questions[Math.min(index, level.questions.length - 1)]
 
@@ -42,7 +56,7 @@ export function RoomPage() {
       return
     }
     window.clearTimeout(peekTimer.current)
-    sfx.kevin()
+    if (!(Math.random() < 0.4 && playVoice('taunts'))) sfx.kevin()
     setPeek({ line, key: Date.now() })
     peekTimer.current = window.setTimeout(() => setPeek(null), 2800)
   }
@@ -54,8 +68,10 @@ export function RoomPage() {
     if (isCafe) setCafeLine(['Hmph.', 'Lucky guess.', 'Fine. Next.', 'Not bad…', 'Hm.'][index] ?? 'Hm.')
   }
 
-  const handleWrong = () => {
-    // threat goes up in the reducer; Mr. Kevin shows up once he's close enough
+  const handleWrong = (reaction?: string) => {
+    // A specific comeback for this exact wrong answer always gets said.
+    if (reaction) return say(reaction)
+    // Otherwise threat goes up in the reducer; Mr. Kevin shows up once he's close enough
     const nextBand = threatBand(state.threat + 18)
     if (isCafe || nextBand >= 1) say(kevinTaunts[Math.floor(Math.random() * kevinTaunts.length)])
   }
@@ -66,7 +82,7 @@ export function RoomPage() {
       <div className="relative z-10 flex min-h-dvh flex-col">
         <Hud
           left={
-            (!isCafe && !(done && !alreadyCleared)) || (isCafe && alreadyCleared) ? (
+            !isCafe || alreadyCleared ? (
               <button type="button" className="btn-game ghost !min-h-[44px] !px-3 !py-1 text-sm" onClick={() => dispatch({ type: 'goMap' })}>
                 <ArrowLeft size={18} aria-hidden /> <span className="hidden sm:inline">Hallway</span>
               </button>
@@ -123,6 +139,9 @@ export function RoomPage() {
                     </h2>
                     {question.mirror && <p className="mt-3 font-hand text-xl opacity-70">Hmm… the writing is backwards.</p>}
                     {question.visual && <QuestionVisual visual={question.visual} />}
+                    {question.interactive && (
+                      <InteractivePuzzle puzzle={question.interactive} questionText={question.q} onFill={(value) => setFilled((f) => ({ value, n: (f?.n ?? 0) + 1 }))} />
+                    )}
                   </Surface>
                 </motion.section>
               </AnimatePresence>
@@ -133,15 +152,26 @@ export function RoomPage() {
                   key={`${level.id}-${index}`}
                   question={question}
                   onCorrect={handleCorrect}
-                  onWrong={() => {
+                  onWrong={(reaction) => {
                     dispatch({ type: 'wrong' })
-                    handleWrong()
+                    handleWrong(reaction)
                   }}
                   onHint={() => dispatch({ type: 'hint' })}
+                  filled={filled}
                 />
               </div>
             </div>
           )}
+
+          <div className="mt-8">
+            <SearchShelf
+              hotspots={level.hotspots}
+              found={state.found}
+              questionsDone={done}
+              urgent={searching}
+              onSearch={(h) => dispatch({ type: 'search', id: h.id })}
+            />
+          </div>
         </main>
       </div>
 
@@ -155,7 +185,7 @@ export function RoomPage() {
               <span className="tape" aria-hidden />
               <h2 id="intro-title" className="font-display text-2xl">{level.name}</h2>
               <p className="mt-3 font-hand text-2xl leading-snug">{level.intro}</p>
-              <p className="mt-3 font-semibold">Five questions, from easy to 11th grade. Stuck? Each question has three hints.</p>
+              <p className="mt-3 font-semibold">Five questions, from easy to 11th grade. Stuck? Each question has three hints. The exit-code digit is hidden somewhere in this room: search it once you've answered all five.</p>
               <button type="button" data-autofocus className="btn-game mt-5" onClick={() => setShowIntro(false)}>
                 Start
               </button>
@@ -172,7 +202,7 @@ export function RoomPage() {
           />
         )}
 
-        {!lesson && done && !alreadyCleared && (
+        {!lesson && done && !alreadyCleared && (isCafe || foundDigit) && (
           <RoomClearedDialog
             key="cleared"
             digit={level.digit}
@@ -270,7 +300,7 @@ function RoomClearedDialog({ digit, outro, isCafe, onContinue }: { digit: number
         <h2 id="cleared-title" className="font-display text-3xl">{isCafe ? 'All five answered!' : 'Room cleared!'}</h2>
         {digit !== null && (
           <>
-            <p className="mt-2 font-semibold">You found a digit of the exit code. Write it down!</p>
+            <p className="mt-2 font-semibold">You found a digit of the exit code! It goes in your notebook.</p>
             <motion.div
               className="mx-auto mt-4 grid h-28 w-24 place-items-center rounded-xl border-4 border-paper-ink bg-amber font-display text-7xl text-paper-ink shadow-[0_8px_0_#b77d1c]"
               initial={{ rotateY: 180, scale: 0.5 }}

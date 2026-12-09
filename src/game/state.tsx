@@ -16,6 +16,7 @@ export const THREAT = {
   correctAnswer: -12,
   clearRoom: -30,
   afterCaught: 45,
+  hidSuccessfully: -30,
   max: 100,
 }
 
@@ -30,8 +31,12 @@ export interface GameState {
   progress: Record<LevelId, number>
   /** 0–100. At 100 Mr. Kevin catches the player. */
   threat: number
+  /** Meter is full: Mr. Kevin is coming. The player has a few seconds to hide. */
+  hunt: boolean
   caught: boolean
-  stats: { wrong: number; hints: number; caught: number; startedAt: number; finishedAt: number | null }
+  /** Ids of room objects the player has searched (see hotspots in data/levels.ts). */
+  found: string[]
+  stats: { wrong: number; hints: number; caught: number; hides: number; startedAt: number; finishedAt: number | null }
 }
 
 export type Action =
@@ -45,6 +50,9 @@ export type Action =
   | { type: 'hint' }
   | { type: 'clearRoom' }
   | { type: 'caughtDone' }
+  | { type: 'search'; id: string }
+  | { type: 'hid' }
+  | { type: 'caughtNow' }
   | { type: 'wrongCode' }
   | { type: 'escape' }
   | { type: 'showReport' }
@@ -61,8 +69,10 @@ export function freshState(): GameState {
     cleared: [],
     progress: emptyProgress(),
     threat: 10,
+    hunt: false,
     caught: false,
-    stats: { wrong: 0, hints: 0, caught: 0, startedAt: Date.now(), finishedAt: null },
+    found: [],
+    stats: { wrong: 0, hints: 0, caught: 0, hides: 0, startedAt: Date.now(), finishedAt: null },
   }
 }
 
@@ -70,8 +80,8 @@ const clamp = (n: number) => Math.max(0, Math.min(THREAT.max, n))
 
 function withThreat(s: GameState, delta: number): GameState {
   const threat = clamp(s.threat + delta)
-  if (threat >= THREAT.max && !s.caught) {
-    return { ...s, threat, caught: true, stats: { ...s.stats, caught: s.stats.caught + 1 } }
+  if (threat >= THREAT.max && !s.caught && !s.hunt) {
+    return { ...s, threat, hunt: true }
   }
   return { ...s, threat }
 }
@@ -105,10 +115,16 @@ function reducer(s: GameState, a: Action): GameState {
     }
     case 'caughtDone':
       return { ...s, caught: false, threat: THREAT.afterCaught }
+    case 'search':
+      return s.found.includes(a.id) ? s : { ...s, found: [...s.found, a.id] }
+    case 'hid':
+      return { ...withThreat({ ...s, hunt: false }, THREAT.hidSuccessfully), stats: { ...s.stats, hides: s.stats.hides + 1 } }
+    case 'caughtNow':
+      return s.caught ? s : { ...s, hunt: false, threat: THREAT.max, caught: true, stats: { ...s.stats, caught: s.stats.caught + 1 } }
     case 'wrongCode':
       return withThreat({ ...s, stats: { ...s.stats, wrong: s.stats.wrong + 1 } }, THREAT.wrongCode)
     case 'escape':
-      return { ...s, screen: 'escape', threat: 0, stats: { ...s.stats, finishedAt: Date.now() } }
+      return { ...s, screen: 'escape', threat: 0, hunt: false, stats: { ...s.stats, finishedAt: Date.now() } }
     case 'showReport':
       return { ...s, screen: 'report' }
     case 'reset':
@@ -122,7 +138,8 @@ function load(): GameState {
     if (!raw) return freshState()
     const saved = JSON.parse(raw) as GameState
     // Always land on the start screen; it offers Continue.
-    return { ...freshState(), ...saved, progress: { ...emptyProgress(), ...saved.progress }, screen: 'start', caught: false }
+    const fresh = freshState()
+    return { ...fresh, ...saved, progress: { ...emptyProgress(), ...saved.progress }, stats: { ...fresh.stats, ...saved.stats }, found: saved.found ?? [], screen: 'start', caught: false, hunt: false }
   } catch {
     return freshState()
   }

@@ -1,4 +1,6 @@
-/* Story text and Mr. Kevin's lines. Edit freely. */
+/* Story text and Mr. Kevin's lines. Edit freely.
+   School-specific things (catchphrases, reflection time, voice clips) live in school.ts. */
+import { school } from './school'
 
 export const story = {
   title: 'Escape the School',
@@ -14,11 +16,12 @@ export const story = {
 /** Said when Mr. Kevin pops up after wrong answers. Picked at random. */
 export const kevinTaunts = [
   'I can hear you guessing.',
-  'Reflection was at 12:30. Just saying.',
+  `Reflection was at ${school.reflectionTime}. Just saying.`,
   'Wrong answers echo in empty hallways.',
   'Closer…',
   'Is that a calculator I hear?',
   'Try a hint. I would.',
+  ...school.catchphrases,
 ]
 
 /** Said when Mr. Kevin catches the player. */
@@ -30,3 +33,36 @@ export const caughtLines = [
 
 /** Shown on the map as Mr. Kevin gets closer. Index = threat band 0–3. */
 export const pursuitLabels = ['Far away', 'Footsteps upstairs', 'In the hallway', 'Right behind you']
+
+/** Endings: picked on the Reflection Report from how the escape went. */
+export const endings = [
+  {
+    min: 90,
+    grade: 'A+',
+    title: 'Escape artist',
+    kevin: "I've been teaching for years and nobody has ever done that. Don't tell anyone I said this, but… brilliant.",
+  },
+  {
+    min: 70,
+    grade: 'A',
+    title: 'Clever escapee',
+    kevin: 'You skipped lunch time reflection, but look what you learned today…',
+  },
+  {
+    min: 45,
+    grade: 'B',
+    title: 'Determined survivor',
+    kevin: 'Plenty of guessing, plenty of hints. But you got out. That counts.',
+  },
+  {
+    min: 0,
+    grade: 'C',
+    title: 'Professional excuse-maker',
+    kevin: `See you at ${school.reflectionTime} tomorrow. Bring the excuses. I'm collecting them.`,
+  },
+]
+
+/** Score 0–100 from the run's stats. Fewer wrong guesses, hints and catches = higher. */
+export function escapeScore(stats: { wrong: number; hints: number; caught: number }) {
+  return Math.max(0, Math.min(100, 100 - stats.wrong * 3 - stats.hints * 2 - stats.caught * 10))
+}

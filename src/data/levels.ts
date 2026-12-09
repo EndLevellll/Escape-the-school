@@ -11,6 +11,10 @@
      non-coders write hints 2 and 3"), so they were drafted for you.
      Rewrite them freely.
    - `lesson`: shown after a correct answer.
+   - `reactions`: Mr. Kevin's comeback when someone types one exact wrong answer.
+   - `hotspots`: things players can search in the room. One per room
+     (kind 'digit') hides the exit-code digit; 'excuse' notes are
+     collected and read out in the Reflection Report.
    ========================================================= */
 
 import type { Level } from '../game/types'
@@ -29,6 +33,12 @@ export const levels: Level[] = [
       'Mr. Kevin left a note on the whiteboard with number patterns. The last answer is the number of the room he is hiding the next clue in.',
     outro: 'Room 210, the history room. Go!',
     learned: 'Number sequences',
+    hotspots: [
+      { id: 'math-desk', label: "Teacher's desk drawer", icon: 'drawer', kind: 'digit', text: 'Under a pile of marked tests: a sticky note with one big number.' },
+      { id: 'math-bin', label: 'Recycling bin', icon: 'bin', kind: 'excuse', text: '"I was helping a lost calculator find its way home."' },
+      { id: 'math-board', label: 'Notice board', icon: 'board', kind: 'note', text: '"Maths club: every number welcome. Even the irrational ones."' },
+      { id: 'math-globe', label: 'Globe', icon: 'globe', kind: 'empty', text: 'You spin it. It stops on the Pacific Ocean. Nothing here.' },
+    ],
     questions: [
       {
         difficulty: 'Basic',
@@ -102,11 +112,18 @@ export const levels: Level[] = [
       'Mr. Kevin writes his notes in a secret code from ancient Rome. The first questions teach you the code. The last one uses it.',
     outro: 'The next clue is hidden between the bookshelves. Go to the library.',
     learned: 'The Caesar cipher',
+    hotspots: [
+      { id: 'hist-vase', label: 'Greek vase', icon: 'vase', kind: 'digit', text: 'Rolled up inside the vase: a scrap of papyrus with a number on it.' },
+      { id: 'hist-scroll', label: 'Map of Rome', icon: 'scroll', kind: 'excuse', text: '"I was busy conquering Gaul. It took longer than expected."' },
+      { id: 'hist-drawer', label: 'Desk drawer', icon: 'drawer', kind: 'note', text: 'A note from Mr. Kevin: "DQVZHU WKH TXHVWLRQV." (Shift back 3.)' },
+      { id: 'hist-globe', label: 'Old globe', icon: 'globe', kind: 'empty', text: 'This globe still shows the Roman Empire. Nothing hidden.' },
+    ],
     questions: [
       {
         difficulty: 'Basic',
         q: 'In which country are the Pyramids of Giza?',
         answers: ['egypt'],
+        reactions: [{ match: ['mexico'], line: 'Mexico has pyramids too. But not the ones at Giza.' }],
         hints: [
           'Think of the Nile river.',
           'Its capital city is Cairo, in North Africa. The pharaohs ruled there.',
@@ -118,6 +135,7 @@ export const levels: Level[] = [
         difficulty: 'Basic',
         q: 'In what year did World War II end?',
         answers: ['1945'],
+        reactions: [{ match: ['1939'], line: 'That is when it STARTED. When did it end?' }, { match: ['1918'], line: 'Wrong world war.' }],
         hints: [
           'It ended in the mid-1940s.',
           'World War II started in 1939 and lasted about six years.',
@@ -129,7 +147,8 @@ export const levels: Level[] = [
         difficulty: 'Medium',
         q: 'Julius Caesar hid messages by shifting every letter 3 places forward (A→D, B→E). Encode the word CAT.',
         answers: ['fdw'],
-        visual: { kind: 'cipherWheel' },
+        interactive: { kind: 'cipherWheel' },
+        reactions: [{ match: ['zxq'], line: 'Wrong direction. Forward three, not back three.' }],
         hints: [
           'C→F. Now do A and T.',
           'Example: DOG becomes GRJ, because D→G, O→R and G→J.',
@@ -141,7 +160,8 @@ export const levels: Level[] = [
         difficulty: 'Harder',
         q: 'Decode this city name (shift every letter 3 places back): URPH',
         answers: ['rome'],
-        visual: { kind: 'cipherWheel' },
+        interactive: { kind: 'cipherWheel' },
+        reactions: [{ match: ['xusk'], line: 'You shifted forward. This time go BACK three.' }],
         hints: [
           'U→R. Now do the rest.',
           'Example: KHOOR shifted back 3 is HELLO.',
@@ -153,6 +173,8 @@ export const levels: Level[] = [
         difficulty: '11th grade',
         q: 'Decode it, then answer it:',
         visual: { kind: 'cipherText', text: 'ZKLFK 1648 WUHDWLHV HQGHG WKH WKLUWB BHDUV ZDU?' },
+        interactive: { kind: 'cipherWheel' },
+        reactions: [{ match: ['versailles', 'treaty of versailles'], line: 'Versailles is the wrong war. Try about 270 years earlier.' }],
         answers: ['westphalia', 'peace of westphalia', 'the peace of westphalia', 'treaty of westphalia', 'treaties of westphalia'],
         hints: [
           "First decode it (shift back 3). The question asks which treaties ended the Thirty Years' War.",
@@ -176,11 +198,18 @@ export const levels: Level[] = [
     intro: 'Mr. Kevin left a poem and a few notes inside a book on the desk.',
     outro: 'Something is bubbling in the science lab…',
     learned: 'Literary devices',
+    hotspots: [
+      { id: 'lib-book', label: 'A book that sticks out', icon: 'book', kind: 'digit', text: 'It is hollow! Inside, a bookmark with a number written in fancy ink.' },
+      { id: 'lib-lamp', label: 'Reading lamp', icon: 'lamp', kind: 'excuse', text: '"I was reading and lost track of time. For three chapters."' },
+      { id: 'lib-shelf', label: 'Returns trolley', icon: 'shelf', kind: 'note', text: 'Overdue since 1987: "How to Avoid Reflection", by Anonymous.' },
+      { id: 'lib-bin', label: 'Bin', icon: 'bin', kind: 'empty', text: 'Only crumpled first drafts of poems. Nothing useful.' },
+    ],
     questions: [
       {
         difficulty: 'Basic',
         q: 'Who wrote Romeo and Juliet?',
         answers: ['shakespeare', 'william shakespeare'],
+        reactions: [{ match: ['dickens', 'charles dickens'], line: 'Dickens came 200 years later.' }],
         hints: [
           'A famous English playwright from about 400 years ago.',
           'He also wrote Hamlet and Macbeth.',
@@ -192,6 +221,7 @@ export const levels: Level[] = [
         difficulty: 'Basic',
         q: 'A word that means the same as another word (like big and large) is called a…?',
         answers: ['synonym', 'synonyms', 'a synonym'],
+        reactions: [{ match: ['antonym', 'antonyms'], line: 'Opposite. Literally the opposite.' }],
         hints: [
           'The opposite kind is called an antonym.',
           'Example: happy and joyful mean the same thing.',
@@ -202,8 +232,8 @@ export const levels: Level[] = [
       {
         difficulty: 'Medium',
         q: 'Find the word hidden in the poem below.',
-        visual: {
-          kind: 'poem',
+        interactive: {
+          kind: 'acrostic',
           lines: [
             'Behind the shelves the silence grows,',
             'Old pages turn where no wind blows,',
@@ -223,6 +253,7 @@ export const levels: Level[] = [
         difficulty: 'Harder',
         q: '"The wind whispered through the trees." Which literary device is this?',
         answers: ['personification'],
+        reactions: [{ match: ['metaphor', 'simile'], line: 'Close cousin. But who usually whispers?' }, { match: ['onomatopoeia'], line: 'Whisper is a sound word, sure. But wind is not a person.' }],
         hints: [
           'Can wind really whisper? Who usually does that?',
           'Example: "The sun smiled down on us". The sun can\'t really smile.',
@@ -234,6 +265,7 @@ export const levels: Level[] = [
         difficulty: '11th grade',
         q: 'In Romeo and Juliet, the audience knows Juliet is only asleep, but Romeo believes she is dead. What is this technique called?',
         answers: ['dramatic irony'],
+        reactions: [{ match: ['irony'], line: 'Yes, irony. WHICH kind?' }, { match: ['foreshadowing'], line: 'Good guess. But the audience KNOWS. Romeo does not.' }],
         hints: [
           "The audience knows something a character doesn't.",
           "Example: in a scary film you see the monster in the cupboard, but the character opening it doesn't.",
@@ -256,11 +288,18 @@ export const levels: Level[] = [
     intro: 'The chemicals cabinet is locked, and the lock only takes element codes.',
     outro: "The cabinet opens. Inside is a USB stick labelled 'Computer lab'.",
     learned: 'Moles and element symbols',
+    hotspots: [
+      { id: 'sci-cabinet', label: 'Chemicals cabinet', icon: 'cabinet', kind: 'digit', text: 'Now unlocked. Taped to the inside of the door: a number.' },
+      { id: 'sci-goggles', label: 'Safety goggles', icon: 'goggles', kind: 'excuse', text: '"My goggles fogged up and I walked the wrong way for 40 minutes."' },
+      { id: 'sci-beaker', label: 'Bubbling beaker', icon: 'beaker', kind: 'note', text: 'A label: "DO NOT DRINK. This means you, Kevin."' },
+      { id: 'sci-drawer', label: 'Bench drawer', icon: 'drawer', kind: 'empty', text: 'Spare test tubes, all empty. Like this drawer.' },
+    ],
     questions: [
       {
         difficulty: 'Basic',
         q: 'What is the chemical formula of water?',
         answers: ['h2o'],
+        reactions: [{ match: ['ho2', 'h2o2'], line: 'That is not water. Please do not drink that.' }],
         hints: [
           '2 hydrogen atoms and 1 oxygen atom.',
           'Example: carbon dioxide is CO2: 1 carbon, 2 oxygen.',
@@ -272,6 +311,7 @@ export const levels: Level[] = [
         difficulty: 'Basic',
         q: 'What is the chemical symbol for gold?',
         answers: ['au'],
+        reactions: [{ match: ['ag'], line: 'That is silver. Gold is fancier.' }, { match: ['go', 'gd'], line: 'Not English. Latin. Aurum.' }],
         hints: [
           "It doesn't come from the English word. It comes from Latin.",
           'Example: silver is Ag, from the Latin "argentum".',
@@ -283,6 +323,7 @@ export const levels: Level[] = [
         difficulty: 'Medium',
         q: "An element's atomic number tells you how many of which particle are in its nucleus?",
         answers: ['protons', 'proton'],
+        reactions: [{ match: ['electrons', 'electron'], line: 'Electrons live outside the nucleus.' }, { match: ['neutrons', 'neutron'], line: 'Neutrons change the mass, not the element.' }],
         hints: [
           'They have a positive charge.',
           'Example: carbon has atomic number 6, so every carbon atom has 6 of these.',
@@ -294,6 +335,7 @@ export const levels: Level[] = [
         difficulty: 'Harder',
         q: 'The cabinet lock shows 56 – 6 – 8 – 7. The note says: "Mr. Kevin\'s favourite lunch." What is the word?',
         visual: { kind: 'lock', numbers: [56, 6, 8, 7] },
+        interactive: { kind: 'lockDials', numbers: [56, 6, 8, 7], symbols: ['H', 'He', 'C', 'N', 'O', 'Na', 'Ca', 'Fe', 'Ba', 'Au'] },
         answers: ['bacon'],
         hints: [
           "These are atomic numbers. Find each element's symbol on the periodic table.",
@@ -327,11 +369,18 @@ export const levels: Level[] = [
     intro: 'The USB stick opens a locked program. To get past it, you need to think like a computer.',
     outro: "The screen flashes: 'I know where you are. Come to the cafeteria. — Mr. Kevin'",
     learned: 'Binary and hexadecimal',
+    hotspots: [
+      { id: 'comp-printer', label: 'Printer', icon: 'printer', kind: 'digit', text: 'The printer wakes up and prints one page with a single number on it.' },
+      { id: 'comp-keyboard', label: 'Sticky keyboard', icon: 'keyboard', kind: 'excuse', text: '"My computer was updating. 1 of 847 updates."' },
+      { id: 'comp-monitor', label: 'Old monitor', icon: 'monitor', kind: 'note', text: 'The screen saver scrolls: "01001011 01000101 01010110 01001001 01001110" (that spells KEVIN).' },
+      { id: 'comp-bin', label: 'Bin', icon: 'bin', kind: 'empty', text: 'A tangle of cables nobody will ever untangle.' },
+    ],
     questions: [
       {
         difficulty: 'Basic',
         q: 'How many bits are in one byte?',
         answers: ['8', 'eight'],
+        reactions: [{ match: ['4', 'four'], line: 'That is a nibble. Hungrier.' }],
         hints: [
           "It's a power of 2, between 5 and 10.",
           'Example: half a byte is called a nibble, and it has 4 bits.',
@@ -365,6 +414,7 @@ export const levels: Level[] = [
       {
         difficulty: 'Harder',
         q: 'Write the number 25 in binary.',
+        interactive: { kind: 'bulbToggle', values: [16, 8, 4, 2, 1] },
         answers: ['11001'],
         hints: [
           'The place values are 16, 8, 4, 2, 1. Which ones add up to 25?',
@@ -377,6 +427,7 @@ export const levels: Level[] = [
         difficulty: '11th grade',
         q: 'What is the hexadecimal number FF in decimal?',
         answers: ['255'],
+        reactions: [{ match: ['1515'], line: 'Hex is not two numbers glued together.' }, { match: ['256'], line: 'Off by one. Count from zero.' }],
         hints: [
           'In hex, A=10 … F=15, and each place is worth 16 times the one to its right.',
           'Example: hex 1A = 1 × 16 + 10 = 26.',
@@ -400,11 +451,17 @@ export const levels: Level[] = [
       'Mr. Kevin is waiting at the cafeteria table where lunch time reflection should have happened. He blocks the exit and asks five questions about reflection and motion.',
     outro: 'Mr. Kevin points at the keypad on the exit door.',
     learned: 'Laws of reflection and motion',
+    hotspots: [
+      { id: 'cafe-tray', label: 'Lunch tray', icon: 'tray', kind: 'excuse', text: '"The lunch queue was so long it became a lunch time reflection of its own."' },
+      { id: 'cafe-fridge', label: 'Drinks fridge', icon: 'fridge', kind: 'note', text: 'A sign on the fridge: "Reflection: 12:30. Attendance: compulsory. Snacks: not provided."' },
+      { id: 'cafe-bin', label: 'Bin', icon: 'bin', kind: 'empty', text: 'Half a sandwich. You leave it there.' },
+    ],
     questions: [
       {
         difficulty: 'Basic',
         q: 'What is the unit of force?',
         answers: ['newton', 'newtons', 'n'],
+        reactions: [{ match: ['joule', 'joules', 'j'], line: 'Joules measure energy, not force.' }, { match: ['kg', 'kilogram'], line: 'That is mass. Force is named after a person.' }],
         hints: [
           "It's named after the scientist who described gravity.",
           'Example: a small apple weighs about 1 of this unit.',
@@ -451,7 +508,9 @@ export const levels: Level[] = [
         difficulty: '11th grade',
         q: 'An object is 30 cm in front of a concave mirror with a focal length of 10 cm. How far from the mirror is the image, in cm?',
         mirror: true,
+        interactive: { kind: 'pocketMirror' },
         answers: ['15'],
+        reactions: [{ match: ['7.5', '7,5'], line: 'You added the fractions. Subtract: 1/10 minus 1/30.' }],
         hints: [
           'Use the mirror equation: 1/f = 1/dₒ + 1/dᵢ.',
           'Example: f = 10 and dₒ = 20 gives 1/dᵢ = 1/10 − 1/20 = 1/20, so dᵢ = 20 cm.',
