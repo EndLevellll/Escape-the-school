@@ -44,7 +44,7 @@ type Route = 'walkway' | 'slide'
 const COST: Record<Route | 'court', number> = { walkway: 14, slide: 32, court: 22 }
 
 export function YardPage() {
-  const { dispatch } = useGame()
+  const { state, dispatch } = useGame()
   const [stage, setStage] = useState<Stage>('intro')
   const [route, setRoute] = useState<Route | null>(null)
   const [step, setStep] = useState(0) // questions answered on the current route
@@ -233,7 +233,7 @@ export function YardPage() {
               }
               transition={moving ? { duration: moving.ms / 1000, ease: 'linear' } : { duration: 0 }}
             >
-              <Student walking={!!moving} className="h-full" />
+              <Student house={state.house} walking={!!moving} className="h-full" />
             </motion.div>
           </div>
         </div>

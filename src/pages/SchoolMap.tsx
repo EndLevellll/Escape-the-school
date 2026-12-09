@@ -7,7 +7,7 @@ import { school } from '../data/school'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useTransform } from 'motion/react'
 import { levels } from '../data/levels'
-import { pursuitLabels } from '../data/story'
+import { kevinWalkLines, pursuitLabels } from '../data/story'
 import { Hud } from '../components/hud/Hud'
 import { SchoolBuilding } from '../components/school/SchoolBuilding'
 import { RoomDoor, type DoorHandle, type DoorState } from '../components/school/RoomDoor'
@@ -139,7 +139,7 @@ export function SchoolMap() {
                 className="pointer-events-none absolute z-30 h-[12%] -translate-x-1/2 -translate-y-full"
                 style={{ left: studentLeft, top: studentTop }}
               >
-                <Student facing={facing} walking={walking} className="h-full" />
+                <Student house={state.house} facing={facing} walking={walking} className="h-full" />
               </motion.div>
             </div>
           </div>
@@ -180,6 +180,27 @@ function KevinOnMap({ playerFloor, threat }: { playerFloor: 1 | 2 | 3; threat: n
   const prevBand = useRef(band)
   const [alert, setAlert] = useState(false)
 
+  // Every so often he says one of his lines out loud while walking.
+  const [line, setLine] = useState<string | null>(null)
+  useEffect(() => {
+    let t: number
+    let last = -1
+    const next = (delay: number) => {
+      t = window.setTimeout(() => {
+        let i = Math.floor(Math.random() * kevinWalkLines.length)
+        if (i === last) i = (i + 1) % kevinWalkLines.length
+        last = i
+        setLine(kevinWalkLines[i])
+        t = window.setTimeout(() => {
+          setLine(null)
+          next(5000 + Math.random() * 6000)
+        }, 3200)
+      }, delay)
+    }
+    next(2500 + Math.random() * 2500)
+    return () => window.clearTimeout(t)
+  }, [])
+
   useEffect(() => {
     if (band > prevBand.current || (band >= 2 && prevBand.current === band)) {
       sfx.kevin()
@@ -191,15 +212,29 @@ function KevinOnMap({ playerFloor, threat }: { playerFloor: 1 | 2 | 3; threat: n
     prevBand.current = band
   }, [band])
 
+  // Kevin walks behind the doors, but his speech bubble floats above them,
+  // so both layers share the same walk.
+  const left = useMotionValue(`${a}%`)
+  useEffect(() => {
+    left.set(`${a}%`)
+    const walking = animate(left, [`${a}%`, `${b}%`, `${b}%`, `${a}%`, `${a}%`], {
+      duration: band === 3 ? 7 : 14, times: [0, 0.45, 0.5, 0.95, 1], repeat: Infinity, ease: 'easeInOut',
+    })
+    return () => walking.stop()
+  }, [left, a, b, band, floor])
+  const walk = {
+    style: { top: `${FLOOR_Y[floor]}%`, left },
+    initial: { opacity: 0 },
+    animate: { opacity: 1 },
+    transition: { duration: 0.6 },
+  }
+
   return (
     <>
       <motion.div
         key={floor}
         className="pointer-events-none absolute z-[15] h-[17%] -translate-x-1/2 -translate-y-full"
-        style={{ top: `${FLOOR_Y[floor]}%` }}
-        initial={{ left: `${a}%`, opacity: 0 }}
-        animate={{ left: [`${a}%`, `${b}%`, `${b}%`, `${a}%`, `${a}%`], opacity: 1 }}
-        transition={{ left: { duration: band === 3 ? 7 : 14, times: [0, 0.45, 0.5, 0.95, 1], repeat: Infinity, ease: 'easeInOut' }, opacity: { duration: 0.6 } }}
+        {...walk}
       >
         {/* flashlight cone */}
         <div
@@ -208,6 +243,28 @@ function KevinOnMap({ playerFloor, threat }: { playerFloor: 1 | 2 | 3; threat: n
           style={{ background: 'radial-gradient(ellipse at 50% 20%, rgb(255 230 160 / .35), transparent 70%)' }}
         />
         <MrKevin fullBody className="relative h-full" title={`Mr. Kevin, on floor ${floor}`} />
+      </motion.div>
+      <motion.div
+        key={`say-${floor}`}
+        className="pointer-events-none absolute z-[25] h-[17%] w-0 -translate-y-full"
+        {...walk}
+      >
+  <AnimatePresence>
+    {line && (
+      <motion.p
+        key={line}
+        role="status"
+        className="absolute bottom-[104%] left-1/2 w-max max-w-[11rem] -translate-x-1/2 rounded-xl border-2 border-paper-ink bg-paper px-2.5 py-1 text-center font-hand text-sm leading-tight text-paper-ink shadow-lg sm:max-w-[14rem] sm:text-base"
+        initial={{ opacity: 0, y: 6, scale: 0.8 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -4, transition: { duration: 0.15 } }}
+        transition={springs.snappy}
+      >
+        {line}
+        <span aria-hidden className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-paper-ink bg-paper" />
+      </motion.p>
+    )}
+  </AnimatePresence>
       </motion.div>
 
       <AnimatePresence>

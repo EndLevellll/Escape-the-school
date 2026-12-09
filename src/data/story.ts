@@ -14,6 +14,14 @@ export const story = {
 }
 
 /** Said when Mr. Kevin pops up after wrong answers. Picked at random. */
+/** Things Mr. Kevin says to himself while he patrols the hallways. */
+export const kevinWalkLines = [
+  'Give me your phone.',
+  'Double lunch time reflection!',
+  "Mr. Anton would've killed you.",
+  'English B is the best subject.',
+]
+
 export const kevinTaunts = [
   'I can hear you guessing.',
   `Reflection was at ${school.reflectionTime}. Just saying.`,

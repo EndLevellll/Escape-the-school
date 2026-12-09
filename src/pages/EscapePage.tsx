@@ -12,7 +12,7 @@ import { springs } from '../game/motion'
 import { playVoice } from '../game/voice'
 
 export function EscapePage() {
-  const { dispatch } = useGame()
+  const { state, dispatch } = useGame()
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export function EscapePage() {
         animate={{ left: '110%' }}
         transition={{ duration: 3.2, ease: 'easeIn', delay: 0.4 }}
       >
-        <Student walking className="h-full" />
+        <Student house={state.house} walking className="h-full" />
       </motion.div>
 
       {/* Mr. Kevin chases, then stops at the door */}

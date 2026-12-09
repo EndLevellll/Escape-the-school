@@ -1,13 +1,25 @@
-/* The player: a student in a teal hoodie with a yellow backpack and a flashlight.
+/* The player: a student in a house-coloured hoodie (teal before a house is picked) with a yellow backpack and a flashlight.
    Side view. `facing` flips the drawing; `walking` swings the legs. */
 
+import type { HouseId } from '../../data/school'
+
+/** Hoodie colours: Snow Leopards white, Piranhas green, Phoenixes orange. */
+const HOODIES: Record<HouseId | 'none', { main: string; shade: string }> = {
+  'snow-leopards': { main: '#f4f6f9', shade: '#c5ccd8' },
+  piranhas: { main: '#2fa37a', shade: '#1f7a5a' },
+  phoenixes: { main: '#f07a2a', shade: '#c4561a' },
+  none: { main: '#3A8F94', shade: '#2c7276' },
+}
+
 interface Props {
+  house?: HouseId | null
   facing?: 'left' | 'right'
   walking?: boolean
   className?: string
 }
 
-export function Student({ facing = 'right', walking = false, className }: Props) {
+export function Student({ house = null, facing = 'right', walking = false, className }: Props) {
+  const hoodie = HOODIES[house ?? 'none']
   return (
     <svg
       viewBox="0 0 60 90"
@@ -39,10 +51,10 @@ export function Student({ facing = 'right', walking = false, className }: Props)
           {/* backpack */}
           <rect x="12" y="32" width="12" height="22" rx="4" fill="#FFC857" stroke="#b77d1c" strokeWidth="1.5" />
           {/* hoodie */}
-          <path d="M20 34 C20 28 26 26 30 26 C36 26 42 29 42 36 L42 62 L20 62 Z" fill="#3A8F94" />
-          <path d="M20 34 C22 30 24 29 26 29 L26 62 L20 62 Z" fill="#2c7276" />
+          <path d="M20 34 C20 28 26 26 30 26 C36 26 42 29 42 36 L42 62 L20 62 Z" fill={hoodie.main} stroke={hoodie.shade} strokeWidth="0.8" />
+          <path d="M20 34 C22 30 24 29 26 29 L26 62 L20 62 Z" fill={hoodie.shade} />
           {/* arm holding flashlight */}
-          <path d="M32 38 L46 44" stroke="#3A8F94" strokeWidth="7" strokeLinecap="round" />
+          <path d="M32 38 L46 44" stroke={hoodie.main} strokeWidth="7" strokeLinecap="round" />
           <circle cx="47" cy="45" r="3.5" fill="#E9B597" />
           <rect x="47" y="41" width="9" height="6" rx="1.5" fill="#444" transform="rotate(12 47 41)" />
           {/* head */}
@@ -53,7 +65,7 @@ export function Student({ facing = 'right', walking = false, className }: Props)
           <circle cx="38" cy="17" r="1.6" fill="#1b1b1b" />
           <path d="M37 23 Q39.5 24 41 22" stroke="#7a3a2e" strokeWidth="1.3" fill="none" strokeLinecap="round" />
           {/* hood */}
-          <path d="M22 26 C20 30 21 34 24 35" stroke="#2c7276" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M22 26 C20 30 21 34 24 35" stroke={hoodie.shade} strokeWidth="4" fill="none" strokeLinecap="round" />
         </g>
       </g>
     </svg>
