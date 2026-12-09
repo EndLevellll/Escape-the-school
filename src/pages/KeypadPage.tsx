@@ -46,7 +46,7 @@ export function KeypadPage() {
       setStatus('right')
       setLine('…No. No, no, no.')
       sfx.unlock()
-      window.setTimeout(() => dispatch({ type: 'escape' }), 1400)
+      window.setTimeout(() => dispatch({ type: 'toYard' }), 1400)
     } else {
       setStatus('wrong')
       setLine('Wrong code. Check the digits in your notebook, in room order.')

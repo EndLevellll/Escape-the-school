@@ -55,6 +55,8 @@ export type Action =
   | { type: 'caughtNow' }
   | { type: 'wrongCode' }
   | { type: 'escape' }
+  | { type: 'toYard' }
+  | { type: 'finish' }
   | { type: 'showReport' }
   | { type: 'reset' }
 
@@ -91,7 +93,10 @@ function reducer(s: GameState, a: Action): GameState {
     case 'newGame':
       return { ...freshState(), screen: 'map' }
     case 'continue':
-      return { ...s, screen: s.stats.finishedAt ? 'report' : 'map' }
+      return {
+        ...s,
+        screen: s.stats.finishedAt ? 'report' : s.cleared.includes('cafeteria') ? 'keypad' : 'map',
+      }
     case 'goMap':
       return { ...s, screen: 'map' }
     case 'moveTo':
@@ -125,6 +130,10 @@ function reducer(s: GameState, a: Action): GameState {
       return withThreat({ ...s, stats: { ...s.stats, wrong: s.stats.wrong + 1 } }, THREAT.wrongCode)
     case 'escape':
       return { ...s, screen: 'escape', threat: 0, hunt: false, stats: { ...s.stats, finishedAt: Date.now() } }
+    case 'toYard':
+      return { ...s, screen: 'yard', hunt: false }
+    case 'finish':
+      return { ...s, screen: 'report', threat: 0, hunt: false, stats: { ...s.stats, finishedAt: Date.now() } }
     case 'showReport':
       return { ...s, screen: 'report' }
     case 'reset':

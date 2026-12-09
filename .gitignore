@@ -11,3 +11,6 @@ dist
 # The game uses an illustrated drawing instead (src/components/characters/MrKevin.tsx).
 Mr Kevin picture.png
 src/assets/reference/
+
+# Photos of the real school: a private guide for drawing the art, never uploaded.
+school-photos/

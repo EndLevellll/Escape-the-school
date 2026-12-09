@@ -86,4 +86,4 @@ export interface Level {
   hotspots: Hotspot[]
 }
 
-export type Screen = 'start' | 'map' | 'room' | 'keypad' | 'escape' | 'report'
+export type Screen = 'start' | 'map' | 'room' | 'keypad' | 'yard' | 'escape' | 'report'

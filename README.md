@@ -60,6 +60,10 @@ Open `src/data/school.ts` to add your school's name, the reflection time and roo
 - **Mr. Kevin's comebacks**: type a common wrong answer and he has a line for it (`reactions` in `levels.ts`).
 - **Search the room**: every room has objects to click. One hides the exit-code digit (only after all five questions), one has an excuse note, others have jokes or nothing.
 
+## The Yard Escape (final level)
+
+After the exit code, the door opens onto the balcony of the real BIS yard (drawn from photos). Run down the outdoor stairs, choose the wooden walkway (two questions, wrong answers cost less) or the slide (one question, wrong answers cost more), then answer one more to score a basket and open the gate. Questions come from every room. Code: `src/pages/YardPage.tsx`, scene: `src/components/scenes/YardScene.tsx`.
+
 ## Mr. Kevin's chase
 
 The footprints meter (0–100) goes up by 18 for each wrong answer and 25 for a wrong exit code, and down by 12 for each correct answer and 30 for each cleared room. The closer it is to full, the closer Mr. Kevin's floor is to yours on the map. At 100 his footsteps come: you have 7 seconds to pick a hiding place outside his flashlight beam. Hide well and he walks past; too slow or in the light and he catches you (you keep your progress). Tune the numbers in `THREAT` in `src/game/state.tsx`.

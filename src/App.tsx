@@ -5,6 +5,7 @@ import { StartScreen } from './pages/StartScreen'
 import { SchoolMap } from './pages/SchoolMap'
 import { RoomPage } from './pages/RoomPage'
 import { KeypadPage } from './pages/KeypadPage'
+import { YardPage } from './pages/YardPage'
 import { EscapePage } from './pages/EscapePage'
 import { ReportPage } from './pages/ReportPage'
 import { CaughtOverlay } from './components/room/CaughtOverlay'
@@ -17,6 +18,7 @@ function Screens() {
     map: SchoolMap,
     room: RoomPage,
     keypad: KeypadPage,
+    yard: YardPage,
     escape: EscapePage,
     report: ReportPage,
   }
