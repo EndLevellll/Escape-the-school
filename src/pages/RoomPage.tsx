@@ -229,6 +229,8 @@ export function RoomPage() {
 
 function QuestionPips({ total, current, difficulties }: { total: number; current: number; difficulties: string[] }) {
   return (
+    <div className="flex flex-col items-end gap-1">
+    <p className="text-[11px] font-bold uppercase tracking-wide text-mist">Each question is harder: up to 11th-grade level</p>
     <ol className="flex gap-1.5" aria-label={`Question ${Math.min(current + 1, total)} of ${total}`}>
       {Array.from({ length: total }, (_, i) => {
         const state = i < current ? 'done' : i === current ? 'now' : 'todo'
@@ -242,11 +244,12 @@ function QuestionPips({ total, current, difficulties }: { total: number; current
             >
               {state === 'done' ? <Check size={18} strokeWidth={3} aria-hidden /> : i + 1}
             </motion.span>
-            <span className="text-[11px] font-bold text-mist">{difficulties[i] === '11th grade' ? '11th' : difficulties[i]}</span>
+            <span className="w-12 text-center text-[11px] font-bold leading-tight text-mist">{difficulties[i]}</span>
           </li>
         )
       })}
     </ol>
+    </div>
   )
 }
 

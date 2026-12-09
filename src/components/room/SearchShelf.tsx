@@ -4,9 +4,10 @@
 import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
 import { useState } from 'react'
 import {
-  Amphora, Archive, BookMarked, Box, Check, ClipboardList, DoorClosed, FlaskRound, Glasses, Globe, Keyboard,
+  Amphora, Archive, KeyRound, StickyNote, BookMarked, Box, Check, ClipboardList, DoorClosed, FlaskRound, Glasses, Globe, Keyboard,
   Lamp, Library, Monitor, Printer, Refrigerator, ScrollText, Search, Trash2, UtensilsCrossed, type LucideIcon,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { Hotspot, HotspotIcon } from '../../game/types'
 import { sfx } from '../../game/audio'
 import { springs } from '../../game/motion'
@@ -29,6 +30,8 @@ interface Props {
 
 export function SearchShelf({ hotspots, found, questionsDone, urgent, onSearch }: Props) {
   const [message, setMessage] = useState<{ id: string; text: string; kind: Hotspot['kind'] | 'stuck' } | null>(null)
+  const digitSpot = hotspots.find((h) => h.kind === 'digit')
+  const excuseSpot = hotspots.find((h) => h.kind === 'excuse')
 
   return (
     <section aria-labelledby="search-title" className={`rounded-[28px] border-2 p-4 ${urgent ? 'border-amber bg-ink/95' : 'border-white/10 bg-ink/90'} shadow-lg`}>
@@ -36,8 +39,27 @@ export function SearchShelf({ hotspots, found, questionsDone, urgent, onSearch }
         <Search size={20} aria-hidden /> Search the room
       </h2>
       <p className="mt-1 text-sm font-semibold text-mist">
-        {urgent ? 'All five answered! The exit-code digit is hidden somewhere in here. Find it.' : 'Mr. Kevin hides things. Click anything that looks suspicious.'}
+        Click the objects to search them. Two of them hide something; the rest are just jokes.
       </p>
+      <ul className="mt-2 flex flex-wrap gap-2" aria-label="What to find in this room">
+        {digitSpot && (
+          <Goal
+            icon={<KeyRound size={16} aria-hidden />}
+            done={found.includes(digitSpot.id)}
+            label="Exit-code digit"
+            note={found.includes(digitSpot.id) ? 'found' : questionsDone ? 'ready: find it now!' : 'unlocks after all 5 questions'}
+            highlight={urgent}
+          />
+        )}
+        {excuseSpot && (
+          <Goal
+            icon={<StickyNote size={16} aria-hidden />}
+            done={found.includes(excuseSpot.id)}
+            label="Excuse note"
+            note={found.includes(excuseSpot.id) ? 'found' : 'for your Reflection Report'}
+          />
+        )}
+      </ul>
       <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {hotspots.map((h) => (
           <HotspotButton
@@ -104,6 +126,20 @@ function HotspotButton({ h, searched, onClick }: { h: Hotspot; searched: boolean
           </span>
         )}
       </motion.button>
+    </li>
+  )
+}
+
+function Goal({ icon, label, note, done, highlight = false }: { icon: ReactNode; label: string; note: string; done: boolean; highlight?: boolean }) {
+  return (
+    <li
+      className={`flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-xs font-bold ${
+        done ? 'border-[#3f9a5d] bg-mint/15 text-mint' : highlight ? 'border-amber bg-amber/15 text-amber' : 'border-white/20 text-white'
+      }`}
+    >
+      {done ? <Check size={16} strokeWidth={3} aria-hidden /> : icon}
+      <span>{label}</span>
+      <span className="font-semibold opacity-80">· {note}</span>
     </li>
   )
 }
