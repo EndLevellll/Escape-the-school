@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+/* =========================================================
+   ESCAPE THE SCHOOL — design tokens
+   Night-time school lit by flashlights and sodium lamps.
+   Change colours here and the whole game follows.
+   ========================================================= */
+@theme {
+  --color-ink: #14172e;        /* night sky, page background */
+  --color-ink-2: #1e2343;      /* raised dark surfaces */
+  --color-wall: #2e3a5c;       /* corridor walls */
+  --color-wall-2: #3b4870;     /* lit wall */
+  --color-floorwood: #5a4334;  /* corridor floor */
+  --color-chalk: #2f5d50;      /* chalkboards, room signs */
+  --color-amber: #ffc857;      /* lamps, flashlight, primary action */
+  --color-amber-deep: #e0a43a;
+  --color-teal: #3a8f94;       /* lockers */
+  --color-alarm: #e4572e;      /* locks, Mr. Kevin's threat */
+  --color-alarm-deep: #b5361a; /* alarm red behind white text (passes contrast) */
+  --color-mint: #7ad89a;       /* correct answers, finished rooms */
+  --color-paper: #f3e9d2;      /* notes, lesson cards */
+  --color-paper-ink: #2a2238;  /* text on paper */
+  --color-mist: #c3cae6;       /* secondary text on dark */
+
+  --font-display: "Bungee", system-ui, sans-serif;
+  --font-shade: "Bungee Shade", "Bungee", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --font-hand: "Patrick Hand", "Comic Sans MS", cursive;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--color-ink);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  color: #fff;
+  background: var(--color-ink);
+  overflow-x: hidden;
+}
+
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 3px solid var(--color-amber);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------- Chunky game button ---------- */
+.btn-game {
+  --btn-bg: var(--color-amber);
+  --btn-edge: #b77d1c;
+  --btn-fg: var(--color-paper-ink);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border: 3px solid var(--color-paper-ink);
+  border-radius: 14px;
+  box-shadow: 0 6px 0 var(--btn-edge), 0 10px 18px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  transition-property: transform, box-shadow, background-color;
+  transition-duration: 120ms;
+  transition-timing-function: ease-out;
+}
+.btn-game:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--btn-edge), 0 14px 22px rgb(0 0 0 / 0.4); }
+.btn-game:active { transform: translateY(4px) scale(0.98); box-shadow: 0 2px 0 var(--btn-edge), 0 4px 8px rgb(0 0 0 / 0.3); }
+.btn-game:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn-game.ghost {
+  --btn-bg: var(--color-ink-2);
+  --btn-edge: #0b0d1c;
+  --btn-fg: #fff;
+  border-color: #4d5a86;
+}
+.btn-game.mint { --btn-bg: var(--color-mint); --btn-edge: #3f9a5d; }
+.btn-game.alarm { --btn-bg: var(--color-alarm-deep); --btn-edge: #7a2410; --btn-fg: #fff; }
+
+/* Small square icon button with a 44px hit area */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: #fff;
+  background: rgb(255 255 255 / 0.06);
+  border: 2px solid rgb(255 255 255 / 0.14);
+  cursor: pointer;
+  transition-property: background-color, border-color, transform;
+  transition-duration: 140ms;
+}
+.icon-btn:hover { background: rgb(255 255 255 / 0.12); border-color: rgb(255 255 255 / 0.3); }
+.icon-btn:active { transform: scale(0.94); }
+
+/* ---------- Paper notes (lesson cards, hints, Mr. Kevin's notes) ---------- */
+.paper {
+  color: var(--color-paper-ink);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 27px, rgb(42 34 56 / 0.09) 27px 28px),
+    var(--color-paper);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.15), 0 14px 30px rgb(0 0 0 / 0.45);
+}
+.tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 96px;
+  height: 26px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgb(255 236 170 / 0.75);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+/* ---------- Wall + floor textures used by the school map ---------- */
+.tex-wall {
+  background-color: var(--color-wall);
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 0 2px, transparent 2px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.08) 0 2px, transparent 2px 64px);
+}
+.tex-wainscot {
+  background-color: #263152;
+  background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 2px, transparent 2px 34px);
+}
+.tex-floor {
+  background-color: var(--color-floorwood);
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.12) 0 2px, transparent 2px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 2px, transparent 2px 46px);
+}
+
+/* Old-paper grain used on the start screen title plate */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Flickering lamp */
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 1; }
+  42% { opacity: 0.35; }
+  43% { opacity: 1; }
+  77% { opacity: 1; }
+  78% { opacity: 0.5; }
+  80% { opacity: 1; }
+}
+.flicker { animation: flicker 5.5s infinite; }
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(255 200 87 / 0.65); }
+  100% { box-shadow: 0 0 0 14px rgb(255 200 87 / 0); }
+}
+.pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
+
+/* Mirror writing for the final physics question */
+.mirror-text { transform: scaleX(-1); display: inline-block; }
+
+/* Hide scrollbar on the map scroller but keep it scrollable */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

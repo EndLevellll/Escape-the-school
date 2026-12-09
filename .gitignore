@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Local editor/app settings
+.claude/
+
+# Photo of Mr. Kevin: kept on this computer only, never uploaded.
+# The game uses an illustrated drawing instead (src/components/characters/MrKevin.tsx).
+Mr Kevin picture.png
+src/assets/reference/
