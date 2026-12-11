@@ -13,6 +13,7 @@ import { EyeOff } from 'lucide-react'
 import { levels } from '../data/levels'
 import { kevinWalkLines } from '../data/story'
 import { Hud } from '../components/hud/Hud'
+import { HidingBack, HidingFront, type HidePhase } from '../components/school/HidingPlaces'
 import { SchoolBuilding } from '../components/school/SchoolBuilding'
 import { RoomDoor, type DoorHandle, type DoorState } from '../components/school/RoomDoor'
 import { Student } from '../components/characters/Student'
@@ -38,7 +39,18 @@ export function SchoolMap() {
   const busy = useRef(false)
   const walkToken = useRef(0)
   const walkAnims = useRef<{ stop: () => void }[]>([])
-  const hidden = isHideSpot(state.spot) && !walking
+  // Hiding animation: which hiding place is in use, and how far along the animation is.
+  const [hide, setHideState] = useState<{ floor: 1 | 2 | 3; phase: HidePhase } | null>(() =>
+    isHideSpot(state.spot) ? { floor: spotPoint(state.spot, levels).floor, phase: 'in' } : null,
+  )
+  const hideRef = useRef(hide)
+  const setHide = (h: typeof hide) => {
+    hideRef.current = h
+    setHideState(h)
+  }
+  const hideSeq = useRef(0)
+  // Only fully inside counts: Mr. Kevin can still spot you while the door is open.
+  const hidden = hide?.phase === 'in' && isHideSpot(state.spot) && !walking
   const hiddenRef = useRef(hidden)
   hiddenRef.current = hidden
   const here = spotPoint(state.spot, levels)
@@ -79,6 +91,8 @@ export function SchoolMap() {
     walkAnims.current.forEach((a) => a.stop())
     busy.current = false
     setWalking(false)
+    hideSeq.current++
+    setHide(null)
     const p = spotPoint('entrance', levels)
     x.set(p.x)
     y.set(p.y)
@@ -113,11 +127,46 @@ export function SchoolMap() {
     return true
   }
 
+  const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
+
+  /** Duck behind the cubbies, or open the door, step in and shut it. */
+  const enterHiding = async (floor: 1 | 2 | 3) => {
+    const token = walkToken.current
+    const seq = ++hideSeq.current
+    if (floor !== 1) {
+      setHide({ floor, phase: 'opening' })
+      sfx.door()
+      await wait(330)
+      if (walkToken.current !== token) return
+    }
+    setHide({ floor, phase: 'stepping' })
+    await wait(floor === 1 ? 380 : 420)
+    if (walkToken.current !== token || hideSeq.current !== seq) return
+    setHide({ floor, phase: 'in' })
+    if (floor !== 1) sfx.click()
+  }
+
+  /** Open the door (or stand up), then let the walk start; the door shuts behind you. */
+  const leaveHiding = async () => {
+    const h = hideRef.current
+    if (!h || h.phase !== 'in') return
+    const seq = ++hideSeq.current
+    setHide({ floor: h.floor, phase: 'exiting' })
+    if (h.floor !== 1) sfx.door()
+    await wait(h.floor === 1 ? 300 : 380)
+    window.setTimeout(() => {
+      if (hideSeq.current !== seq) return
+      setHide({ floor: h.floor, phase: 'closing' })
+      window.setTimeout(() => hideSeq.current === seq && setHide(null), 450)
+    }, 380)
+  }
+
   const hideAt = async (floor: 1 | 2 | 3) => {
     if (busy.current || state.spot === HIDING[floor].id) return
     busy.current = true
     sfx.click()
-    await walkTo(HIDING[floor].id)
+    await leaveHiding()
+    if (await walkTo(HIDING[floor].id)) await enterHiding(floor)
     busy.current = false
   }
 
@@ -134,6 +183,7 @@ export function SchoolMap() {
     }
     busy.current = true
     sfx.click()
+    await leaveHiding()
     if (!(await walkTo(id))) return
     const token = walkToken.current
     sfx.door()
@@ -212,13 +262,17 @@ export function SchoolMap() {
                 })}
               </div>
 
-              {/* the student */}
+              {/* the student, with the hiding place's inside behind and its door in front */}
+              {hide && <HidingBack floor={hide.floor} />}
               <motion.div
-                className={`pointer-events-none absolute z-30 h-[12%] -translate-x-1/2 -translate-y-full transition-opacity duration-300 ${hidden ? 'opacity-40' : ''}`}
+                className="pointer-events-none absolute z-30 h-[12%] -translate-x-1/2 -translate-y-full"
                 style={{ left: studentLeft, top: studentTop }}
               >
-                <Student house={state.house} facing={facing} walking={walking} className="h-full" />
+                <motion.div className="h-full" style={{ originY: 1 }} animate={pose(hide)} transition={{ type: 'spring', stiffness: 320, damping: 24 }}>
+                  <Student house={state.house} facing={facing} walking={walking} className="h-full" />
+                </motion.div>
               </motion.div>
+              {hide && <HidingFront floor={hide.floor} phase={hide.phase} />}
             </div>
           </div>
         </div>
@@ -246,6 +300,19 @@ export function SchoolMap() {
       </div>
     </div>
   )
+}
+
+/** How the student's body changes while hiding: duck low, or squeeze into a narrow locker. */
+function pose(hide: { floor: 1 | 2 | 3; phase: HidePhase } | null) {
+  const inside = hide && (hide.phase === 'stepping' || hide.phase === 'in')
+  if (!inside) return { scaleX: 1, scaleY: 1, filter: 'brightness(1)' }
+  if (hide.floor === 1) {
+    // crouch behind the cubbies; once hidden, peek over the top now and then
+    return hide.phase === 'in'
+      ? { scaleX: 1.06, scaleY: [0.62, 0.62, 0.99, 0.99, 0.62], filter: 'brightness(1)', transition: { scaleY: { duration: 6, repeat: Infinity, times: [0, 0.6, 0.65, 0.9, 0.95] } } }
+      : { scaleX: 1.08, scaleY: 0.62, filter: 'brightness(1)' }
+  }
+  return { scaleX: hide.floor === 2 ? 0.62 : 0.9, scaleY: 0.97, filter: 'brightness(0.75)' }
 }
 
 const KEVIN_SPEED = [8, 10, 13, 17] // % of map width per second, by danger level

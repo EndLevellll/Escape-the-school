@@ -11,7 +11,7 @@ export interface Point { x: number; y: number }
 /** One hiding place per floor, for when Mr. Kevin comes your way. */
 export const HIDING: Record<1 | 2 | 3, { id: HideId; x: number; name: string }> = {
   1: { id: 'hide-1', x: 50, name: 'the shoe cubbies' },
-  2: { id: 'hide-2', x: 83, name: 'the lockers' },
+  2: { id: 'hide-2', x: 84.25, name: 'the lockers' },
   3: { id: 'hide-3', x: 50, name: 'the cleaning cupboard' },
 }
 

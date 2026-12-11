@@ -64,7 +64,7 @@ function FloorBand({ floor }: { floor: 1 | 2 | 3 }) {
       {floor === 1 && (
         <>
           <FlagBunting from={33} to={67} />
-          <ShoeCubbies x={37} width={26} />
+          <ShoeCubbies x={CUBBIES.x} width={CUBBIES.width} />
           <Sign x={50} text="No running in the halls" />
           <Window x={17.5} />
         </>
@@ -73,7 +73,7 @@ function FloorBand({ floor }: { floor: 1 | 2 | 3 }) {
         <>
           <NoticeBoard x={50} />
           <Window x={17.5} />
-          <Lockers x={80.5} width={5} />
+          <Lockers x={LOCKERS.x} width={LOCKERS.width} />
           <Pennant x={39.5} />
           <WaterCooler x={64} />
         </>
@@ -84,7 +84,7 @@ function FloorBand({ floor }: { floor: 1 | 2 | 3 }) {
           <Window x={58} />
           <ScienceMural x={17.5} />
           <Clock x={83} />
-          <CleaningCupboard x={50} />
+          <CleaningCupboard x={CUPBOARD.x} />
         </>
       )}
 
@@ -161,13 +161,39 @@ function Stairwell({ side }: { side: 'left' | 'right' }) {
 }
 
 /** Light plywood lockers, like the ones in the BIS corridors. */
-/** A narrow grey staff cupboard door: floor 3's hiding place. */
-function CleaningCupboard({ x }: { x: number }) {
+/** Where the hiding places sit, in % of a floor band (shared with the hiding animation). */
+export const CUPBOARD = { x: 50, width: 4.6 }
+export const LOCKERS = { x: 80.5, width: 5 }
+export const CUBBIES = { x: 37, width: 26 }
+
+/** The face of the grey staff cupboard door (floor 3's hiding place). */
+export function CupboardDoorFace() {
   return (
-    <div className="absolute -translate-x-1/2 border-2 border-[#6b7079] bg-[#9aa0a8]" style={{ left: `${x}%`, width: '4.6%', top: '30%', bottom: '9.6%' }}>
+    <div className="absolute inset-0 border-2 border-[#6b7079] bg-[#9aa0a8]">
       <div className="absolute inset-x-[18%] top-[12%] rounded-sm bg-white py-[2px] text-center font-display text-[clamp(5px,0.55vw,9px)] text-[#3a3f47]">STAFF</div>
+      <div className="absolute inset-x-[22%] top-[31%] h-[3%] rounded-full bg-[#3a3f47]" />
       <div className="absolute right-[12%] top-1/2 h-[10%] w-[10%] rounded-full bg-[#3a3f47]" />
       <div className="absolute inset-x-[18%] bottom-[8%] h-[14%] bg-[repeating-linear-gradient(0deg,#6b7079_0_2px,transparent_2px_5px)]" />
+    </div>
+  )
+}
+
+function CleaningCupboard({ x }: { x: number }) {
+  return (
+    <div className="absolute -translate-x-1/2" style={{ left: `${x}%`, width: `${CUPBOARD.width}%`, top: '30%', bottom: '9.6%' }}>
+      <CupboardDoorFace />
+    </div>
+  )
+}
+
+/** The face of one locker door, with air vents at the top. */
+export function LockerDoorFace({ shade }: { shade: string }) {
+  return (
+    <div className="absolute inset-0 border border-[#a98a5c]" style={{ background: shade }}>
+      <div className="absolute inset-x-[22%] top-[5%] h-[7%] bg-[repeating-linear-gradient(0deg,#a98a5c_0_1px,transparent_1px_4px)]" />
+      <div className="absolute inset-x-0 top-1/2 h-px bg-[#a98a5c]" />
+      <div className="absolute right-[16%] top-[24%] h-[6%] w-[12%] rounded-sm bg-[#8d939b]" />
+      <div className="absolute right-[16%] top-[74%] h-[6%] w-[12%] rounded-sm bg-[#8d939b]" />
     </div>
   )
 }
@@ -177,10 +203,8 @@ function Lockers({ x, width }: { x: number; width: number }) {
   return (
     <div className="absolute flex" style={{ left: `${x}%`, width: `${width}%`, top: '30%', bottom: '9.6%' }}>
       {Array.from({ length: n }, (_, i) => (
-        <div key={i} className="relative flex-1 border border-[#a98a5c]" style={{ background: i % 2 ? '#dcc08f' : '#e2c79a' }}>
-          <div className="absolute inset-x-0 top-1/2 h-px bg-[#a98a5c]" />
-          <div className="absolute right-[16%] top-[24%] h-[6%] w-[12%] rounded-sm bg-[#8d939b]" />
-          <div className="absolute right-[16%] top-[74%] h-[6%] w-[12%] rounded-sm bg-[#8d939b]" />
+        <div key={i} className="relative flex-1">
+          <LockerDoorFace shade={i % 2 ? '#dcc08f' : '#e2c79a'} />
         </div>
       ))}
     </div>
@@ -188,7 +212,7 @@ function Lockers({ x, width }: { x: number; width: number }) {
 }
 
 /** Plywood shoe cubbies along the cafeteria corridor. */
-function ShoeCubbies({ x, width }: { x: number; width: number }) {
+export function ShoeCubbies({ x, width }: { x: number; width: number }) {
   return (
     <div className="absolute grid grid-cols-8 gap-[2px] border-2 border-[#a98a5c] bg-[#e2c79a] p-[2px]" style={{ left: `${x}%`, width: `${width}%`, top: '62%', bottom: '9.6%' }}>
       {Array.from({ length: 16 }, (_, i) => (
