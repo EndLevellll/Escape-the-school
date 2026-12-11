@@ -1,20 +1,24 @@
 /* The school: the main navigation of the game.
    Click a door → the student walks there (taking the stairs) → the door
-   swings open → the room loads. Mr. Kevin patrols a floor; the closer he
-   is (threat), the closer his floor is to yours. */
+   swings open → the room loads. Rooms are safe; the hallways are not.
+   Mr. Kevin roams every floor, and the more wrong answers you've given
+   (threat), the faster he walks and the more often he heads for your floor.
+   If he reaches you in the open, you're caught. Each floor has a hiding
+   place: the shoe cubbies, the lockers, and the cleaning cupboard. */
 import { BisEmblem } from '../components/school/BisEmblem'
 import { school } from '../data/school'
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useTransform } from 'motion/react'
+import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useTransform, type MotionValue } from 'motion/react'
+import { EyeOff } from 'lucide-react'
 import { levels } from '../data/levels'
-import { kevinWalkLines, pursuitLabels } from '../data/story'
+import { kevinWalkLines } from '../data/story'
 import { Hud } from '../components/hud/Hud'
 import { SchoolBuilding } from '../components/school/SchoolBuilding'
 import { RoomDoor, type DoorHandle, type DoorState } from '../components/school/RoomDoor'
 import { Student } from '../components/characters/Student'
 import { MrKevin } from '../components/characters/MrKevin'
 import { isUnlocked, threatBand, useGame } from '../game/state'
-import { FLOOR_Y, routeBetween, spotPoint } from '../game/map'
+import { FLOOR_Y, HIDING, isHideSpot, routeBetween, routeXY, spotPoint, type Spot } from '../game/map'
 import { sfx } from '../game/audio'
 import { springs } from '../game/motion'
 import type { LevelId } from '../game/types'
@@ -32,6 +36,12 @@ export function SchoolMap() {
   const doors = useRef<Partial<Record<LevelId, DoorHandle | null>>>({})
   const scroller = useRef<HTMLDivElement>(null)
   const busy = useRef(false)
+  const walkToken = useRef(0)
+  const walkAnims = useRef<{ stop: () => void }[]>([])
+  const hidden = isHideSpot(state.spot) && !walking
+  const hiddenRef = useRef(hidden)
+  hiddenRef.current = hidden
+  const here = spotPoint(state.spot, levels)
 
   // flashlight: darkness everywhere except around the student
   const lightY = useTransform(y, (v) => v - 7)
@@ -60,6 +70,57 @@ export function SchoolMap() {
     return () => window.clearTimeout(t)
   }, [toast])
 
+  // Caught: he walks you back to the main entrance. Stop any walk that was going on.
+  const caughtCount = state.stats.caught
+  const firstCaught = useRef(caughtCount)
+  useEffect(() => {
+    if (caughtCount === firstCaught.current) return
+    walkToken.current++
+    walkAnims.current.forEach((a) => a.stop())
+    busy.current = false
+    setWalking(false)
+    const p = spotPoint('entrance', levels)
+    x.set(p.x)
+    y.set(p.y)
+    follow(p.x)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [caughtCount])
+
+  /** Walk to a spot. Returns false if the walk was cut short (caught on the way). */
+  const walkTo = async (target: Spot) => {
+    const token = ++walkToken.current
+    const route = routeBetween(state.spot, target, levels)
+    setWalking(true)
+    const stepTimer = window.setInterval(sfx.step, 260)
+    try {
+      for (const p of route) {
+        const dx = p.x - x.get()
+        const dy = p.y - y.get()
+        if (Math.abs(dx) > 0.1) setFacing(dx < 0 ? 'left' : 'right')
+        follow(p.x)
+        const dist = Math.hypot(dx, dy * 0.8)
+        const duration = Math.max(0.25, dist / WALK_SPEED)
+        walkAnims.current = [animate(x, p.x, { duration, ease: 'linear' }), animate(y, p.y, { duration, ease: 'linear' })]
+        await Promise.all(walkAnims.current)
+        if (walkToken.current !== token) return false
+      }
+    } finally {
+      window.clearInterval(stepTimer)
+    }
+    if (walkToken.current !== token) return false
+    setWalking(false)
+    dispatch({ type: 'moveTo', spot: target })
+    return true
+  }
+
+  const hideAt = async (floor: 1 | 2 | 3) => {
+    if (busy.current || state.spot === HIDING[floor].id) return
+    busy.current = true
+    sfx.click()
+    await walkTo(HIDING[floor].id)
+    busy.current = false
+  }
+
   const goTo = async (id: LevelId) => {
     if (busy.current) return
     const level = levels.find((l) => l.id === id)!
@@ -73,24 +134,12 @@ export function SchoolMap() {
     }
     busy.current = true
     sfx.click()
-    const route = routeBetween(state.spot, id, levels)
-    setWalking(true)
-    const stepTimer = window.setInterval(sfx.step, 260)
-    for (const p of route) {
-      const dx = p.x - x.get()
-      const dy = p.y - y.get()
-      if (Math.abs(dx) > 0.1) setFacing(dx < 0 ? 'left' : 'right')
-      follow(p.x)
-      const dist = Math.hypot(dx, dy * 0.8)
-      const duration = Math.max(0.25, dist / WALK_SPEED)
-      await Promise.all([animate(x, p.x, { duration, ease: 'linear' }), animate(y, p.y, { duration, ease: 'linear' })])
-    }
-    window.clearInterval(stepTimer)
-    setWalking(false)
-    dispatch({ type: 'moveTo', spot: id })
+    if (!(await walkTo(id))) return
+    const token = walkToken.current
     sfx.door()
     void doors.current[id]?.swing()
     await new Promise((r) => window.setTimeout(r, 550))
+    if (walkToken.current !== token) return // caught in the doorway
     busy.current = false
     dispatch({ type: 'enterRoom', id: level.id })
   }
@@ -114,7 +163,17 @@ export function SchoolMap() {
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-b-lg border-x-[6px] border-b-[6px] border-[#1a2a5c] shadow-[0_20px_60px_rgb(0_0_0/0.6)]">
               <SchoolBuilding />
 
-              <KevinOnMap playerFloor={spotPoint(state.spot, levels).floor} threat={state.threat} />
+              <KevinOnMap
+                key={`kevin-${caughtCount}`}
+                playerX={x}
+                playerY={y}
+                playerFloor={here.floor}
+                threat={state.threat}
+                paused={state.caught}
+                hiddenRef={hiddenRef}
+                onCatch={() => dispatch({ type: 'caughtNow' })}
+                onSneakPast={() => dispatch({ type: 'hid' })}
+              />
 
               {/* darkness + flashlight */}
               <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-10" style={{ background: darkness }} />
@@ -132,11 +191,30 @@ export function SchoolMap() {
                     onActivate={() => void goTo(l.id)}
                   />
                 ))}
+                {([1, 2, 3] as const).map((f) => {
+                  const spot = HIDING[f]
+                  const inHere = hidden && state.spot === spot.id
+                  return (
+                    <button
+                      key={spot.id}
+                      type="button"
+                      onClick={() => void hideAt(f)}
+                      aria-label={inHere ? `Hiding in ${spot.name}` : `Hide in ${spot.name}`}
+                      aria-pressed={inHere}
+                      className={`absolute flex -translate-x-1/2 items-center gap-1 rounded-full border-2 px-2 py-0.5 font-display text-[clamp(8px,0.9vw,12px)] shadow transition-[background-color,transform] duration-150 active:scale-95 ${
+                        inHere ? 'border-mint bg-mint text-[#0f2d1a]' : 'border-white/40 bg-ink/85 text-white hover:bg-ink'
+                      }`}
+                      style={{ left: `${spot.x}%`, top: `${FLOOR_Y[f] - 23}%` }}
+                    >
+                      <EyeOff size={12} aria-hidden /> {inHere ? 'Hiding' : 'Hide'}
+                    </button>
+                  )
+                })}
               </div>
 
               {/* the student */}
               <motion.div
-                className="pointer-events-none absolute z-30 h-[12%] -translate-x-1/2 -translate-y-full"
+                className={`pointer-events-none absolute z-30 h-[12%] -translate-x-1/2 -translate-y-full transition-opacity duration-300 ${hidden ? 'opacity-40' : ''}`}
                 style={{ left: studentLeft, top: studentTop }}
               >
                 <Student house={state.house} facing={facing} walking={walking} className="h-full" />
@@ -146,7 +224,7 @@ export function SchoolMap() {
         </div>
 
         <p className="px-4 pb-4 text-center text-sm font-semibold text-mist">
-          Click a glowing door to walk there. Each room you finish unlocks the next one.
+          Click a glowing door to walk there. Rooms are safe, the hallways are not: if Mr. Kevin comes to your floor, hide or slip into a room.
         </p>
       </main>
 
@@ -170,18 +248,141 @@ export function SchoolMap() {
   )
 }
 
-/** Mr. Kevin patrolling a floor with his flashlight. */
-function KevinOnMap({ playerFloor, threat }: { playerFloor: 1 | 2 | 3; threat: number }) {
+const KEVIN_SPEED = [8, 10, 13, 17] // % of map width per second, by danger level
+const HUNT_CHANCE = [0.2, 0.35, 0.6, 0.9] // how often he heads for your floor
+const CATCH_X = 4.5
+/* Only for the automated tests: 'calm' = he can't catch anyone, 'hunt' = he always heads for you.
+   Players never set this, so for them he roams normally. */
+const testMode = () => {
+  try {
+    return localStorage.getItem('escape-the-school:kevin')
+  } catch {
+    return null
+  }
+}
+const SAME_FLOOR_Y = 4
+
+interface KevinProps {
+  playerX: MotionValue<number>
+  playerY: MotionValue<number>
+  playerFloor: 1 | 2 | 3
+  threat: number
+  paused: boolean
+  hiddenRef: { current: boolean }
+  onCatch: () => void
+  onSneakPast: () => void
+}
+
+/** Mr. Kevin roaming the school with his flashlight, taking the stairs between floors. */
+function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, onCatch, onSneakPast }: KevinProps) {
   const band = threatBand(threat)
-  const far = (playerFloor === 1 ? 3 : 1) as 1 | 2 | 3
-  const near = (playerFloor === 2 ? 3 : 2) as 1 | 2 | 3
-  const floor = band === 0 ? far : band === 1 ? near : playerFloor
-  const [a, b] = band === 3 ? [30, 70] : [22, 78]
-  const prevBand = useRef(band)
-  const [alert, setAlert] = useState(false)
+  const live = useRef({ band, playerFloor, paused, onCatch, onSneakPast })
+  live.current = { band, playerFloor, paused, onCatch, onSneakPast }
+
+  // He starts on a floor away from you.
+  const [start] = useState(() => ({ x: 25 + Math.random() * 50, floor: (playerFloor === 1 ? 3 : 1) as 1 | 2 | 3 }))
+  const kx = useMotionValue(start.x)
+  const ky = useMotionValue(FLOOR_Y[start.floor])
+  const left = useMotionTemplate`${kx}%`
+  const top = useMotionTemplate`${ky}%`
+  const [gait, setGait] = useState<'left' | 'right' | 'front'>('front')
+  const [floor, setFloor] = useState(start.floor)
+  const [coming, setComing] = useState<number | null>(null)
+  const [onYourFloor, setOnYourFloor] = useState(false)
+  const [line, setLine] = useState<string | null>(null)
+  const fast = band === 3
+
+  // Walk, stop and look, pick somewhere else to go. Often that's your floor.
+  useEffect(() => {
+    let cancelled = false
+    let timer = 0
+    let anims: { stop: () => void }[] = []
+    let cur = { ...start }
+    const pause = (ms: number) => new Promise<void>((done) => { timer = window.setTimeout(done, ms) })
+    const step = async (p: { x: number; y: number }) => {
+      const dx = p.x - kx.get()
+      const dy = p.y - ky.get()
+      if (Math.abs(dx) > 0.2) setGait(dx < 0 ? 'left' : 'right')
+      const duration = Math.max(0.2, Math.hypot(dx, dy * 0.8) / KEVIN_SPEED[live.current.band])
+      anims = [animate(kx, p.x, { duration, ease: 'linear' }), animate(ky, p.y, { duration, ease: 'linear' })]
+      await Promise.all(anims)
+    }
+    const mode = testMode()
+    void (async () => {
+      await pause(mode === 'hunt' ? 300 : 2500)
+      while (!cancelled) {
+        const { band: b, playerFloor: pf } = live.current
+        const hunting = mode === 'hunt' || Math.random() < HUNT_CHANCE[b]
+        const target = (hunting ? pf : ([1, 2, 3] as const)[Math.floor(Math.random() * 3)]) as 1 | 2 | 3
+        const tx = hunting && target === pf ? Math.min(86, Math.max(14, playerX.get() + (Math.random() * 20 - 10))) : 20 + Math.random() * 60
+        if (target !== cur.floor && target === pf) {
+          // Fair warning before he climbs the stairs to you.
+          setComing(target)
+          sfx.kevin()
+          await pause(2600)
+          if (cancelled) return
+        }
+        for (const p of routeXY({ x: kx.get(), floor: cur.floor }, { x: tx, floor: target })) {
+          await step(p)
+          if (cancelled) return
+        }
+        cur = { x: tx, floor: target }
+        setFloor(target)
+        setComing(null)
+        setGait('front')
+        await pause(1300 + Math.random() * 1500)
+      }
+    })()
+    return () => {
+      cancelled = true
+      anims.forEach((a) => a.stop())
+      window.clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Is he near you? Caught if you're in the open; if you're hiding, he walks right past.
+  useEffect(() => {
+    if (testMode() === 'calm') return
+    const graceUntil = { t: Date.now() + 2500 }
+    let wasPaused = false
+    let passed = false
+    let caught = false
+    let sameBefore = false
+    const id = window.setInterval(() => {
+      const { paused: p } = live.current
+      if (p) {
+        wasPaused = true
+        return
+      }
+      if (wasPaused) {
+        wasPaused = false
+        graceUntil.t = Date.now() + 2500
+      }
+      const same = Math.abs(ky.get() - playerY.get()) < SAME_FLOOR_Y
+      if (same !== sameBefore) {
+        sameBefore = same
+        setOnYourFloor(same)
+      }
+      const dx = Math.abs(kx.get() - playerX.get())
+      if (!same || dx > 14) passed = false
+      if (!same || dx > CATCH_X || Date.now() < graceUntil.t || caught) return
+      if (hiddenRef.current) {
+        if (!passed) {
+          passed = true
+          setLine("I know you're here somewhere…")
+          live.current.onSneakPast()
+        }
+      } else {
+        caught = true
+        live.current.onCatch()
+      }
+    }, 100)
+    return () => window.clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Every so often he says one of his lines out loud while walking.
-  const [line, setLine] = useState<string | null>(null)
   useEffect(() => {
     let t: number
     let last = -1
@@ -201,66 +402,19 @@ function KevinOnMap({ playerFloor, threat }: { playerFloor: 1 | 2 | 3; threat: n
     return () => window.clearTimeout(t)
   }, [])
 
-  useEffect(() => {
-    if (band > prevBand.current || (band >= 2 && prevBand.current === band)) {
-      sfx.kevin()
-      setAlert(true)
-      const t = window.setTimeout(() => setAlert(false), 2800)
-      prevBand.current = band
-      return () => window.clearTimeout(t)
-    }
-    prevBand.current = band
-  }, [band])
-
   // Kevin walks behind the doors, but his speech bubble floats above them,
-  // so both layers share the same walk.
-  // One clock drives his position: walk across, stop and face you, walk back, stop again.
-  const left = useMotionValue(`${a}%`)
-  const [gait, setGait] = useState<'left' | 'right' | 'front'>('front')
-  const fast = band === 3
-  useEffect(() => {
-    let cancelled = false
-    let timer = 0
-    let walkAnim: ReturnType<typeof animate> | null = null
-    const pause = (ms: number) => new Promise<void>((done) => { timer = window.setTimeout(done, ms) })
-    const walkTo = (to: number, dir: 'left' | 'right') => {
-      setGait(dir)
-      walkAnim = animate(left, `${to}%`, { duration: fast ? 3.2 : 6.4, ease: 'linear' })
-      return walkAnim
-    }
-    left.set(`${a}%`)
-    void (async () => {
-      await pause(600)
-      while (!cancelled) {
-        await walkTo(b, 'right')
-        if (cancelled) break
-        setGait('front')
-        await pause(fast ? 900 : 1900)
-        if (cancelled) break
-        await walkTo(a, 'left')
-        if (cancelled) break
-        setGait('front')
-        await pause(fast ? 900 : 1900)
-      }
-    })()
-    return () => {
-      cancelled = true
-      walkAnim?.stop()
-      window.clearTimeout(timer)
-    }
-  }, [left, a, b, fast, floor])
-
+  // so both layers share the same position.
   const walk = {
-    style: { top: `${FLOOR_Y[floor]}%`, left },
+    style: { top, left },
     initial: { opacity: 0 },
     animate: { opacity: 1 },
     transition: { duration: 0.6 },
   }
+  const warning = coming ? `Footsteps on the stairs! Mr. Kevin is coming to floor ${coming}. Hide!` : onYourFloor ? 'Mr. Kevin is on your floor!' : null
 
   return (
     <>
       <motion.div
-        key={floor}
         className="pointer-events-none absolute z-[15] h-[17%] -translate-x-1/2 -translate-y-full"
         {...walk}
       >
@@ -280,7 +434,6 @@ function KevinOnMap({ playerFloor, threat }: { playerFloor: 1 | 2 | 3; threat: n
         />
       </motion.div>
       <motion.div
-        key={`say-${floor}`}
         className="pointer-events-none absolute z-[25] h-[17%] w-0 -translate-y-full"
         {...walk}
       >
@@ -303,17 +456,17 @@ function KevinOnMap({ playerFloor, threat }: { playerFloor: 1 | 2 | 3; threat: n
       </motion.div>
 
       <AnimatePresence>
-        {alert && (
+        {warning && (
           <motion.div
-            key="alert"
+            key={warning}
             role="status"
-            className="absolute left-1/2 top-3 z-40 -translate-x-1/2 rounded-xl border-2 border-black/50 bg-alarm-deep px-4 py-1.5 font-display text-sm text-white shadow-lg sm:text-base"
+            className="absolute left-1/2 top-3 z-40 w-max max-w-[92%] -translate-x-1/2 rounded-xl border-2 border-black/50 bg-alarm-deep px-4 py-1.5 text-center font-display text-sm text-white shadow-lg sm:text-base"
             initial={{ y: -30, opacity: 0, rotate: -3 }}
             animate={{ y: 0, opacity: 1, rotate: 0 }}
             exit={{ y: -20, opacity: 0, transition: { duration: 0.15 } }}
             transition={springs.bouncy}
           >
-            Mr. Kevin: {pursuitLabels[band].toLowerCase()}! Floor {floor}
+            {warning}
           </motion.div>
         )}
       </AnimatePresence>

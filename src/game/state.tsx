@@ -85,11 +85,8 @@ export function freshState(): GameState {
 const clamp = (n: number) => Math.max(0, Math.min(THREAT.max, n))
 
 function withThreat(s: GameState, delta: number): GameState {
-  const threat = clamp(s.threat + delta)
-  if (threat >= THREAT.max && !s.caught && !s.hunt) {
-    return { ...s, threat, hunt: true }
-  }
-  return { ...s, threat }
+  // Rooms are safe now: the threat only decides how hard Mr. Kevin hunts you in the hallways.
+  return { ...s, threat: clamp(s.threat + delta) }
 }
 
 function reducer(s: GameState, a: Action): GameState {
@@ -129,7 +126,8 @@ function reducer(s: GameState, a: Action): GameState {
     case 'hid':
       return { ...withThreat({ ...s, hunt: false }, THREAT.hidSuccessfully), stats: { ...s.stats, hides: s.stats.hides + 1 } }
     case 'caughtNow':
-      return s.caught ? s : { ...s, hunt: false, threat: THREAT.max, caught: true, stats: { ...s.stats, caught: s.stats.caught + 1 } }
+      // Caught in the hallway: he walks you back to the main entrance.
+      return s.caught ? s : { ...s, hunt: false, spot: 'entrance', caught: true, stats: { ...s.stats, caught: s.stats.caught + 1 } }
     case 'wrongCode':
       return withThreat({ ...s, stats: { ...s.stats, wrong: s.stats.wrong + 1 } }, THREAT.wrongCode)
     case 'escape':

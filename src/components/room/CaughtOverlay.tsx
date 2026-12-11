@@ -1,4 +1,4 @@
-/* When the pursuit meter fills up, Mr. Kevin catches you.
+/* When Mr. Kevin reaches you in a hallway, he catches you.
    It's a joke, not a game over: progress is kept and he backs off. */
 import { useEffect, useMemo } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -36,7 +36,7 @@ export function CaughtOverlay() {
               Caught!
             </motion.h2>
             <p className="paper relative mt-5 px-5 py-3 font-hand text-2xl">{line}</p>
-            <p className="mt-3 text-sm font-semibold text-mist">You keep all your progress. He backs off a little.</p>
+            <p className="mt-3 text-sm font-semibold text-mist">You keep all your progress. He walks you back to the main entrance.</p>
             <button type="button" data-autofocus className="btn-game mt-5" onClick={() => dispatch({ type: 'caughtDone' })}>
               Keep going
             </button>

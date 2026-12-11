@@ -9,7 +9,6 @@ import { YardPage } from './pages/YardPage'
 import { EscapePage } from './pages/EscapePage'
 import { ReportPage } from './pages/ReportPage'
 import { CaughtOverlay } from './components/room/CaughtOverlay'
-import { HideOverlay } from './components/room/HideOverlay'
 
 function Screens() {
   const { state } = useGame()
@@ -37,7 +36,6 @@ function Screens() {
           <Current />
         </motion.div>
       </AnimatePresence>
-      <HideOverlay />
       <CaughtOverlay />
     </>
   )

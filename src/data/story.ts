@@ -45,13 +45,13 @@ export function houseTaunts(house: string) {
 export const caughtLines = [
   `${school.lines.tooManyWrong} …For now, finish the question.`,
   "Caught you! Do you want to go to Mr. Nurbek's lunchtime reflection? No? Then get back to work.",
-  'Caught you! …Go on, then. Finish the question.',
+  'Caught you in the hallway! …Go on, then. Back to class.',
   'Found you. I’ll pretend I didn’t. This time.',
   'Aha! …Okay, you look busy learning. Carry on.',
 ]
 
 /** Shown on the map as Mr. Kevin gets closer. Index = threat band 0–3. */
-export const pursuitLabels = ['Far away', 'Footsteps upstairs', 'In the hallway', 'Right behind you']
+export const pursuitLabels = ['Strolling', 'On patrol', 'Searching the halls', 'Hunting you']
 
 /** Endings: picked on the Reflection Report from how the escape went. */
 export const endings = [

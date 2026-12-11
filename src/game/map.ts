@@ -4,8 +4,18 @@
    ========================================================= */
 import type { Level, LevelId } from './types'
 
-export type Spot = LevelId | 'entrance'
+export type HideId = 'hide-1' | 'hide-2' | 'hide-3'
+export type Spot = LevelId | 'entrance' | HideId
 export interface Point { x: number; y: number }
+
+/** One hiding place per floor, for when Mr. Kevin comes your way. */
+export const HIDING: Record<1 | 2 | 3, { id: HideId; x: number; name: string }> = {
+  1: { id: 'hide-1', x: 50, name: 'the shoe cubbies' },
+  2: { id: 'hide-2', x: 83, name: 'the lockers' },
+  3: { id: 'hide-3', x: 50, name: 'the cleaning cupboard' },
+}
+
+export const isHideSpot = (s: Spot): s is HideId => s.startsWith('hide-')
 
 /** Y position of the student's feet on each floor. */
 export const FLOOR_Y: Record<1 | 2 | 3, number> = { 3: 30.2, 2: 63.5, 1: 96.8 }
@@ -21,6 +31,10 @@ export const STAIRS = {
 
 export function spotPoint(spot: Spot, levels: Level[]): Point & { floor: 1 | 2 | 3 } {
   if (spot === 'entrance') return { x: 50, y: FLOOR_Y[1], floor: 1 }
+  if (isHideSpot(spot)) {
+    const floor = Number(spot.slice(5)) as 1 | 2 | 3
+    return { x: HIDING[floor].x, y: FLOOR_Y[floor], floor }
+  }
   const l = levels.find((lv) => lv.id === spot)!
   return { x: DOOR_X[l.side], y: FLOOR_Y[l.floor], floor: l.floor }
 }
@@ -32,9 +46,12 @@ export function spotPoint(spot: Spot, levels: Level[]): Point & { floor: 1 | 2 |
  * flight to take.
  */
 export function routeBetween(from: Spot, to: Spot, levels: Level[]): Point[] {
-  const a = spotPoint(from, levels)
-  const b = spotPoint(to, levels)
-  if (a.floor === b.floor) return [{ x: b.x, y: b.y }]
+  return routeXY(spotPoint(from, levels), spotPoint(to, levels))
+}
+
+/** The same walking route, between any two points on any floors (Mr. Kevin uses it too). */
+export function routeXY(a: { x: number; floor: 1 | 2 | 3 }, b: { x: number; floor: 1 | 2 | 3 }): Point[] {
+  if (a.floor === b.floor) return [{ x: b.x, y: FLOOR_Y[b.floor] }]
 
   const side = Math.abs(a.x - 6) + Math.abs(b.x - 6) <= Math.abs(a.x - 94) + Math.abs(b.x - 94) ? 'left' : 'right'
   const s = STAIRS[side]
@@ -54,6 +71,6 @@ export function routeBetween(from: Spot, to: Spot, levels: Level[]): Point[] {
     }
     f = next
   }
-  pts.push({ x: b.x, y: b.y })
+  pts.push({ x: b.x, y: FLOOR_Y[b.floor] })
   return pts
 }

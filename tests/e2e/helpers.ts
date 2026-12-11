@@ -25,25 +25,29 @@ export async function freshStart(page: Page) {
   await page.evaluate((key) => {
     localStorage.removeItem(key)
     localStorage.setItem('escape-the-school:muted', '1')
+    localStorage.setItem('escape-the-school:kevin', 'calm')
   }, SAVE_KEY)
   await page.reload()
 }
 
-type SaveSeed = { cleared: LevelId[]; house?: string | null }
+/** 'calm': Mr. Kevin roams but can't catch you (most tests). 'hunt': he always heads straight for you. */
+type KevinMode = 'calm' | 'hunt'
+type SaveSeed = { cleared: LevelId[]; house?: string | null; threat?: number; kevin?: KevinMode }
 
 /** Start from a save where these rooms are already cleared. */
-export async function seedSave(page: Page, { cleared, house = 'snow-leopards' }: SaveSeed) {
+export async function seedSave(page: Page, { cleared, house = 'snow-leopards', threat = 10, kevin = 'calm' }: SaveSeed) {
   const progress = Object.fromEntries(levels.map((l) => [l.id, cleared.includes(l.id) ? 5 : 0]))
   const found = levels.filter((l) => cleared.includes(l.id)).flatMap((l) => l.hotspots.filter((h) => h.kind === 'digit').map((h) => h.id))
   const save = {
-    screen: 'start', room: null, spot: 'entrance', cleared, progress, threat: 10, hunt: false, caught: false, found, house,
+    screen: 'start', room: null, spot: 'entrance', cleared, progress, threat, hunt: false, caught: false, found, house,
     stats: { wrong: 0, hints: 0, caught: 0, hides: 0, startedAt: Date.now(), finishedAt: null },
   }
   await page.goto('/')
-  await page.evaluate(([key, value]) => {
+  await page.evaluate(([key, value, mode]) => {
     localStorage.setItem(key, value)
     localStorage.setItem('escape-the-school:muted', '1')
-  }, [SAVE_KEY, JSON.stringify(save)] as const)
+    localStorage.setItem('escape-the-school:kevin', mode)
+  }, [SAVE_KEY, JSON.stringify(save), kevin] as const)
   await page.reload()
   await page.getByRole('button', { name: 'Continue' }).click()
 }

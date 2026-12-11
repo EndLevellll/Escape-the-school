@@ -58,7 +58,7 @@ Open `src/data/school.ts` to add your school's name, the reflection time and roo
 
 - **Five questions** with three hints each. Some are hands-on: a Caesar cipher wheel (History), tapping poem letters (Library), lock dials (Science), light bulbs (Computer Lab) and a pocket mirror (Cafeteria).
 - **Mr. Kevin's comebacks**: type a common wrong answer and he has a line for it (`reactions` in `levels.ts`).
-- **Search the room**: every room has objects to click. One hides the exit-code digit (only after all five questions), one has an excuse note, others have jokes or nothing.
+- **Look around the room**: after the five questions you see the room in first person. Drag (or use the arrows) to look around with your flashlight and click the object that hides the exit-code digit. Each room also hides one excuse note; other objects just have a joke.
 
 ## The Yard Escape (final level)
 
@@ -66,7 +66,7 @@ After the exit code, the door opens onto the balcony of the real BIS yard (drawn
 
 ## Mr. Kevin's chase
 
-The footprints meter (0–100) goes up by 18 for each wrong answer and 25 for a wrong exit code, and down by 12 for each correct answer and 30 for each cleared room. The closer it is to full, the closer Mr. Kevin's floor is to yours on the map. At 100 his footsteps come: you have 7 seconds to pick a hiding place outside his flashlight beam. Hide well and he walks past; too slow or in the light and he catches you (you keep your progress). Tune the numbers in `THREAT` in `src/game/state.tsx`.
+The footprints meter (0–100) goes up by 18 for each wrong answer and 25 for a wrong exit code, and down by 12 for each correct answer and 30 for each cleared room. Rooms are safe; the hallways are not. Mr. Kevin roams all three floors on the map, and the fuller the meter, the faster he walks and the more often he heads for your floor (you get a "Footsteps on the stairs" warning first). If he reaches you in the open, he catches you and walks you back to the main entrance (you keep your progress). Each floor has a hiding place (the shoe cubbies, the lockers, the cleaning cupboard): hide there and he walks right past, and the meter drops. Tune the numbers in `THREAT` in `src/game/state.tsx` and `KEVIN_SPEED` / `HUNT_CHANCE` in `src/pages/SchoolMap.tsx`.
 
 ## Endings
 

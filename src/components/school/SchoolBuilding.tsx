@@ -84,6 +84,7 @@ function FloorBand({ floor }: { floor: 1 | 2 | 3 }) {
           <Window x={58} />
           <ScienceMural x={17.5} />
           <Clock x={83} />
+          <CleaningCupboard x={50} />
         </>
       )}
 
@@ -160,6 +161,17 @@ function Stairwell({ side }: { side: 'left' | 'right' }) {
 }
 
 /** Light plywood lockers, like the ones in the BIS corridors. */
+/** A narrow grey staff cupboard door: floor 3's hiding place. */
+function CleaningCupboard({ x }: { x: number }) {
+  return (
+    <div className="absolute -translate-x-1/2 border-2 border-[#6b7079] bg-[#9aa0a8]" style={{ left: `${x}%`, width: '4.6%', top: '30%', bottom: '9.6%' }}>
+      <div className="absolute inset-x-[18%] top-[12%] rounded-sm bg-white py-[2px] text-center font-display text-[clamp(5px,0.55vw,9px)] text-[#3a3f47]">STAFF</div>
+      <div className="absolute right-[12%] top-1/2 h-[10%] w-[10%] rounded-full bg-[#3a3f47]" />
+      <div className="absolute inset-x-[18%] bottom-[8%] h-[14%] bg-[repeating-linear-gradient(0deg,#6b7079_0_2px,transparent_2px_5px)]" />
+    </div>
+  )
+}
+
 function Lockers({ x, width }: { x: number; width: number }) {
   const n = Math.max(2, Math.round(width / 2.2))
   return (
