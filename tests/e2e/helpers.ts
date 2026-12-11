@@ -89,11 +89,19 @@ export async function answerYardQuestion(page: Page, previous: string | null) {
   return text
 }
 
-/** Search the object that hides the room's exit-code digit, and check the digit. */
+/** Search one object in the look-around view, the way a keyboard player would (Tab to it, press Enter). */
+export async function searchObject(page: Page, label: string) {
+  await expect(page.getByRole('heading', { name: 'Find the exit-code digit' })).toBeVisible()
+  const spot = page.getByRole('button', { name: label, exact: true })
+  await spot.focus()
+  await spot.press('Enter')
+}
+
+/** Look around the room for the object that hides the exit-code digit, and check the digit. */
 export async function findDigit(page: Page, id: LevelId) {
   const level = levels.find((l) => l.id === id)!
   const spot = level.hotspots.find((h) => h.kind === 'digit')!
-  await page.getByRole('button', { name: spot.label, exact: true }).click()
+  await searchObject(page, spot.label)
   await expect(page.getByLabel(`Exit code digit ${level.digit}`)).toBeVisible()
 }
 

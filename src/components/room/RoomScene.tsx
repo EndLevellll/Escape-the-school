@@ -16,6 +16,18 @@ export function RoomScene({ id }: { id: LevelId }) {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-0 overflow-hidden bg-[#f3f4f5]">
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+        <RoomArt id={id} />
+      </svg>
+      {/* soft shade at the edges so the cards in front stand out */}
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 45%, transparent 45%, rgb(20 23 46 / .28) 100%)' }} />
+    </div>
+  )
+}
+
+/** The room picture itself (1600x900 scene units), for the background and for looking around. */
+export function RoomArt({ id }: { id: LevelId }) {
+  return (
+    <>
         <defs>
           <pattern id="speckle" width="18" height="18" patternUnits="userSpaceOnUse">
             <rect width="18" height="18" fill={FLOOR} />
@@ -35,10 +47,7 @@ export function RoomScene({ id }: { id: LevelId }) {
         <rect width="1600" height="900" fill={WALL} />
         {SCENES[id]}
         <Ceiling />
-      </svg>
-      {/* soft shade at the edges so the cards in front stand out */}
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 45%, transparent 45%, rgb(20 23 46 / .28) 100%)' }} />
-    </div>
+    </>
   )
 }
 
@@ -182,6 +191,17 @@ const SCENES: Record<LevelId, ReactNode> = {
       {[100, 140, 180, 220, 260, 300].map((x) => (
         <path key={x} d={`M${x} 525V575`} stroke="#d6d9dd" strokeWidth="3" />
       ))}
+      {/* teacher's desk with a drawer, in front of the whiteboard */}
+      <rect x="560" y="570" width="440" height="22" fill={PLY_DARK} stroke={PLY_EDGE} strokeWidth="4" />
+      <rect x="580" y="592" width="400" height="104" fill={PLY} stroke={PLY_EDGE} strokeWidth="4" />
+      <rect x="610" y="610" width="150" height="46" fill={PLY_DARK} stroke={PLY_EDGE} strokeWidth="3" />
+      <rect x="668" y="628" width="34" height="8" rx="4" fill="#8a6a44" />
+      <rect x="620" y="548" width="120" height="22" fill="#fff" stroke="#d6d9dd" strokeWidth="2" transform="rotate(-3 680 560)" />
+      <rect x="860" y="530" width="34" height="40" rx="4" fill="#ffc61a" stroke="#b77d1c" strokeWidth="3" />
+      {/* blue recycling bin */}
+      <path d="M1104 600 H1186 L1176 704 H1114 Z" fill="#2f63c9" stroke="#1f3f8f" strokeWidth="4" />
+      <rect x="1100" y="592" width="90" height="14" rx="4" fill="#1f3f8f" />
+      <path d="M1136 640 l9 -14 l9 14 M1140 650 h10" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" />
       <PlyTable x={40} y={720} w={360} />
       <PlyTable x={1200} y={720} w={360} />
       {[130, 300, 1290, 1460].map((x) => (
@@ -276,6 +296,10 @@ const SCENES: Record<LevelId, ReactNode> = {
     <g>
       <Bookcase x={20} w={230} letters={['E', 'F', 'G', 'H', '']} />
       <Bookcase x={262} w={230} letters={['I', 'J', 'K', '', '']} />
+      {/* one red book pulled out further than the rest */}
+      <rect x="394" y="282" width="34" height="68" fill="#00000022" />
+      <rect x="388" y="280" width="34" height="70" fill="#a8241a" stroke="#6e1610" strokeWidth="3" />
+      <path d="M394 296 H416 M394 334 H416" stroke="#ffc61a" strokeWidth="3" />
       <Bookcase x={1110} w={230} letters={['', 'B', 'C', 'D', '']} />
       <Bookcase x={1352} w={230} />
       <rect x="560" y="200" width="480" height="420" fill="url(#outside)" stroke="#3a3f47" strokeWidth="8" />

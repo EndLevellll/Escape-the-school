@@ -190,3 +190,11 @@ p, li { text-wrap: pretty; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Look around: clickable spots in a room picture ---------- */
+.look-spot { fill: transparent; cursor: pointer; outline: none; }
+.look-spot:hover { fill: rgb(255 200 87 / 0.1); stroke: rgb(255 200 87 / 0.7); stroke-width: 3; stroke-dasharray: 10 8; }
+.look-spot:focus-visible { fill: rgb(255 200 87 / 0.12); stroke: var(--color-amber); stroke-width: 6; }
+@keyframes look-glow { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+.look-glow { animation: look-glow 1.6s ease-in-out infinite; pointer-events: none; }
+@media (hover: none) { .look-spot:hover { fill: transparent; stroke: none; } }

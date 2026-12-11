@@ -14,7 +14,7 @@ import { Surface } from '../components/room/Surface'
 import { QuestionVisual } from '../components/room/QuestionVisual'
 import { AnswerCard } from '../components/room/AnswerCard'
 import { KevinPeek } from '../components/room/KevinPeek'
-import { SearchShelf } from '../components/room/SearchShelf'
+import { LookAround } from '../components/room/LookAround'
 import { InteractivePuzzle } from '../components/room/InteractivePuzzle'
 import { playVoice } from '../game/voice'
 import { school } from '../data/school'
@@ -45,10 +45,6 @@ export function RoomPage() {
   const digitSpot = level.hotspots.find((h) => h.kind === 'digit')
   const foundDigit = !!digitSpot && state.found.includes(digitSpot.id)
   const searching = done && !alreadyCleared && !isCafe && !foundDigit && !lesson
-
-  useEffect(() => {
-    if (searching) document.getElementById('search-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }, [searching])
 
   const question = level.questions[Math.min(index, level.questions.length - 1)]
 
@@ -94,6 +90,9 @@ export function RoomPage() {
           }
         />
 
+        {searching ? (
+          <LookAround room={level.id} hotspots={level.hotspots} found={state.found} onFind={(h) => dispatch({ type: 'search', id: h.id })} />
+        ) : (
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-5 sm:px-6">
           {/* Room title + question pips */}
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl bg-ink/90 px-4 py-3 shadow-lg">
@@ -170,17 +169,8 @@ export function RoomPage() {
               </div>
             </div>
           )}
-
-          <div className="mt-8">
-            <SearchShelf
-              hotspots={level.hotspots}
-              found={state.found}
-              questionsDone={done}
-              urgent={searching}
-              onSearch={(h) => dispatch({ type: 'search', id: h.id })}
-            />
-          </div>
         </main>
+        )}
       </div>
 
       <SuccessBurst trigger={burst} />
@@ -196,7 +186,7 @@ export function RoomPage() {
               <p className="mt-3 rounded-lg bg-paper-ink/5 px-3 py-2 font-semibold">
                 <span className="font-display text-sm">Mr. Kevin:</span> “{school.lines.levelStart}”
               </p>
-              <p className="mt-3 font-semibold">Five questions, from easy to 11th grade. Stuck? Each question has three hints. The exit-code digit is hidden somewhere in this room: search it once you've answered all five.</p>
+              <p className="mt-3 font-semibold">Five questions, from easy to 11th grade. Stuck? Each question has three hints. The exit-code digit is hidden somewhere in this room. Answer all five, then look around and find it.</p>
               <button type="button" data-autofocus className="btn-game mt-5" onClick={() => setShowIntro(false)}>
                 Start
               </button>
@@ -236,8 +226,8 @@ function QuestionPips({ total, current, difficulties }: { total: number; current
         const state = i < current ? 'done' : i === current ? 'now' : 'todo'
         return (
           <li key={i} className="flex flex-col items-center gap-1" title={difficulties[i]}>
+            {/* no layout animation here: it blocked leaving the room after the page's content changed */}
             <motion.span
-              layout
               className={`grid h-9 w-9 place-items-center rounded-lg border-2 font-display text-sm ${
                 state === 'done' ? 'border-[#3f9a5d] bg-mint text-[#0f2d1a]' : state === 'now' ? 'border-amber bg-amber/20 text-amber' : 'border-white/20 text-white/40'
               }`}

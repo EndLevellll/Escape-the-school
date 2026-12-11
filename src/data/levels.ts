@@ -31,13 +31,14 @@ export const levels: Level[] = [
     digit: 4,
     intro:
       'Mr. Kevin left a note on the whiteboard with number patterns. The last answer is the number of the room he is hiding the next clue in.',
-    outro: 'Room 210, the history room. Go!',
+    outro: 'Next stop: E-centre 1, for history. Go!',
     learned: 'Number sequences',
     hotspots: [
-      { id: 'math-desk', label: "Teacher's desk drawer", icon: 'drawer', kind: 'digit', text: 'Under a pile of marked tests: a sticky note with one big number.' },
-      { id: 'math-bin', label: 'Recycling bin', icon: 'bin', kind: 'excuse', text: '"I was helping a lost calculator find its way home."' },
-      { id: 'math-board', label: 'Notice board', icon: 'board', kind: 'note', text: '"Maths club: every number welcome. Even the irrational ones."' },
-      { id: 'math-globe', label: 'Globe', icon: 'globe', kind: 'empty', text: 'You spin it. It stops on the Pacific Ocean. Nothing here.' },
+      { id: 'math-desk', label: "Teacher's desk drawer", at: [560, 560, 440, 140], kind: 'digit', text: 'Under a pile of marked tests: a sticky note with one big number.' },
+      { id: 'math-bin', label: 'Recycling bin', at: [1100, 590, 90, 115], kind: 'excuse', text: '"I was helping a lost calculator find its way home."' },
+      { id: 'math-board', label: 'Notice board', at: [1270, 220, 260, 190], kind: 'note', text: '"Maths club: every number welcome. Even the irrational ones."' },
+      { id: 'math-whiteboard', label: 'Whiteboard', at: [470, 150, 660, 330], kind: 'empty', text: 'Someone drew a very good Mr. Kevin and then rubbed half of it out. Nothing hidden.' },
+      { id: 'math-window', label: 'Window', at: [60, 170, 300, 300], kind: 'empty', text: 'Just the willows outside, swaying. Nothing here.' },
     ],
     questions: [
       {
@@ -113,10 +114,11 @@ export const levels: Level[] = [
     outro: 'The next clue is hidden between the bookshelves. Go to the library.',
     learned: 'The Caesar cipher',
     hotspots: [
-      { id: 'hist-vase', label: 'Greek vase replica', icon: 'vase', kind: 'digit', text: 'Rolled up inside the vase: a scrap of papyrus with a number on it.' },
-      { id: 'hist-scroll', label: 'Map of Rome', icon: 'scroll', kind: 'excuse', text: '"I was busy conquering Gaul. It took longer than expected."' },
-      { id: 'hist-drawer', label: 'Teacher\'s desk drawer', icon: 'drawer', kind: 'note', text: 'A note from Mr. Kevin: "DQVZHU WKH TXHVWLRQV." (Shift back 3.)' },
-      { id: 'hist-globe', label: 'Old globe', icon: 'globe', kind: 'empty', text: 'This globe still shows the Roman Empire. Nothing hidden.' },
+      { id: 'hist-vase', label: 'Greek vase replica', at: [366, 222, 64, 90], kind: 'digit', text: 'Rolled up inside the vase: a scrap of papyrus with a number on it.' },
+      { id: 'hist-scroll', label: 'World map poster', at: [500, 200, 200, 120], kind: 'excuse', text: '"I was busy conquering Gaul. It took longer than expected."' },
+      { id: 'hist-drawer', label: 'Timeline poster', at: [900, 240, 210, 120], kind: 'note', text: 'Pencilled under 1492: "DQVZHU WKH TXHVWLRQV." (Shift back 3.)' },
+      { id: 'hist-globe', label: 'Old globe', at: [234, 230, 76, 80], kind: 'empty', text: 'This globe still shows the Roman Empire. Nothing hidden.' },
+      { id: 'hist-stairs', label: 'Open door to the stairs', at: [1280, 240, 230, 420], kind: 'empty', text: 'Wooden stairs going up. You can hear footsteps somewhere. Better not.' },
     ],
     questions: [
       {
@@ -199,10 +201,10 @@ export const levels: Level[] = [
     outro: 'Something is bubbling in the science lab…',
     learned: 'Literary devices',
     hotspots: [
-      { id: 'lib-book', label: 'A book that sticks out', icon: 'book', kind: 'digit', text: 'It is hollow! Inside, a bookmark with a number written in fancy ink.' },
-      { id: 'lib-lamp', label: 'Beanbag', icon: 'lamp', kind: 'excuse', text: '"I sat on a beanbag to read one page. Then it was 3 o\'clock."' },
-      { id: 'lib-shelf', label: 'Returns trolley', icon: 'shelf', kind: 'note', text: 'Overdue since 1987: "How to Avoid Reflection", by Anonymous.' },
-      { id: 'lib-bin', label: 'Bin', icon: 'bin', kind: 'empty', text: 'Only crumpled first drafts of poems. Nothing useful.' },
+      { id: 'lib-book', label: 'A book that sticks out', at: [384, 276, 52, 84], kind: 'digit', text: 'It is hollow! Inside, a bookmark with a number written in fancy ink.' },
+      { id: 'lib-lamp', label: 'Beanbag', at: [556, 770, 184, 130], kind: 'excuse', text: '"I sat on a beanbag to read one page. Then it was 3 o\'clock."' },
+      { id: 'lib-shelf', label: 'Paper lanterns', at: [566, 96, 308, 100], kind: 'note', text: 'A label on the red one: "Overdue since 1987: How to Avoid Reflection, by Anonymous."' },
+      { id: 'lib-bin', label: 'Balcony doors', at: [560, 200, 480, 300], kind: 'empty', text: 'Locked. The balcony will have to wait. Nothing useful.' },
     ],
     questions: [
       {
@@ -286,13 +288,14 @@ export const levels: Level[] = [
     surface: 'lockpanel',
     digit: 9,
     intro: 'The chemicals cabinet is locked, and the lock only takes element codes.',
-    outro: "The cabinet opens. Inside is a USB stick labelled 'Computer lab'.",
+    outro: "In the same pocket: a USB stick labelled 'ICT Room'.",
     learned: 'Moles and element symbols',
     hotspots: [
-      { id: 'sci-cabinet', label: 'Chemicals cabinet', icon: 'cabinet', kind: 'digit', text: 'Now unlocked. Taped to the inside of the door: a number.' },
-      { id: 'sci-goggles', label: 'Safety goggles', icon: 'goggles', kind: 'excuse', text: '"My goggles fogged up and I walked the wrong way for 40 minutes."' },
-      { id: 'sci-beaker', label: 'Bubbling beaker', icon: 'beaker', kind: 'note', text: 'A label: "DO NOT DRINK. This means you, Kevin."' },
-      { id: 'sci-drawer', label: 'Planet mobile', icon: 'globe', kind: 'empty', text: 'You give Saturn a spin. It turns slowly. Nothing hidden in the solar system today.' },
+      { id: 'sci-cabinet', label: 'Lab coat pockets', at: [266, 380, 306, 156], kind: 'digit', text: 'In the pocket of the smallest coat: a folded note with a number on it.' },
+      { id: 'sci-goggles', label: 'Sink', at: [160, 616, 210, 160], kind: 'excuse', text: '"My goggles fogged up and I walked the wrong way for 40 minutes."' },
+      { id: 'sci-beaker', label: 'DANGER door', at: [1400, 250, 150, 400], kind: 'note', text: 'A sign on the door: "DO NOT DRINK ANYTHING IN HERE. This means you, Kevin."' },
+      { id: 'sci-drawer', label: 'Planet mobile', at: [960, 110, 320, 140], kind: 'empty', text: 'You give Saturn a spin. It turns slowly. Nothing hidden in the solar system today.' },
+      { id: 'sci-mirrors', label: 'Geometric mirrors', at: [1140, 250, 190, 170], kind: 'empty', text: 'You see yourself four times. All four of you should be answering questions.' },
     ],
     questions: [
       {
@@ -370,10 +373,10 @@ export const levels: Level[] = [
     outro: "The screen flashes: 'I know where you are. Come to the cafeteria. — Mr. Kevin'",
     learned: 'Binary and hexadecimal',
     hotspots: [
-      { id: 'comp-printer', label: 'Printer', icon: 'printer', kind: 'digit', text: 'The printer wakes up and prints one page with a single number on it.' },
-      { id: 'comp-keyboard', label: 'Sticky keyboard', icon: 'keyboard', kind: 'excuse', text: '"My computer was updating. 1 of 847 updates."' },
-      { id: 'comp-monitor', label: 'Old monitor', icon: 'monitor', kind: 'note', text: 'The screen saver scrolls: "01001011 01000101 01010110 01001001 01001110" (that spells KEVIN).' },
-      { id: 'comp-bin', label: 'Bin', icon: 'bin', kind: 'empty', text: 'A tangle of cables nobody will ever untangle.' },
+      { id: 'comp-printer', label: 'Computer with headphones', at: [1256, 444, 154, 92], kind: 'digit', text: 'You wiggle the mouse. The screen wakes up showing one big number.' },
+      { id: 'comp-keyboard', label: 'Old computer', at: [936, 444, 154, 92], kind: 'excuse', text: '"My computer was updating. 1 of 847 updates."' },
+      { id: 'comp-monitor', label: 'Browser stickers', at: [990, 180, 600, 120], kind: 'note', text: 'Written tiny under the stickers: "01001011 01000101 01010110 01001001 01001110" (that spells KEVIN).' },
+      { id: 'comp-bin', label: 'Whiteboard', at: [40, 200, 420, 250], kind: 'empty', text: '"Password: password". Someone has underlined it twice. Nothing hidden.' },
     ],
     questions: [
       {
@@ -451,11 +454,7 @@ export const levels: Level[] = [
       'Mr. Kevin is waiting at the cafeteria table where lunch time reflection should have happened. He blocks the exit and asks five questions about reflection and motion.',
     outro: 'Mr. Kevin points at the keypad on the exit door.',
     learned: 'Laws of reflection and motion',
-    hotspots: [
-      { id: 'cafe-tray', label: 'Lunch tray', icon: 'tray', kind: 'excuse', text: '"The lunch queue was so long it became a lunch time reflection of its own."' },
-      { id: 'cafe-fridge', label: 'Drinks fridge', icon: 'fridge', kind: 'note', text: 'A sign on the fridge: "Reflection: 12:30. Attendance: compulsory. Snacks: not provided."' },
-      { id: 'cafe-bin', label: 'Bin', icon: 'bin', kind: 'empty', text: 'Half a sandwich. You leave it there.' },
-    ],
+    hotspots: [],
     questions: [
       {
         difficulty: 'Basic',

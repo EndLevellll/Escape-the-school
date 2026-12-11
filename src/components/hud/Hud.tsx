@@ -2,7 +2,7 @@
    Mr. Kevin's pursuit meter, sound and restart. */
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { DoorClosed, DoorOpen, RotateCcw, Footprints, StickyNote } from 'lucide-react'
+import { DoorClosed, DoorOpen, RotateCcw, Footprints } from 'lucide-react'
 import { levels } from '../../data/levels'
 import { pursuitLabels } from '../../data/story'
 import { threatBand, useGame } from '../../game/state'
@@ -12,8 +12,6 @@ import { Dialog } from '../ui/Dialog'
 
 export function Hud({ left }: { left?: ReactNode }) {
   const { state, dispatch } = useGame()
-  const excuses = levels.flatMap((l) => l.hotspots).filter((h) => h.kind === 'excuse')
-  const excusesFound = excuses.filter((h) => state.found.includes(h.id)).length
   const [confirm, setConfirm] = useState(false)
   const done = state.cleared.length
 
@@ -44,15 +42,6 @@ export function Hud({ left }: { left?: ReactNode }) {
 
       <CodeNotebook />
 
-      {/* Excuse notes collected so far (read out in the Reflection Report) */}
-      <span
-        className="hidden items-center gap-1.5 rounded-lg border-2 border-white/15 px-2 py-1 text-white md:inline-flex"
-        title="Excuse notes found. Search the rooms for more."
-        aria-label={`Excuse notes found: ${excusesFound} of ${excuses.length}`}
-      >
-        <StickyNote size={16} aria-hidden className="text-amber" />
-        <span className="font-display text-sm tabular">{excusesFound}/{excuses.length}</span>
-      </span>
 
       <div className="ml-auto flex items-center gap-2">
         <PursuitMeter threat={state.threat} />

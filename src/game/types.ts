@@ -49,12 +49,13 @@ export interface Question {
   mirror?: boolean
 }
 
-/** Something in a room the player can search. */
+/** Something drawn in a room that the player can click while looking around. */
 export interface Hotspot {
   id: string
   /** What it is, e.g. "Teacher's desk drawer". */
   label: string
-  icon: HotspotIcon
+  /** Where it is drawn in the room picture: [x, y, width, height] in the 1600x900 scene. */
+  at: [number, number, number, number]
   /**
    * digit   – the room's exit-code digit (can only be found after the 5 questions)
    * excuse  – a collectible excuse note, read out in the Reflection Report
@@ -64,10 +65,6 @@ export interface Hotspot {
   kind: 'digit' | 'excuse' | 'note' | 'empty'
   text: string
 }
-
-export type HotspotIcon =
-  | 'drawer' | 'bin' | 'board' | 'globe' | 'scroll' | 'vase' | 'book' | 'shelf' | 'lamp'
-  | 'beaker' | 'cabinet' | 'goggles' | 'monitor' | 'keyboard' | 'printer' | 'tray' | 'fridge' | 'locker'
 
 export interface Level {
   id: LevelId

@@ -1,6 +1,6 @@
 /* Playing rooms: answering, Mr. Kevin's lines, searching, and clearing. */
 import { expect, test } from '@playwright/test'
-import { answerAllQuestions, enterRoom, findDigit, freshStart, seedSave } from './helpers'
+import { answerAllQuestions, enterRoom, findDigit, freshStart, searchObject, seedSave } from './helpers'
 import { school } from '../../src/data/school'
 
 test('the Classroom: wrong answers, English please, then clear the room', async ({ page }) => {
@@ -21,6 +21,11 @@ test('the Classroom: wrong answers, English please, then clear the room', async 
   await expect(page.getByText(school.lines.wrong).first()).toBeVisible()
 
   await answerAllQuestions(page)
+  // Looking around: a wrong object gives a joke, the bin holds an excuse note.
+  await searchObject(page, 'Window')
+  await expect(page.getByText('Just the willows outside')).toBeVisible()
+  await searchObject(page, 'Recycling bin')
+  await expect(page.getByText('Excuse note found!')).toBeVisible()
   await findDigit(page, 'math')
   await page.getByRole('button', { name: 'Back to the hallway' }).click()
   await expect(page.getByRole('button', { name: /^Classroom\. Cleared/ })).toBeVisible()
