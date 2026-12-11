@@ -3,7 +3,8 @@
    src/assets/reference/mr-kevin-reference.png:
    bald head, full dark-brown beard, thick brows, light-blue
    shirt with rolled sleeves, black knit vest, navy tie,
-   TEACHER lanyard badge, wristwatch, arms crossed.
+   TEACHER lanyard badge, wristwatch. Arms crossed in close-ups;
+   in full body his arms hang down, the mug in one hand, and he can walk.
    He carries his sage-green insulated coffee mug, and wears a cap outdoors.
    ========================================================= */
 import { useId } from 'react'
@@ -20,6 +21,12 @@ interface Props {
   hat?: boolean
   /** His sage-green insulated coffee mug, which he carries almost everywhere. */
   bottle?: boolean
+  /** Full body only: take steps (legs, arm swing, bob). */
+  walking?: boolean
+  /** Which way he is looking: turns his face a little; 'front' looks straight at you. */
+  look?: 'left' | 'right' | 'front'
+  /** Seconds for one full step cycle (left + right foot). */
+  stepSeconds?: number
   className?: string
   title?: string
 }
@@ -39,7 +46,11 @@ const C = {
   watch: '#2B2B30',
 }
 
-export function MrKevin({ mood = 'stern', silhouette = false, fullBody = false, hat = false, bottle = true, className, title = 'Mr. Kevin' }: Props) {
+export function MrKevin({
+  mood = 'stern', silhouette = false, fullBody = false, hat = false, bottle = true,
+  walking = false, look = 'front', stepSeconds = 0.9, className, title = 'Mr. Kevin',
+}: Props) {
+  const turn = look === 'left' ? -6 : look === 'right' ? 6 : 0
   const id = useId().replace(/:/g, '')
   const c = silhouette
     ? Object.fromEntries(Object.keys(C).map((k) => [k, '#0c0e1c'])) as typeof C
@@ -59,18 +70,41 @@ export function MrKevin({ mood = 'stern', silhouette = false, fullBody = false, 
       </defs>
 
       {fullBody && (
+        <style>{`
+          @keyframes mkLegA { 0%,100% { transform: rotate(5deg) translateY(0) } 25% { transform: rotate(0deg) translateY(-9px) } 50% { transform: rotate(-5deg) translateY(0) } }
+          @keyframes mkLegB { 0%,100% { transform: rotate(-5deg) translateY(0) } 50% { transform: rotate(5deg) translateY(0) } 75% { transform: rotate(0deg) translateY(-9px) } }
+          @keyframes mkSwing { 0%,100% { transform: rotate(-9deg) } 50% { transform: rotate(9deg) } }
+          @keyframes mkSwingSmall { 0%,100% { transform: rotate(3deg) } 50% { transform: rotate(-3deg) } }
+          @keyframes mkBob { 0%,50%,100% { transform: translateY(0) } 25%,75% { transform: translateY(-4px) } }
+          .mk-walk .mk-leg-a { animation: mkLegA var(--mk-step) linear infinite }
+          .mk-walk .mk-leg-b { animation: mkLegB var(--mk-step) linear infinite }
+          .mk-walk .mk-arm-free { animation: mkSwing var(--mk-step) ease-in-out infinite }
+          .mk-walk .mk-arm-mug { animation: mkSwingSmall var(--mk-step) ease-in-out infinite }
+          .mk-walk .mk-body { animation: mkBob var(--mk-step) linear infinite }
+          @media (prefers-reduced-motion: reduce) {
+            .mk-walk .mk-leg-a, .mk-walk .mk-leg-b, .mk-walk .mk-arm-free, .mk-walk .mk-arm-mug, .mk-walk .mk-body { animation: none }
+          }
+        `}</style>
+      )}
+      <g className={fullBody && walking ? 'mk-walk' : undefined} style={{ ['--mk-step' as string]: `${stepSeconds}s` }}>
+      {fullBody && (
         <g>
-          {/* trousers + shoes */}
-          <path d="M50 240 L150 240 L146 380 L106 380 L100 290 L94 380 L54 380 Z" fill={silhouette ? c.vest : '#2b2f3d'} />
-          <path d="M100 290 L100 380" stroke="#1a1c26" strokeWidth="2" />
-          <path d="M48 376 L96 376 L98 394 L40 394 C40 386 43 379 48 376 Z" fill={silhouette ? c.vest : '#151515'} />
-          <path d="M104 376 L152 376 C157 379 160 386 160 394 L102 394 Z" fill={silhouette ? c.vest : '#151515'} />
+          {/* legs: trousers + shoes, each swinging from the hip */}
+          <g className="mk-leg-b" style={{ transformOrigin: '122px 250px' }}>
+            <path d="M100 240 L150 240 L146 380 L104 380 Z" fill={silhouette ? c.vest : '#262a37'} />
+            <path d="M104 376 L152 376 C157 379 160 386 160 394 L102 394 Z" fill={silhouette ? c.vest : '#151515'} />
+          </g>
+          <g className="mk-leg-a" style={{ transformOrigin: '78px 250px' }}>
+            <path d="M50 240 L100 240 L96 380 L54 380 Z" fill={silhouette ? c.vest : '#2b2f3d'} />
+            <path d="M48 376 L96 376 L98 394 L40 394 C40 386 43 379 48 376 Z" fill={silhouette ? c.vest : '#151515'} />
+          </g>
         </g>
       )}
+      <g className="mk-body">
 
       {/* Torso: shirt */}
       <path d={fullBody ? "M38 250 C26 190 38 156 68 144 L132 144 C162 156 174 190 162 250 Z" : "M22 260 C22 190 38 156 68 144 L132 144 C162 156 178 190 178 260 Z"} fill={c.shirt} />
-      <path d="M150 160 C166 178 174 210 178 260 L160 260 C160 220 156 190 150 160Z" fill={c.shirtShade} opacity="0.7" />
+      {!fullBody && <path d="M150 160 C166 178 174 210 178 260 L160 260 C160 220 156 190 150 160Z" fill={c.shirtShade} opacity="0.7" />}
 
       {/* Knit vest with V-neck */}
       <path
@@ -100,36 +134,41 @@ export function MrKevin({ mood = 'stern', silhouette = false, fullBody = false, 
         </>
       )}
 
-      {/* Upper arms */}
-      <path d="M30 196 C26 176 34 158 56 150 C54 175 54 196 58 214 L40 222 Z" fill={c.shirt} />
-      <path d="M170 196 C174 176 166 158 144 150 C146 175 146 196 142 214 L160 222 Z" fill={c.shirt} />
+      {fullBody ? <ArmsAtSides c={c} silhouette={silhouette} bottle={bottle} /> : (
+        <>
+          {/* Upper arms */}
+          <path d="M30 196 C26 176 34 158 56 150 C54 175 54 196 58 214 L40 222 Z" fill={c.shirt} />
+          <path d="M170 196 C174 176 166 158 144 150 C146 175 146 196 142 214 L160 222 Z" fill={c.shirt} />
 
-      {/* Crossed forearms: back arm */}
-      <path d="M44 214 C70 226 118 230 150 222 L156 236 C120 246 70 244 40 232 Z" fill={c.skinShade} />
-      {/* Rolled sleeve cuffs */}
-      <path d="M34 206 L56 212 L50 236 L30 228 Z" fill={c.shirt} stroke={c.shirtShade} strokeWidth="2" />
-      {/* Front arm */}
-      <path d="M58 206 C88 200 130 200 160 210 L164 226 C132 220 90 222 56 228 Z" fill={c.skin} />
-      <path d="M150 200 L172 206 L168 230 L146 226 Z" fill={c.shirt} stroke={c.shirtShade} strokeWidth="2" />
-      {/* Fist tucked under the arm */}
-      <ellipse cx="60" cy="219" rx="9" ry="10" fill={c.skin} />
-      {/* Watch */}
-      <rect x="66" y="203" width="9" height="22" rx="2" fill={c.watch} />
-      <circle cx="70.5" cy="214" r="5.5" fill={silhouette ? c.watch : '#555'} stroke={silhouette ? c.watch : '#ccc'} strokeWidth="1.5" />
-
-      {/* His insulated coffee mug (sage green, steel rim and lid, side handle):
-          taller than it is wide, held in the tucked hand */}
-      {bottle && (
-        <g>
-          <path d="M48 190 C36 190 36 214 48 214" stroke={silhouette ? c.vest : '#93ab98'} strokeWidth="5" fill="none" strokeLinecap="round" />
-          <rect x="47" y="176" width="26" height="48" rx="5" fill={silhouette ? c.vest : '#a9c1ad'} />
-          {!silhouette && <rect x="51" y="181" width="4" height="38" rx="2" fill="#fff" opacity=".28" />}
-          {!silhouette && <path d="M57 200 l3 -5 l3 5 M60 195 v8" stroke="#6f8a74" strokeWidth="1.6" fill="none" strokeLinecap="round" />}
-          <rect x="46" y="170" width="28" height="8" rx="2" fill={silhouette ? c.vest : '#d6dadd'} />
-          <rect x="47" y="165" width="26" height="6" rx="3" fill={silhouette ? c.vest : '#b9bfc4'} />
-          <rect x="63" y="163" width="7" height="3" rx="1.5" fill={silhouette ? c.vest : '#9aa1a8'} />
+          {/* Crossed forearms: back arm */}
+          <path d="M44 214 C70 226 118 230 150 222 L156 236 C120 246 70 244 40 232 Z" fill={c.skinShade} />
+          {/* Rolled sleeve cuffs */}
+          <path d="M34 206 L56 212 L50 236 L30 228 Z" fill={c.shirt} stroke={c.shirtShade} strokeWidth="2" />
+          {/* Front arm */}
+          <path d="M58 206 C88 200 130 200 160 210 L164 226 C132 220 90 222 56 228 Z" fill={c.skin} />
+          <path d="M150 200 L172 206 L168 230 L146 226 Z" fill={c.shirt} stroke={c.shirtShade} strokeWidth="2" />
+          {/* Fist tucked under the arm */}
           <ellipse cx="60" cy="219" rx="9" ry="10" fill={c.skin} />
-        </g>
+          {/* Watch */}
+          <rect x="66" y="203" width="9" height="22" rx="2" fill={c.watch} />
+          <circle cx="70.5" cy="214" r="5.5" fill={silhouette ? c.watch : '#555'} stroke={silhouette ? c.watch : '#ccc'} strokeWidth="1.5" />
+
+          {/* His insulated coffee mug (sage green, steel rim and lid, side handle):
+              taller than it is wide, held in the tucked hand */}
+          {bottle && (
+            <g>
+              <path d="M48 190 C36 190 36 214 48 214" stroke={silhouette ? c.vest : '#93ab98'} strokeWidth="5" fill="none" strokeLinecap="round" />
+              <rect x="47" y="176" width="26" height="48" rx="5" fill={silhouette ? c.vest : '#a9c1ad'} />
+              {!silhouette && <rect x="51" y="181" width="4" height="38" rx="2" fill="#fff" opacity=".28" />}
+              {!silhouette && <path d="M57 200 l3 -5 l3 5 M60 195 v8" stroke="#6f8a74" strokeWidth="1.6" fill="none" strokeLinecap="round" />}
+              <rect x="46" y="170" width="28" height="8" rx="2" fill={silhouette ? c.vest : '#d6dadd'} />
+              <rect x="47" y="165" width="26" height="6" rx="3" fill={silhouette ? c.vest : '#b9bfc4'} />
+              <rect x="63" y="163" width="7" height="3" rx="1.5" fill={silhouette ? c.vest : '#9aa1a8'} />
+              <ellipse cx="60" cy="219" rx="9" ry="10" fill={c.skin} />
+            </g>
+          )}
+
+        </>
       )}
 
       {/* Neck */}
@@ -143,12 +182,14 @@ export function MrKevin({ mood = 'stern', silhouette = false, fullBody = false, 
       <ellipse cx="100" cy="68" rx="35" ry="42" fill={`url(#head-${id})`} />
       {!silhouette && <ellipse cx="88" cy="40" rx="12" ry="6" fill="#fff" opacity="0.28" transform="rotate(-20 88 40)" />}
 
+      <g transform={`translate(${turn * 0.5} 0)`}>
       {/* Beard */}
       <path
         d="M66 70 C62 102 68 132 86 146 C94 152 106 152 114 146 C132 132 138 102 134 70 C130 92 120 102 100 102 C80 102 70 92 66 70 Z"
         fill={c.beard}
       />
       <path d="M72 96 C76 120 86 136 100 142 C88 132 80 118 78 98 Z" fill={c.beardDark} opacity="0.6" />
+      </g>
 
       {/* Flat cap, for outdoors */}
       {hat && (
@@ -160,29 +201,70 @@ export function MrKevin({ mood = 'stern', silhouette = false, fullBody = false, 
       )}
 
       {/* Face features */}
-      {!silhouette && <Face mood={mood} c={c} />}
+      {!silhouette && <g transform={`translate(${turn} 0)`}><Face mood={mood} c={c} look={turn / 6} /></g>}
       {silhouette && (
         <>
           {/* glowing eyes in the dark — more funny than scary */}
-          <ellipse cx="87" cy="73" rx="4" ry="2.2" fill="#FFC857" />
-          <ellipse cx="113" cy="73" rx="4" ry="2.2" fill="#FFC857" />
+          <ellipse cx={87 + turn} cy="73" rx="4" ry="2.2" fill="#FFC857" />
+          <ellipse cx={113 + turn} cy="73" rx="4" ry="2.2" fill="#FFC857" />
         </>
       )}
+      </g>
+      </g>
     </svg>
   )
 }
 
-function Face({ mood, c }: { mood: KevinMood; c: typeof C }) {
+/** Full-body pose: arms down by his sides, the mug held in his right hand
+    (on the left of the picture), the other arm free to swing as he walks. */
+function ArmsAtSides({ c, silhouette, bottle }: { c: typeof C; silhouette: boolean; bottle: boolean }) {
+  return (
+    <>
+      {/* Free arm (his left), with the watch */}
+      <g className="mk-arm-free" style={{ transformOrigin: '150px 158px' }}>
+        <path d="M144 152 C160 160 170 182 168 222 L148 224 C148 200 146 178 140 158 Z" fill={c.shirt} />
+        <path d="M150 156 C160 168 166 190 166 220 L160 220 C160 194 156 172 150 160 Z" fill={c.shirtShade} opacity="0.6" />
+        <path d="M149 222 L167 220 L164 258 L151 258 Z" fill={c.skin} />
+        <path d="M146 214 L170 212 L169 226 L147 228 Z" fill={c.shirt} stroke={c.shirtShade} strokeWidth="2" />
+        <rect x="149" y="244" width="17" height="7" rx="2" fill={c.watch} />
+        <ellipse cx="158" cy="264" rx="9" ry="10" fill={c.skin} />
+      </g>
+      {/* Mug arm (his right) */}
+      <g className="mk-arm-mug" style={{ transformOrigin: '50px 158px' }}>
+        <path d="M56 152 C40 160 30 182 32 222 L52 224 C52 200 54 178 60 158 Z" fill={c.shirt} />
+        <path d="M33 220 L51 222 L49 258 L36 258 Z" fill={c.skinShade} />
+        <path d="M30 212 L54 214 L53 228 L31 226 Z" fill={c.shirt} stroke={c.shirtShade} strokeWidth="2" />
+        {bottle && (
+          <g>
+            {/* sage-green insulated mug: steel lid and rim, handle on the side */}
+            <path d="M58 262 C70 262 70 284 58 284" stroke={silhouette ? c.vest : '#93ab98'} strokeWidth="5" fill="none" strokeLinecap="round" />
+            <rect x="32" y="250" width="27" height="46" rx="5" fill={silhouette ? c.vest : '#a9c1ad'} />
+            {!silhouette && <rect x="36" y="255" width="4" height="36" rx="2" fill="#fff" opacity=".28" />}
+            <rect x="31" y="244" width="29" height="8" rx="2" fill={silhouette ? c.vest : '#d6dadd'} />
+            <rect x="32" y="239" width="27" height="6" rx="3" fill={silhouette ? c.vest : '#b9bfc4'} />
+            <rect x="48" y="237" width="7" height="3" rx="1.5" fill={silhouette ? c.vest : '#9aa1a8'} />
+          </g>
+        )}
+        {/* hand wrapped round the mug */}
+        <path d="M33 258 C30 266 32 276 40 278 L54 276 C56 268 54 260 50 258 Z" fill={c.skin} />
+        <path d="M40 264 L52 263 M40 270 L52 269" stroke={c.skinShade} strokeWidth="1.5" strokeLinecap="round" />
+      </g>
+    </>
+  )
+}
+
+function Face({ mood, c, look = 0 }: { mood: KevinMood; c: typeof C; look?: number }) {
+  const px = look * 1.6
   const eyeRy = mood === 'shock' ? 5 : 3.4
   return (
     <g>
       {/* Eyes */}
       <ellipse cx="87" cy="74" rx="5.5" ry={eyeRy} fill="#fff" />
       <ellipse cx="113" cy="74" rx="5.5" ry={eyeRy} fill="#fff" />
-      <circle cx="87.5" cy="74.5" r="2.6" fill="#4F6E8E" />
-      <circle cx="112.5" cy="74.5" r="2.6" fill="#4F6E8E" />
-      <circle cx="87.5" cy="74.5" r="1.1" fill="#111" />
-      <circle cx="112.5" cy="74.5" r="1.1" fill="#111" />
+      <circle cx={87.5 + px} cy="74.5" r="2.6" fill="#4F6E8E" />
+      <circle cx={112.5 + px} cy="74.5" r="2.6" fill="#4F6E8E" />
+      <circle cx={87.5 + px} cy="74.5" r="1.1" fill="#111" />
+      <circle cx={112.5 + px} cy="74.5" r="1.1" fill="#111" />
 
       {/* Brows */}
       {mood === 'stern' && (

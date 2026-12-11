@@ -205,7 +205,7 @@ export function YardPage() {
                   }}
                   transition={{ duration: stage === 'won' ? 1.4 : 1.8, ease: 'easeInOut', delay: stage === 'running' && trail.length === 1 ? 0.9 : 0 }}
                 >
-                  <MrKevin fullBody hat mood={stage === 'won' ? 'shock' : 'stern'} className="h-full" title="Mr. Kevin, chasing you" />
+                  <MrKevin fullBody hat walking={stage === 'running'} stepSeconds={0.6} mood={stage === 'won' ? 'shock' : 'stern'} className="h-full" title="Mr. Kevin, chasing you" />
                   <AnimatePresence>
                     {stage === 'won' && (
                       <motion.p

@@ -214,14 +214,42 @@ function KevinOnMap({ playerFloor, threat }: { playerFloor: 1 | 2 | 3; threat: n
 
   // Kevin walks behind the doors, but his speech bubble floats above them,
   // so both layers share the same walk.
+  // One clock drives his position: walk across, stop and face you, walk back, stop again.
   const left = useMotionValue(`${a}%`)
+  const [gait, setGait] = useState<'left' | 'right' | 'front'>('front')
+  const fast = band === 3
   useEffect(() => {
+    let cancelled = false
+    let timer = 0
+    let walkAnim: ReturnType<typeof animate> | null = null
+    const pause = (ms: number) => new Promise<void>((done) => { timer = window.setTimeout(done, ms) })
+    const walkTo = (to: number, dir: 'left' | 'right') => {
+      setGait(dir)
+      walkAnim = animate(left, `${to}%`, { duration: fast ? 3.2 : 6.4, ease: 'linear' })
+      return walkAnim
+    }
     left.set(`${a}%`)
-    const walking = animate(left, [`${a}%`, `${b}%`, `${b}%`, `${a}%`, `${a}%`], {
-      duration: band === 3 ? 7 : 14, times: [0, 0.45, 0.5, 0.95, 1], repeat: Infinity, ease: 'easeInOut',
-    })
-    return () => walking.stop()
-  }, [left, a, b, band, floor])
+    void (async () => {
+      await pause(600)
+      while (!cancelled) {
+        await walkTo(b, 'right')
+        if (cancelled) break
+        setGait('front')
+        await pause(fast ? 900 : 1900)
+        if (cancelled) break
+        await walkTo(a, 'left')
+        if (cancelled) break
+        setGait('front')
+        await pause(fast ? 900 : 1900)
+      }
+    })()
+    return () => {
+      cancelled = true
+      walkAnim?.stop()
+      window.clearTimeout(timer)
+    }
+  }, [left, a, b, fast, floor])
+
   const walk = {
     style: { top: `${FLOOR_Y[floor]}%`, left },
     initial: { opacity: 0 },
@@ -242,7 +270,14 @@ function KevinOnMap({ playerFloor, threat }: { playerFloor: 1 | 2 | 3; threat: n
           className="absolute left-1/2 top-[35%] h-[70%] w-[260%] -translate-x-1/2"
           style={{ background: 'radial-gradient(ellipse at 50% 20%, rgb(255 230 160 / .35), transparent 70%)' }}
         />
-        <MrKevin fullBody className="relative h-full" title={`Mr. Kevin, on floor ${floor}`} />
+        <MrKevin
+          fullBody
+          walking={gait !== 'front'}
+          look={gait}
+          stepSeconds={fast ? 0.55 : 0.95}
+          className="relative h-full"
+          title={`Mr. Kevin, on floor ${floor}`}
+        />
       </motion.div>
       <motion.div
         key={`say-${floor}`}

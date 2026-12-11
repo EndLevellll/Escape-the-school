@@ -120,7 +120,7 @@ function HideMoment({ onHid, onCaught }: { onHid: () => void; onCaught: () => vo
             <h2 id="hide-title" className="font-display text-3xl">Hold your breath…</h2>
             <div className="relative mt-6 h-48 overflow-hidden">
               <motion.div className="absolute bottom-0 h-full" initial={{ x: '-40%' }} animate={{ x: '130%' }} transition={{ duration: 2.4, ease: 'linear' }} style={{ left: 0 }}>
-                <MrKevin fullBody silhouette className="h-full" title="Mr. Kevin walking past" />
+                <MrKevin fullBody silhouette walking look="right" stepSeconds={0.8} className="h-full" title="Mr. Kevin walking past" />
               </motion.div>
             </div>
             <p className="mt-2 font-hand text-2xl text-mist" aria-live="polite">Step… step… step…</p>
