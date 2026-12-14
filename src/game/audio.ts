@@ -18,6 +18,9 @@ let master: GainNode | null = null
 let musicGain: GainNode | null = null
 let padFilter: BiquadFilterNode | null = null
 let echoIn: GainNode | null = null
+// Each mood plays through its own pair of volume knobs, so a mood change can fade the old one out.
+let moodPad: GainNode | null = null
+let moodMelody: GainNode | null = null
 let muted = readMuted()
 const listeners = new Set<(m: boolean) => void>()
 
@@ -162,6 +165,13 @@ export const sfx = {
     noise(0, 0.25, 0.1, 2600)
     noise(0.12, 0.3, 0.08, 3400)
   },
+  /** Ducking behind a cardboard box: a hollow thump. */
+  box: () => {
+    noise(0, 0.12, 0.22, 260)
+    tone(120, 0, 0.12, 'triangle', 0.1)
+  },
+  /** Slipping behind a heavy curtain: a soft swish. */
+  swish: () => noise(0, 0.4, 0.09, 1500),
   /** The school bell. */
   bell: () => {
     for (let r = 0; r < 6; r++) {
@@ -235,9 +245,31 @@ let nextBeat = 0
 let barIndex = 0
 const LOOKAHEAD = 1.2 // seconds of music scheduled ahead, so a busy tab doesn't make it stutter
 
+/** New volume knobs for the current mood (fading in), and fade out the old mood's notes. */
+function newMoodBus(fadeIn: number) {
+  const c = ctx
+  if (!c || !padFilter || !echoIn) return
+  for (const old of [moodPad, moodMelody]) {
+    if (!old) continue
+    old.gain.cancelScheduledValues(c.currentTime)
+    old.gain.setTargetAtTime(0, c.currentTime, 0.25)
+    window.setTimeout(() => old.disconnect(), 2500)
+  }
+  moodPad = c.createGain()
+  moodMelody = c.createGain()
+  for (const g of [moodPad, moodMelody]) {
+    g.gain.setValueAtTime(0.0001, c.currentTime)
+    g.gain.setTargetAtTime(1, c.currentTime, fadeIn)
+  }
+  moodPad.connect(padFilter)
+  moodMelody.connect(echoIn)
+}
+
 function schedule() {
   const c = ctx
-  if (!c || !padFilter || !echoIn || !musicGain) return
+  if (!c || !padFilter || !echoIn || !musicGain || !moodPad || !moodMelody) return
+  const pad = moodPad
+  const melody = moodMelody
   const until = c.currentTime + LOOKAHEAD
   // after the tab was asleep, skip ahead instead of playing everything at once
   if (nextBar < c.currentTime - 1) nextBar = c.currentTime + 0.05
@@ -247,12 +279,12 @@ function schedule() {
     const chord = m.chords[barIndex % m.chords.length]
     chord.forEach((f, i) => {
       // two slightly detuned voices per note make a warm, soft pad
-      note(f, nextBar, m.bar + 0.9, { type: 'triangle', vol: i === 0 ? 0.16 : 0.09, attack: 0.7, dest: padFilter! })
-      note(f * 1.004, nextBar, m.bar + 0.9, { type: 'sine', vol: 0.06, attack: 0.9, dest: padFilter! })
+      note(f, nextBar, m.bar + 0.9, { type: 'triangle', vol: i === 0 ? 0.16 : 0.09, attack: 0.7, dest: pad })
+      note(f * 1.004, nextBar, m.bar + 0.9, { type: 'sine', vol: 0.06, attack: 0.9, dest: pad })
     })
     for (let p = 0; p < m.pulses; p++) {
       const t = nextBar + (p * m.bar) / m.pulses
-      note(p % 2 ? chord[1] : chord[0], t, 0.35, { type: 'triangle', vol: 0.16, attack: 0.01, dest: padFilter! })
+      note(p % 2 ? chord[1] : chord[0], t, 0.35, { type: 'triangle', vol: 0.16, attack: 0.01, dest: pad })
     }
     nextBar += m.bar
     barIndex++
@@ -260,7 +292,7 @@ function schedule() {
   while (nextStep < until) {
     if (Math.random() < m.melodyChance) {
       const f = m.scale[Math.floor(Math.random() * m.scale.length)]
-      note(f, nextStep, m.step * 2.2, { type: 'sine', vol: 0.07, attack: 0.02, dest: echoIn })
+      note(f, nextStep, m.step * 2.2, { type: 'sine', vol: 0.07, attack: 0.02, dest: melody })
     }
     nextStep += m.step
   }
@@ -271,6 +303,9 @@ function schedule() {
     while (nextBeat < until) {
       note(55, nextBeat, 0.22, { type: 'sine', vol: 0.5, attack: 0.01, dest: musicGain })
       note(50, nextBeat + 0.2, 0.2, { type: 'sine', vol: 0.35, attack: 0.01, dest: musicGain })
+      // a soft higher thump on top, so laptop speakers (which can't play the low note) still carry it
+      note(190, nextBeat, 0.07, { type: 'triangle', vol: 0.22, attack: 0.004, dest: musicGain })
+      note(170, nextBeat + 0.2, 0.06, { type: 'triangle', vol: 0.15, attack: 0.004, dest: musicGain })
       nextBeat += gap
     }
   }
@@ -282,6 +317,7 @@ export function startMusic() {
   playing = true
   nextBar = nextStep = c.currentTime + 0.1
   barIndex = 0
+  newMoodBus(0.05)
   musicGain.gain.cancelScheduledValues(c.currentTime)
   musicGain.gain.setTargetAtTime(MUSIC_VOL, c.currentTime, 0.6)
   schedule()
@@ -300,8 +336,10 @@ export function setMood(m: Mood) {
   if (m === mood) return
   mood = m
   if (ctx && playing) {
-    nextBar = Math.min(nextBar, ctx.currentTime + 0.4)
-    nextStep = Math.min(nextStep, ctx.currentTime + 0.4)
+    // fade the old mood out (its chords would otherwise ring on under the new one), start the new one soon
+    newMoodBus(0.4)
+    nextBar = ctx.currentTime + 0.4
+    nextStep = ctx.currentTime + 0.4
     barIndex = 0
   }
 }

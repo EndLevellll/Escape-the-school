@@ -141,7 +141,7 @@ export function SchoolMap() {
       await wait(330)
       if (walkToken.current !== token) return
     }
-    if (place.kind === 'bush') sfx.rustle()
+    hideSound(place.kind)
     setHide({ place, phase: 'stepping' })
     await wait(hasDoor ? 420 : 380)
     if (walkToken.current !== token || hideSeq.current !== seq) return
@@ -157,7 +157,7 @@ export function SchoolMap() {
     const hasDoor = h.place.kind === 'locker' || h.place.kind === 'cupboard'
     setHide({ place: h.place, phase: 'exiting' })
     if (hasDoor) sfx.door()
-    else if (h.place.kind === 'bush') sfx.rustle()
+    else hideSound(h.place.kind)
     await wait(hasDoor ? 380 : 300)
     window.setTimeout(() => {
       if (hideSeq.current !== seq) return
@@ -246,6 +246,22 @@ export function SchoolMap() {
                     onActivate={() => void goTo(l.id)}
                   />
                 ))}
+              </div>
+
+              {/* the student, with the hiding place's inside behind and its door in front */}
+              {hide && <HidingBack place={hide.place} />}
+              <motion.div
+                className="pointer-events-none absolute z-30 h-[12%] -translate-x-1/2 -translate-y-full"
+                style={{ left: studentLeft, top: studentTop }}
+              >
+                <motion.div className="h-full" style={{ originY: 1 }} animate={pose(hide)} transition={{ type: 'spring', stiffness: 320, damping: 24 }}>
+                  <Student house={state.house} facing={facing} walking={walking} className="h-full" />
+                </motion.div>
+              </motion.div>
+              {hide && <HidingFront place={hide.place} phase={hide.phase} />}
+
+              {/* Hide buttons sit above the hiding places, so a curtain or a box can't cover them */}
+              <div className="pointer-events-none absolute inset-0 z-[32] [&>button]:pointer-events-auto">
                 {HIDE_PLACES.map((spot) => {
                   const inHere = hidden && state.spot === spot.id
                   return (
@@ -265,18 +281,6 @@ export function SchoolMap() {
                   )
                 })}
               </div>
-
-              {/* the student, with the hiding place's inside behind and its door in front */}
-              {hide && <HidingBack place={hide.place} />}
-              <motion.div
-                className="pointer-events-none absolute z-30 h-[12%] -translate-x-1/2 -translate-y-full"
-                style={{ left: studentLeft, top: studentTop }}
-              >
-                <motion.div className="h-full" style={{ originY: 1 }} animate={pose(hide)} transition={{ type: 'spring', stiffness: 320, damping: 24 }}>
-                  <Student house={state.house} facing={facing} walking={walking} className="h-full" />
-                </motion.div>
-              </motion.div>
-              {hide && <HidingFront place={hide.place} phase={hide.phase} />}
             </div>
           </div>
         </div>
@@ -306,12 +310,20 @@ export function SchoolMap() {
   )
 }
 
+/** The sound of getting into (or out of) a hiding place without a door. */
+function hideSound(kind: HidePlace['kind']) {
+  if (kind === 'bush') sfx.rustle()
+  else if (kind === 'box') sfx.box()
+  else if (kind === 'curtain') sfx.swish()
+}
+
 /** How the student's body changes while hiding: duck low, crouch in the plant, or squeeze into a narrow locker. */
 function pose(hide: { place: HidePlace; phase: HidePhase } | null) {
   const inside = hide && (hide.phase === 'stepping' || hide.phase === 'in')
   if (!inside) return { scaleX: 1, scaleY: 1, filter: 'brightness(1)' }
   const { kind } = hide.place
-  if (kind === 'bush') return { scaleX: 1.04, scaleY: 0.55, filter: 'brightness(0.8)' }
+  if (kind === 'bush' || kind === 'box') return { scaleX: 1.04, scaleY: kind === 'box' ? 0.5 : 0.55, filter: 'brightness(0.8)' }
+  if (kind === 'curtain') return { scaleX: 0.85, scaleY: 1, filter: 'brightness(0.8)' }
   if (kind === 'cubbies') {
     // crouch behind the cubbies; once hidden, peek over the top now and then
     return hide.phase === 'in'

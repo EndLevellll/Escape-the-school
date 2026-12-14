@@ -1,7 +1,7 @@
 /* The static artwork of the school cutaway: three floors, two stairwells,
    lockers, windows, notice boards and ceiling lamps.
    Everything is positioned in % of the map box (see game/map.ts). */
-import { BUSH_X, FLOOR_TOP, FLOOR_Y, STAIRS } from '../../game/map'
+import { BOX_X, BUSH_X, CURTAIN, FLOOR_TOP, FLOOR_Y, STAIRS } from '../../game/map'
 
 const FLOORS = [3, 2, 1] as const
 const STAIR_W = 13 // % width of each stairwell column
@@ -67,6 +67,7 @@ function FloorBand({ floor }: { floor: 1 | 2 | 3 }) {
           <ShoeCubbies x={CUBBIES.x} width={CUBBIES.width} />
           <Sign x={50} text="No running in the halls" />
           <Window x={17.5} />
+          <LostAndFoundBox x={BOX_X} />
         </>
       )}
       {floor === 2 && (
@@ -76,19 +77,19 @@ function FloorBand({ floor }: { floor: 1 | 2 | 3 }) {
           <Lockers x={LOCKERS.x} width={LOCKERS.width} />
           <Pennant x={39.5} />
           <WaterCooler x={64} />
+          <PottedPlant x={BUSH_X} />
         </>
       )}
       {floor === 3 && (
         <>
-          <Window x={42} />
+          <Window x={CURTAIN.windowX} />
+          <Curtains />
           <Window x={58} />
           <ScienceMural x={17.5} />
           <Clock x={83} />
           <CleaningCupboard x={CUPBOARD.x} />
         </>
       )}
-
-      <PottedPlant x={BUSH_X} />
 
       <span className="absolute left-[14%] top-[7%] rounded bg-[#1f3f8f] px-1.5 py-0.5 font-display text-[clamp(7px,0.8vw,12px)] text-white">
         Floor {floor}
@@ -197,6 +198,59 @@ export function PottedPlant({ x, rustle = false }: { x: number; rustle?: boolean
         <path d="M16 68 H44" stroke="#a9532b" strokeWidth="1.2" />
       </svg>
     </div>
+  )
+}
+
+/** Size of the lost-and-found box, in % of the floor band. */
+export const BOX = { width: 6.5, top: 62 }
+
+/** A big cardboard box of lost property: floor 1's hiding place by the stairs. */
+export function LostAndFoundBox({ x }: { x: number }) {
+  return (
+    <div className="absolute -translate-x-1/2" style={{ left: `${x}%`, width: `${BOX.width}%`, top: `${BOX.top}%`, bottom: '9.6%' }}>
+      <svg viewBox="0 0 60 46" preserveAspectRatio="none" className="h-full w-full overflow-visible" aria-hidden>
+        {/* open flaps */}
+        <path d="M2 8 L-4 0 L24 2 L28 8Z" fill="#b88446" />
+        <path d="M58 8 L64 0 L36 2 L32 8Z" fill="#a9763b" />
+        {/* box */}
+        <rect x="2" y="8" width="56" height="38" fill="#c99a5b" />
+        <rect x="2" y="8" width="56" height="4" fill="#a9763b" />
+        {/* handle hole */}
+        <rect x="21" y="15" width="18" height="6" rx="3" fill="#3a2614" />
+        {/* label */}
+        <rect x="10" y="26" width="40" height="12" fill="#f5efe1" />
+        <text x="30" y="34.5" textAnchor="middle" fontFamily="Bungee" fontSize="6.4" fill="#3f2510">LOST &amp; FOUND</text>
+        {/* a sleeve hanging out */}
+        <path d="M50 10 q6 8 2 18" stroke="#2f6fd6" strokeWidth="4" fill="none" strokeLinecap="round" />
+      </svg>
+    </div>
+  )
+}
+
+/** One curtain: deep red with folds, ending just above the floor (so shoes behind it still show). */
+export function CurtainPanel({ left, width }: { left: number; width: number }) {
+  return (
+    <div
+      className="absolute rounded-b-sm shadow-[2px_0_4px_rgb(0_0_0/0.25)]"
+      style={{
+        left: `${left}%`,
+        width: `${width}%`,
+        top: '12%',
+        bottom: '14%',
+        background: 'repeating-linear-gradient(90deg, #8e1f2b 0 9%, #b52d3b 9% 22%, #9c2430 22% 30%)',
+      }}
+    />
+  )
+}
+
+/** Floor 3's long window curtains, half open: you can hide behind the left one. */
+function Curtains() {
+  return (
+    <>
+      <div className="absolute h-[1.6%] rounded-full bg-[#6b4a35]" style={{ left: `${CURTAIN.left - 0.6}%`, width: `${CURTAIN.rightLeft + CURTAIN.rightWidth - CURTAIN.left + 1.2}%`, top: '11%' }} />
+      <CurtainPanel left={CURTAIN.left} width={CURTAIN.width} />
+      <CurtainPanel left={CURTAIN.rightLeft} width={CURTAIN.rightWidth} />
+    </>
   )
 }
 

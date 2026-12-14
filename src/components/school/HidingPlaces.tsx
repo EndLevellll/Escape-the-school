@@ -3,12 +3,14 @@
    - floor 1: you duck down behind the shoe cubbies and peek over now and then
    - floor 2: a locker door swings open, you squeeze in, it shuts, your eyes glow in the vents
    - floor 3: the staff cupboard opens (mop and bucket inside), you step in, it shuts
-   - every floor: crouch behind the big potted plant; the leaves shiver and your eyes peek out
+   - floor 1: crouch behind the lost-and-found box; your eyes peer out of the handle hole
+   - floor 2: crouch in the big potted plant; the leaves shiver and your eyes peek out
+   - floor 3: stand behind the curtain; it bulges, and your shoes stick out underneath
    The back layer (inside of the locker/cupboard) sits under the student; the front
    layer (the door, or the cubbies) sits over the student. */
 import { motion } from 'motion/react'
-import { FLOOR_TOP, type HidePlace } from '../../game/map'
-import { BUSH, CUBBIES, CUPBOARD, CupboardDoorFace, LOCKERS, LockerDoorFace, PottedPlant, ShoeCubbies } from './SchoolBuilding'
+import { CURTAIN, FLOOR_TOP, type HidePlace } from '../../game/map'
+import { BOX, BUSH, CUBBIES, CUPBOARD, CupboardDoorFace, CurtainPanel, LOCKERS, LockerDoorFace, LostAndFoundBox, PottedPlant, ShoeCubbies } from './SchoolBuilding'
 
 export type HidePhase = 'opening' | 'stepping' | 'in' | 'exiting' | 'closing'
 
@@ -74,8 +76,70 @@ export function HidingFront({ place, phase }: { place: HidePlace; phase: HidePha
         <PottedPlant key={phase === 'in' ? 'still' : phase} x={place.x} rustle={phase !== 'in'} />
         {phase === 'in' && (
           <div className="absolute -translate-x-1/2" style={{ left: `${place.x}%`, width: `${BUSH.width}%`, top: `${BUSH.top}%`, bottom: '9.6%' }}>
-            <PeekingEyes top="40%" gap />
+            <PeekingEyes top="40%" gap="#10210f" />
           </div>
+        )}
+      </Band>
+    )
+  }
+  if (kind === 'box') {
+    // The box hops as you duck behind it, shuffles now and then, and your eyes peer out of the handle hole.
+    return (
+      <Band floor={floor} z="z-[31]">
+        <motion.div
+          key={phase === 'in' ? 'in' : 'moving'}
+          className="absolute inset-0"
+          initial={{ y: 0, x: 0 }}
+          animate={phase === 'in' ? { x: [0, 0, 3, -2, 0] } : { y: [0, -6, 0] }}
+          transition={phase === 'in' ? { duration: 5, repeat: Infinity, times: [0, 0.8, 0.86, 0.92, 1] } : { duration: 0.35 }}
+        >
+          <LostAndFoundBox x={place.x} />
+          {phase === 'in' && (
+            <div className="absolute -translate-x-1/2" style={{ left: `${place.x}%`, width: `${BOX.width}%`, top: `${BOX.top}%`, bottom: '9.6%' }}>
+              <PeekingEyes top="32%" gap="#3a2614" />
+            </div>
+          )}
+        </motion.div>
+      </Band>
+    )
+  }
+  if (kind === 'curtain') {
+    // The curtain bulges around you and sways; your shoes stick out underneath.
+    return (
+      <Band floor={floor} z="z-[31]">
+        <motion.div
+          className="absolute inset-0"
+          style={{ transformOrigin: `${place.x}% 12%` }}
+          animate={
+            phase === 'in'
+              ? { scaleX: 1.14, skewX: [0, 0, 1.5, -1.5, 0] }
+              : phase === 'closing'
+                ? { scaleX: 1, skewX: 0 }
+                : { scaleX: 1.08, skewX: [0, 3, -2, 0] }
+          }
+          transition={phase === 'in' ? { scaleX: { duration: 0.3 }, skewX: { duration: 6, repeat: Infinity, times: [0, 0.7, 0.8, 0.9, 1] } } : { duration: 0.4 }}
+        >
+          <CurtainPanel left={CURTAIN.left} width={CURTAIN.width} />
+        </motion.div>
+        {phase === 'in' && (
+          // ...but the shoes stick out underneath
+          <motion.div
+            className="absolute flex -translate-x-1/2 items-end justify-center gap-[12%]"
+            style={{ left: `${place.x}%`, width: '4.4%', bottom: '9%', height: '6%' }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.25 }}
+          >
+            {[0, 1].map((i) => (
+              <motion.span
+                key={i}
+                className="block h-full w-[46%] rounded-t-full rounded-b-sm border border-black/40 bg-[#f2f2f2] shadow-[inset_0_-2px_0_#2f6fd6]"
+                style={{ transformOrigin: 'bottom center', scaleX: i ? 1 : -1 }}
+                animate={i ? { rotate: [0, 0, -12, 0, 0] } : undefined}
+                transition={{ duration: 4, repeat: Infinity, times: [0, 0.6, 0.66, 0.72, 1] }}
+              />
+            ))}
+          </motion.div>
         )}
       </Band>
     )
@@ -101,11 +165,11 @@ export function HidingFront({ place, phase }: { place: HidePlace; phase: HidePha
 }
 
 /** Two eyes glancing left and right (through a vent, or a gap in the leaves), blinking now and then. */
-function PeekingEyes({ top, gap = false }: { top: string; gap?: boolean }) {
+function PeekingEyes({ top, gap }: { top: string; gap?: string }) {
   return (
     <motion.div
-      className={`absolute flex items-center justify-center gap-[18%] ${gap ? 'inset-x-[24%] h-[9%] rounded-full bg-[#10210f] px-[4%] shadow-[0_0_4px_3px_#10210f]' : 'inset-x-[22%] h-[5%]'}`}
-      style={{ top }}
+      className={`absolute flex items-center justify-center gap-[18%] ${gap ? 'inset-x-[24%] h-[9%] rounded-full px-[4%]' : 'inset-x-[22%] h-[5%]'}`}
+      style={{ top, ...(gap ? { background: gap, boxShadow: `0 0 4px 3px ${gap}` } : {}) }}
       initial={{ opacity: 0 }}
       animate={{ opacity: [0, 0, 1] }}
       transition={{ duration: 0.9, times: [0, 0.6, 1] }}

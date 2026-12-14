@@ -50,6 +50,9 @@ export function LookAround({ room, hotspots, found, onFind, onLeave }: Props) {
 
   // Start looking at the far side of the room from the digit, so it isn't handed to you.
   const digitSpot = hotspots.find((h) => h.kind === 'digit')
+  // What the hint glow points at: the digit, or (once you have it) the excuse note you haven't found yet.
+  const excuseSpot = hotspots.find((h) => h.kind === 'excuse')
+  const glowSpot = onLeave ? (excuseSpot && !found.includes(excuseSpot.id) ? excuseSpot : undefined) : digitSpot
   const startX = digitSpot && digitSpot.at[0] + digitSpot.at[2] / 2 < SCENE_W / 2 ? maxX : 0
   const vx = useMotionValue(startX)
   const vy = useMotionValue(maxY * 0.4)
@@ -174,7 +177,7 @@ export function LookAround({ room, hotspots, found, onFind, onLeave }: Props) {
             const [x, y, w, hh] = h.at
             return (
               <g key={h.id}>
-                {glow && h === digitSpot && (
+                {glow && h === glowSpot && (
                   <rect x={x - 6} y={y - 6} width={w + 12} height={hh + 12} rx="14" fill="#ffc857" fillOpacity=".12" stroke="#ffc857" strokeWidth="6" className="look-glow" />
                 )}
                 <rect

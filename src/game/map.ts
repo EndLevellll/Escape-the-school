@@ -4,8 +4,8 @@
    ========================================================= */
 import type { Level, LevelId } from './types'
 
-export type HideId = 'hide-1' | 'hide-2' | 'hide-3' | 'bush-1' | 'bush-2' | 'bush-3'
-export type HideKind = 'cubbies' | 'locker' | 'cupboard' | 'bush'
+export type HideId = 'hide-1' | 'hide-2' | 'hide-3' | 'box-1' | 'bush-2' | 'curtain-3'
+export type HideKind = 'cubbies' | 'locker' | 'cupboard' | 'box' | 'bush' | 'curtain'
 export type Spot = LevelId | 'entrance' | HideId
 export interface Point { x: number; y: number }
 
@@ -17,20 +17,23 @@ export interface HidePlace {
   kind: HideKind
 }
 
-/** Where the big potted plants stand: next to the stairs, in front of the window. */
+/** Floor 1's lost-and-found box and floor 2's big plant stand next to the stairs, under the window. */
+export const BOX_X = 17.5
 export const BUSH_X = 17.5
+/** Floor 3's curtains hang at the window at x 42; you hide behind the left one. */
+export const CURTAIN = { windowX: 42, left: 37.6, width: 4.8, rightLeft: 44, rightWidth: 2.6 }
 
 /** Two hiding places per floor, for when Mr. Kevin comes your way. */
 export const HIDE_PLACES: HidePlace[] = [
   { id: 'hide-1', floor: 1, x: 50, name: 'the shoe cubbies', kind: 'cubbies' },
   { id: 'hide-2', floor: 2, x: 84.25, name: 'the lockers', kind: 'locker' },
   { id: 'hide-3', floor: 3, x: 50, name: 'the cleaning cupboard', kind: 'cupboard' },
-  { id: 'bush-1', floor: 1, x: BUSH_X, name: 'the big plant on floor 1', kind: 'bush' },
-  { id: 'bush-2', floor: 2, x: BUSH_X, name: 'the big plant on floor 2', kind: 'bush' },
-  { id: 'bush-3', floor: 3, x: BUSH_X, name: 'the big plant on floor 3', kind: 'bush' },
+  { id: 'box-1', floor: 1, x: BOX_X, name: 'the lost-and-found box', kind: 'box' },
+  { id: 'bush-2', floor: 2, x: BUSH_X, name: 'the big plant', kind: 'bush' },
+  { id: 'curtain-3', floor: 3, x: CURTAIN.left + CURTAIN.width / 2, name: 'the curtains', kind: 'curtain' },
 ]
 
-export const isHideSpot = (s: Spot): s is HideId => s.startsWith('hide-') || s.startsWith('bush-')
+export const isHideSpot = (s: Spot): s is HideId => HIDE_PLACES.some((h) => h.id === s)
 export const hidePlace = (id: HideId) => HIDE_PLACES.find((h) => h.id === id)!
 
 /** Y position of the student's feet on each floor. */
@@ -51,7 +54,9 @@ export function spotPoint(spot: Spot, levels: Level[]): Point & { floor: 1 | 2 |
     const h = hidePlace(spot)
     return { x: h.x, y: FLOOR_Y[h.floor], floor: h.floor }
   }
-  const l = levels.find((lv) => lv.id === spot)!
+  const l = levels.find((lv) => lv.id === spot)
+  // a spot from an older save that no longer exists: start at the entrance
+  if (!l) return { x: 50, y: FLOOR_Y[1], floor: 1 }
   return { x: DOOR_X[l.side], y: FLOOR_Y[l.floor], floor: l.floor }
 }
 
