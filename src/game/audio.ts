@@ -157,6 +157,11 @@ export const sfx = {
     tone(660, 0.05, 0.3, 'sine', 0.08)
     tone(494, 0.25, 0.45, 'sine', 0.08)
   },
+  /** Pushing into the leaves of a big plant. */
+  rustle: () => {
+    noise(0, 0.25, 0.1, 2600)
+    noise(0.12, 0.3, 0.08, 3400)
+  },
   /** The school bell. */
   bell: () => {
     for (let r = 0; r < 6; r++) {

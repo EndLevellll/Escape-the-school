@@ -19,7 +19,7 @@ import { RoomDoor, type DoorHandle, type DoorState } from '../components/school/
 import { Student } from '../components/characters/Student'
 import { MrKevin } from '../components/characters/MrKevin'
 import { isUnlocked, threatBand, useGame } from '../game/state'
-import { FLOOR_Y, HIDING, isHideSpot, routeBetween, routeXY, spotPoint, type Spot } from '../game/map'
+import { FLOOR_Y, HIDE_PLACES, hidePlace, isHideSpot, routeBetween, routeXY, spotPoint, type HidePlace, type Spot } from '../game/map'
 import { sfx, setDanger } from '../game/audio'
 import { springs } from '../game/motion'
 import type { LevelId } from '../game/types'
@@ -40,8 +40,8 @@ export function SchoolMap() {
   const walkToken = useRef(0)
   const walkAnims = useRef<{ stop: () => void }[]>([])
   // Hiding animation: which hiding place is in use, and how far along the animation is.
-  const [hide, setHideState] = useState<{ floor: 1 | 2 | 3; phase: HidePhase } | null>(() =>
-    isHideSpot(state.spot) ? { floor: spotPoint(state.spot, levels).floor, phase: 'in' } : null,
+  const [hide, setHideState] = useState<{ place: HidePlace; phase: HidePhase } | null>(() =>
+    isHideSpot(state.spot) ? { place: hidePlace(state.spot), phase: 'in' } : null,
   )
   const hideRef = useRef(hide)
   const setHide = (h: typeof hide) => {
@@ -130,21 +130,23 @@ export function SchoolMap() {
 
   const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
 
-  /** Duck behind the cubbies, or open the door, step in and shut it. */
-  const enterHiding = async (floor: 1 | 2 | 3) => {
+  /** Duck behind the cubbies or into the plant, or open the door, step in and shut it. */
+  const enterHiding = async (place: HidePlace) => {
     const token = walkToken.current
     const seq = ++hideSeq.current
-    if (floor !== 1) {
-      setHide({ floor, phase: 'opening' })
+    const hasDoor = place.kind === 'locker' || place.kind === 'cupboard'
+    if (hasDoor) {
+      setHide({ place, phase: 'opening' })
       sfx.door()
       await wait(330)
       if (walkToken.current !== token) return
     }
-    setHide({ floor, phase: 'stepping' })
-    await wait(floor === 1 ? 380 : 420)
+    if (place.kind === 'bush') sfx.rustle()
+    setHide({ place, phase: 'stepping' })
+    await wait(hasDoor ? 420 : 380)
     if (walkToken.current !== token || hideSeq.current !== seq) return
-    setHide({ floor, phase: 'in' })
-    if (floor !== 1) sfx.click()
+    setHide({ place, phase: 'in' })
+    if (hasDoor) sfx.click()
   }
 
   /** Open the door (or stand up), then let the walk start; the door shuts behind you. */
@@ -152,22 +154,24 @@ export function SchoolMap() {
     const h = hideRef.current
     if (!h || h.phase !== 'in') return
     const seq = ++hideSeq.current
-    setHide({ floor: h.floor, phase: 'exiting' })
-    if (h.floor !== 1) sfx.door()
-    await wait(h.floor === 1 ? 300 : 380)
+    const hasDoor = h.place.kind === 'locker' || h.place.kind === 'cupboard'
+    setHide({ place: h.place, phase: 'exiting' })
+    if (hasDoor) sfx.door()
+    else if (h.place.kind === 'bush') sfx.rustle()
+    await wait(hasDoor ? 380 : 300)
     window.setTimeout(() => {
       if (hideSeq.current !== seq) return
-      setHide({ floor: h.floor, phase: 'closing' })
+      setHide({ place: h.place, phase: 'closing' })
       window.setTimeout(() => hideSeq.current === seq && setHide(null), 450)
     }, 380)
   }
 
-  const hideAt = async (floor: 1 | 2 | 3) => {
-    if (busy.current || state.spot === HIDING[floor].id) return
+  const hideAt = async (place: HidePlace) => {
+    if (busy.current || state.spot === place.id) return
     busy.current = true
     sfx.click()
     await leaveHiding()
-    if (await walkTo(HIDING[floor].id)) await enterHiding(floor)
+    if (await walkTo(place.id)) await enterHiding(place)
     busy.current = false
   }
 
@@ -242,20 +246,19 @@ export function SchoolMap() {
                     onActivate={() => void goTo(l.id)}
                   />
                 ))}
-                {([1, 2, 3] as const).map((f) => {
-                  const spot = HIDING[f]
+                {HIDE_PLACES.map((spot) => {
                   const inHere = hidden && state.spot === spot.id
                   return (
                     <button
                       key={spot.id}
                       type="button"
-                      onClick={() => void hideAt(f)}
+                      onClick={() => void hideAt(spot)}
                       aria-label={inHere ? `Hiding in ${spot.name}` : `Hide in ${spot.name}`}
                       aria-pressed={inHere}
                       className={`absolute flex -translate-x-1/2 items-center gap-1 rounded-full border-2 px-2 py-0.5 font-display text-[clamp(8px,0.9vw,12px)] shadow transition-[background-color,transform] duration-150 active:scale-95 ${
                         inHere ? 'border-mint bg-mint text-[#0f2d1a]' : 'border-white/40 bg-ink/85 text-white hover:bg-ink'
                       }`}
-                      style={{ left: `${spot.x}%`, top: `${FLOOR_Y[f] - 23}%` }}
+                      style={{ left: `${spot.x}%`, top: `${FLOOR_Y[spot.floor] - 23}%` }}
                     >
                       <EyeOff size={12} aria-hidden /> {inHere ? 'Hiding' : 'Hide'}
                     </button>
@@ -264,7 +267,7 @@ export function SchoolMap() {
               </div>
 
               {/* the student, with the hiding place's inside behind and its door in front */}
-              {hide && <HidingBack floor={hide.floor} />}
+              {hide && <HidingBack place={hide.place} />}
               <motion.div
                 className="pointer-events-none absolute z-30 h-[12%] -translate-x-1/2 -translate-y-full"
                 style={{ left: studentLeft, top: studentTop }}
@@ -273,7 +276,7 @@ export function SchoolMap() {
                   <Student house={state.house} facing={facing} walking={walking} className="h-full" />
                 </motion.div>
               </motion.div>
-              {hide && <HidingFront floor={hide.floor} phase={hide.phase} />}
+              {hide && <HidingFront place={hide.place} phase={hide.phase} />}
             </div>
           </div>
         </div>
@@ -303,17 +306,19 @@ export function SchoolMap() {
   )
 }
 
-/** How the student's body changes while hiding: duck low, or squeeze into a narrow locker. */
-function pose(hide: { floor: 1 | 2 | 3; phase: HidePhase } | null) {
+/** How the student's body changes while hiding: duck low, crouch in the plant, or squeeze into a narrow locker. */
+function pose(hide: { place: HidePlace; phase: HidePhase } | null) {
   const inside = hide && (hide.phase === 'stepping' || hide.phase === 'in')
   if (!inside) return { scaleX: 1, scaleY: 1, filter: 'brightness(1)' }
-  if (hide.floor === 1) {
+  const { kind } = hide.place
+  if (kind === 'bush') return { scaleX: 1.04, scaleY: 0.55, filter: 'brightness(0.8)' }
+  if (kind === 'cubbies') {
     // crouch behind the cubbies; once hidden, peek over the top now and then
     return hide.phase === 'in'
       ? { scaleX: 1.06, scaleY: [0.62, 0.62, 0.99, 0.99, 0.62], filter: 'brightness(1)', transition: { scaleY: { duration: 6, repeat: Infinity, times: [0, 0.6, 0.65, 0.9, 0.95] } } }
       : { scaleX: 1.08, scaleY: 0.62, filter: 'brightness(1)' }
   }
-  return { scaleX: hide.floor === 2 ? 0.62 : 0.9, scaleY: 0.97, filter: 'brightness(0.75)' }
+  return { scaleX: kind === 'locker' ? 0.62 : 0.9, scaleY: 0.97, filter: 'brightness(0.75)' }
 }
 
 const KEVIN_SPEED = [8, 10, 13, 17] // % of map width per second, by danger level
@@ -510,6 +515,14 @@ function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, 
     transition: { duration: 0.6 },
   }
   const warning = coming ? `Footsteps on the stairs! Mr. Kevin is coming to floor ${coming}. Hide!` : onYourFloor ? 'Mr. Kevin is on your floor!' : null
+  // The warning pops up, then gets out of the way after a few seconds (the heartbeat and his torch keep telling you he's near).
+  const [shownWarning, setShownWarning] = useState<string | null>(null)
+  useEffect(() => {
+    setShownWarning(warning)
+    if (!warning) return
+    const t = window.setTimeout(() => setShownWarning(null), 3500)
+    return () => window.clearTimeout(t)
+  }, [warning])
 
   return (
     <>
@@ -555,9 +568,9 @@ function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, 
       </motion.div>
 
       <AnimatePresence>
-        {warning && (
+        {shownWarning && (
           <motion.div
-            key={warning}
+            key={shownWarning}
             role="status"
             className="absolute left-1/2 top-3 z-40 w-max max-w-[92%] -translate-x-1/2 rounded-xl border-2 border-black/50 bg-alarm-deep px-4 py-1.5 text-center font-display text-sm text-white shadow-lg sm:text-base"
             initial={{ y: -30, opacity: 0, rotate: -3 }}
@@ -565,7 +578,7 @@ function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, 
             exit={{ y: -20, opacity: 0, transition: { duration: 0.15 } }}
             transition={springs.bouncy}
           >
-            {warning}
+            {shownWarning}
           </motion.div>
         )}
       </AnimatePresence>

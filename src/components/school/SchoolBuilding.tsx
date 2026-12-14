@@ -1,7 +1,7 @@
 /* The static artwork of the school cutaway: three floors, two stairwells,
    lockers, windows, notice boards and ceiling lamps.
    Everything is positioned in % of the map box (see game/map.ts). */
-import { FLOOR_TOP, FLOOR_Y, STAIRS } from '../../game/map'
+import { BUSH_X, FLOOR_TOP, FLOOR_Y, STAIRS } from '../../game/map'
 
 const FLOORS = [3, 2, 1] as const
 const STAIR_W = 13 // % width of each stairwell column
@@ -88,6 +88,8 @@ function FloorBand({ floor }: { floor: 1 | 2 | 3 }) {
         </>
       )}
 
+      <PottedPlant x={BUSH_X} />
+
       <span className="absolute left-[14%] top-[7%] rounded bg-[#1f3f8f] px-1.5 py-0.5 font-display text-[clamp(7px,0.8vw,12px)] text-white">
         Floor {floor}
       </span>
@@ -167,6 +169,37 @@ export const LOCKERS = { x: 80.5, width: 5 }
 export const CUBBIES = { x: 37, width: 26 }
 
 /** The face of the grey staff cupboard door (floor 3's hiding place). */
+/** Size of the big potted plant, in % of the floor band (the hiding animation draws a copy at the same place). */
+export const BUSH = { width: 7, top: 40 }
+
+/** A big leafy plant in a terracotta pot: one of the hiding places on every floor. */
+export function PottedPlant({ x, rustle = false }: { x: number; rustle?: boolean }) {
+  const leaves: [number, number, number, string][] = [
+    // cx, cy, r, colour (back to front)
+    [14, 30, 13, '#2f7a3f'], [46, 30, 13, '#2f7a3f'], [30, 16, 14, '#3b8c4a'],
+    [10, 46, 12, '#3b8c4a'], [50, 46, 12, '#3b8c4a'], [30, 34, 17, '#4aa35a'],
+    [18, 52, 11, '#4aa35a'], [42, 52, 11, '#4aa35a'], [30, 50, 12, '#5cb86b'],
+    [22, 22, 7, '#5cb86b'], [40, 24, 6, '#6cc77a'],
+  ]
+  return (
+    <div className="absolute -translate-x-1/2" style={{ left: `${x}%`, width: `${BUSH.width}%`, top: `${BUSH.top}%`, bottom: '9.6%' }}>
+      <svg viewBox="0 0 60 80" preserveAspectRatio="none" className="h-full w-full overflow-visible" aria-hidden>
+        <g className={rustle ? 'bush-rustle' : undefined} style={{ transformOrigin: '30px 62px' }}>
+          {leaves.map(([cx, cy, r, c], i) => (
+            <circle key={i} cx={cx} cy={cy} r={r} fill={c} />
+          ))}
+          {/* a few leaf shapes sticking out */}
+          <path d="M4 40 Q-4 30 2 22 Q8 30 4 40Z M56 40 Q64 30 58 22 Q52 30 56 40Z M30 2 Q24 -6 30 -10 Q36 -6 30 2Z" fill="#3b8c4a" />
+        </g>
+        {/* pot */}
+        <path d="M12 60 H48 L44 80 H16 Z" fill="#c8693a" />
+        <rect x="10" y="57" width="40" height="6" rx="1.5" fill="#a9532b" />
+        <path d="M16 68 H44" stroke="#a9532b" strokeWidth="1.2" />
+      </svg>
+    </div>
+  )
+}
+
 export function CupboardDoorFace() {
   return (
     <div className="absolute inset-0 border-2 border-[#6b7079] bg-[#9aa0a8]">

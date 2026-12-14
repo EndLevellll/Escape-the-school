@@ -31,6 +31,15 @@ test('hiding in the shoe cubbies: he walks right past you', async ({ page }) => 
   expect(save.threat).toBeLessThan(100)
 })
 
+test('hiding in the big plant: he walks right past you', async ({ page }) => {
+  await seedSave(page, { cleared: ['math'], threat: 100, kevin: 'hunt' })
+  await page.getByRole('button', { name: 'Hide in the big plant on floor 1' }).click()
+  await expect(page.getByRole('button', { name: 'Hiding in the big plant on floor 1' })).toBeVisible()
+  await expect.poll(async () => (await saved(page)).stats.hides, { timeout: 30_000 }).toBeGreaterThanOrEqual(1)
+  await expect(page.getByRole('heading', { name: 'Caught!' })).toBeHidden()
+  expect((await saved(page)).stats.caught).toBe(0)
+})
+
 test('you can leave a hiding place by walking to a door', async ({ page }) => {
   await seedSave(page, { cleared: ['math'] })
   await page.getByRole('button', { name: 'Hide in the shoe cubbies' }).click()

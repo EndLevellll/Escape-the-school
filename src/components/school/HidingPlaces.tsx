@@ -3,19 +3,20 @@
    - floor 1: you duck down behind the shoe cubbies and peek over now and then
    - floor 2: a locker door swings open, you squeeze in, it shuts, your eyes glow in the vents
    - floor 3: the staff cupboard opens (mop and bucket inside), you step in, it shuts
+   - every floor: crouch behind the big potted plant; the leaves shiver and your eyes peek out
    The back layer (inside of the locker/cupboard) sits under the student; the front
    layer (the door, or the cubbies) sits over the student. */
 import { motion } from 'motion/react'
-import { FLOOR_TOP } from '../../game/map'
-import { CUBBIES, CUPBOARD, CupboardDoorFace, LOCKERS, LockerDoorFace, ShoeCubbies } from './SchoolBuilding'
+import { FLOOR_TOP, type HidePlace } from '../../game/map'
+import { BUSH, CUBBIES, CUPBOARD, CupboardDoorFace, LOCKERS, LockerDoorFace, PottedPlant, ShoeCubbies } from './SchoolBuilding'
 
 export type HidePhase = 'opening' | 'stepping' | 'in' | 'exiting' | 'closing'
 
 const LOCKER_W = LOCKERS.width / 2
 const LOCKER_X = LOCKERS.x + LOCKER_W // left edge of the second locker
-const SPOT: Record<2 | 3, { left: number; width: number }> = {
-  2: { left: LOCKER_X, width: LOCKER_W },
-  3: { left: CUPBOARD.x - CUPBOARD.width / 2, width: CUPBOARD.width },
+const SPOT: Record<'locker' | 'cupboard', { left: number; width: number }> = {
+  locker: { left: LOCKER_X, width: LOCKER_W },
+  cupboard: { left: CUPBOARD.x - CUPBOARD.width / 2, width: CUPBOARD.width },
 }
 const door = { type: 'spring', stiffness: 260, damping: 22 } as const
 
@@ -28,13 +29,14 @@ function Band({ floor, z, children }: { floor: 1 | 2 | 3; z: string; children: R
   )
 }
 
-export function HidingBack({ floor }: { floor: 1 | 2 | 3 }) {
-  if (floor === 1) return null
-  const { left, width } = SPOT[floor]
+export function HidingBack({ place }: { place: HidePlace }) {
+  const { kind, floor } = place
+  if (kind !== 'locker' && kind !== 'cupboard') return null
+  const { left, width } = SPOT[kind]
   return (
     <Band floor={floor} z="z-[29]">
       <div className="absolute overflow-hidden bg-[#2b2620] shadow-[inset_0_0_12px_rgb(0_0_0/0.8)]" style={{ left: `${left}%`, width: `${width}%`, top: '30%', bottom: '9.6%' }}>
-        {floor === 2 ? (
+        {kind === 'locker' ? (
           <>
             {/* coat hook and a PE shirt */}
             <div className="absolute left-1/2 top-[8%] h-[3%] w-[30%] -translate-x-1/2 rounded-full bg-[#8d939b]" />
@@ -55,15 +57,30 @@ export function HidingBack({ floor }: { floor: 1 | 2 | 3 }) {
   )
 }
 
-export function HidingFront({ floor, phase }: { floor: 1 | 2 | 3; phase: HidePhase }) {
-  if (floor === 1) {
+export function HidingFront({ place, phase }: { place: HidePlace; phase: HidePhase }) {
+  const { kind, floor } = place
+  if (kind === 'cubbies') {
     return (
-      <Band floor={1} z="z-[31]">
+      <Band floor={floor} z="z-[31]">
         <ShoeCubbies x={CUBBIES.x} width={CUBBIES.width} />
       </Band>
     )
   }
-  const { left, width } = SPOT[floor]
+  if (kind === 'bush') {
+    // The plant is drawn again over the student. It shivers when you push in or out,
+    // and while you're inside, a pair of eyes peers out between the leaves.
+    return (
+      <Band floor={floor} z="z-[31]">
+        <PottedPlant key={phase === 'in' ? 'still' : phase} x={place.x} rustle={phase !== 'in'} />
+        {phase === 'in' && (
+          <div className="absolute -translate-x-1/2" style={{ left: `${place.x}%`, width: `${BUSH.width}%`, top: `${BUSH.top}%`, bottom: '9.6%' }}>
+            <PeekingEyes top="40%" gap />
+          </div>
+        )}
+      </Band>
+    )
+  }
+  const { left, width } = SPOT[kind]
   const open = phase === 'opening' || phase === 'stepping' || phase === 'exiting'
   return (
     <Band floor={floor} z="z-[31]">
@@ -75,19 +92,19 @@ export function HidingFront({ floor, phase }: { floor: 1 | 2 | 3; phase: HidePha
           animate={{ rotateY: open ? -108 : 0 }}
           transition={door}
         >
-          {floor === 2 ? <LockerDoorFace shade="#dcc08f" /> : <CupboardDoorFace />}
-          {phase === 'in' && <PeekingEyes top={floor === 2 ? '5.5%' : '30%'} />}
+          {kind === 'locker' ? <LockerDoorFace shade="#dcc08f" /> : <CupboardDoorFace />}
+          {phase === 'in' && <PeekingEyes top={kind === 'locker' ? '5.5%' : '30%'} />}
         </motion.div>
       </div>
     </Band>
   )
 }
 
-/** Two eyes glancing left and right through the vent, blinking now and then. */
-function PeekingEyes({ top }: { top: string }) {
+/** Two eyes glancing left and right (through a vent, or a gap in the leaves), blinking now and then. */
+function PeekingEyes({ top, gap = false }: { top: string; gap?: boolean }) {
   return (
     <motion.div
-      className="absolute inset-x-[22%] flex h-[5%] items-center justify-center gap-[18%]"
+      className={`absolute flex items-center justify-center gap-[18%] ${gap ? 'inset-x-[24%] h-[9%] rounded-full bg-[#10210f] px-[4%] shadow-[0_0_4px_3px_#10210f]' : 'inset-x-[22%] h-[5%]'}`}
       style={{ top }}
       initial={{ opacity: 0 }}
       animate={{ opacity: [0, 0, 1] }}

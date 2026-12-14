@@ -4,18 +4,34 @@
    ========================================================= */
 import type { Level, LevelId } from './types'
 
-export type HideId = 'hide-1' | 'hide-2' | 'hide-3'
+export type HideId = 'hide-1' | 'hide-2' | 'hide-3' | 'bush-1' | 'bush-2' | 'bush-3'
+export type HideKind = 'cubbies' | 'locker' | 'cupboard' | 'bush'
 export type Spot = LevelId | 'entrance' | HideId
 export interface Point { x: number; y: number }
 
-/** One hiding place per floor, for when Mr. Kevin comes your way. */
-export const HIDING: Record<1 | 2 | 3, { id: HideId; x: number; name: string }> = {
-  1: { id: 'hide-1', x: 50, name: 'the shoe cubbies' },
-  2: { id: 'hide-2', x: 84.25, name: 'the lockers' },
-  3: { id: 'hide-3', x: 50, name: 'the cleaning cupboard' },
+export interface HidePlace {
+  id: HideId
+  floor: 1 | 2 | 3
+  x: number
+  name: string
+  kind: HideKind
 }
 
-export const isHideSpot = (s: Spot): s is HideId => s.startsWith('hide-')
+/** Where the big potted plants stand: next to the stairs, in front of the window. */
+export const BUSH_X = 17.5
+
+/** Two hiding places per floor, for when Mr. Kevin comes your way. */
+export const HIDE_PLACES: HidePlace[] = [
+  { id: 'hide-1', floor: 1, x: 50, name: 'the shoe cubbies', kind: 'cubbies' },
+  { id: 'hide-2', floor: 2, x: 84.25, name: 'the lockers', kind: 'locker' },
+  { id: 'hide-3', floor: 3, x: 50, name: 'the cleaning cupboard', kind: 'cupboard' },
+  { id: 'bush-1', floor: 1, x: BUSH_X, name: 'the big plant on floor 1', kind: 'bush' },
+  { id: 'bush-2', floor: 2, x: BUSH_X, name: 'the big plant on floor 2', kind: 'bush' },
+  { id: 'bush-3', floor: 3, x: BUSH_X, name: 'the big plant on floor 3', kind: 'bush' },
+]
+
+export const isHideSpot = (s: Spot): s is HideId => s.startsWith('hide-') || s.startsWith('bush-')
+export const hidePlace = (id: HideId) => HIDE_PLACES.find((h) => h.id === id)!
 
 /** Y position of the student's feet on each floor. */
 export const FLOOR_Y: Record<1 | 2 | 3, number> = { 3: 30.2, 2: 63.5, 1: 96.8 }
@@ -32,8 +48,8 @@ export const STAIRS = {
 export function spotPoint(spot: Spot, levels: Level[]): Point & { floor: 1 | 2 | 3 } {
   if (spot === 'entrance') return { x: 50, y: FLOOR_Y[1], floor: 1 }
   if (isHideSpot(spot)) {
-    const floor = Number(spot.slice(5)) as 1 | 2 | 3
-    return { x: HIDING[floor].x, y: FLOOR_Y[floor], floor }
+    const h = hidePlace(spot)
+    return { x: h.x, y: FLOOR_Y[h.floor], floor: h.floor }
   }
   const l = levels.find((lv) => lv.id === spot)!
   return { x: DOOR_X[l.side], y: FLOOR_Y[l.floor], floor: l.floor }

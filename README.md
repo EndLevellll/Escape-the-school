@@ -66,7 +66,7 @@ After the exit code, the door opens onto the balcony of the real BIS yard (drawn
 
 ## Mr. Kevin's chase
 
-The footprints meter (0–100) goes up by 18 for each wrong answer and 25 for a wrong exit code, and down by 12 for each correct answer and 30 for each cleared room. Rooms are safe; the hallways are not. Mr. Kevin roams all three floors on the map, and the fuller the meter, the faster he walks and the more often he heads for your floor (you get a "Footsteps on the stairs" warning first). If he reaches you in the open, he catches you and walks you back to the main entrance (you keep your progress). Each floor has a hiding place (the shoe cubbies, the lockers, the cleaning cupboard): hide there and he walks right past, and the meter drops. Tune the numbers in `THREAT` in `src/game/state.tsx` and `KEVIN_SPEED` / `HUNT_CHANCE` in `src/pages/SchoolMap.tsx`.
+The footprints meter (0–100) goes up by 18 for each wrong answer and 25 for a wrong exit code, and down by 12 for each correct answer and 30 for each cleared room. Rooms are safe; the hallways are not. Mr. Kevin roams all three floors on the map, and the fuller the meter, the faster he walks and the more often he heads for your floor (you get a "Footsteps on the stairs" warning first). If he reaches you in the open, he catches you and walks you back to the main entrance (you keep your progress). Each floor has two hiding places: a big potted plant (your eyes peek out between the leaves) and the shoe cubbies, the lockers or the cleaning cupboard. Hide there and he walks right past, and the meter drops. Tune the numbers in `THREAT` in `src/game/state.tsx` and `KEVIN_SPEED` / `HUNT_CHANCE` in `src/pages/SchoolMap.tsx`.
 
 ## Endings
 
