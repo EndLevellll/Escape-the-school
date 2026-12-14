@@ -55,11 +55,12 @@ export function SchoolMap() {
   hiddenRef.current = hidden
   const here = spotPoint(state.spot, levels)
 
-  // flashlight: darkness everywhere except around the student
-  const lightY = useTransform(y, (v) => v - 7)
+  // Night: the hallways are dark except for a small pool of torchlight around the student.
+  // (Doors, Hide buttons, Mr. Kevin and his torch sit above the darkness so you can still find your way.)
+  const lightY = useTransform(y, (v) => v - 6)
   const studentLeft = useMotionTemplate`${x}%`
   const studentTop = useMotionTemplate`${y}%`
-  const darkness = useMotionTemplate`radial-gradient(ellipse 17% 24% at ${x}% ${lightY}%, rgb(5 6 15 / 0) 0%, rgb(5 6 15 / 0) 55%, rgb(5 6 15 / 0.38) 100%)`
+  const darkness = useMotionTemplate`radial-gradient(ellipse 11% 17% at ${x}% ${lightY}%, rgb(255 214 140 / 0.1) 0%, rgb(5 6 15 / 0) 45%, rgb(5 6 15 / 0.6) 70%, rgb(4 5 14 / 0.88) 100%)`
 
   const doorState = (id: LevelId): DoorState =>
     state.cleared.includes(id) ? 'cleared' : isUnlocked(state, id) ? 'open' : 'locked'
@@ -519,8 +520,8 @@ function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, 
         {/* flashlight cone */}
         <div
           aria-hidden
-          className="absolute left-1/2 top-[35%] h-[70%] w-[260%] -translate-x-1/2"
-          style={{ background: 'radial-gradient(ellipse at 50% 20%, rgb(255 230 160 / .35), transparent 70%)' }}
+          className="absolute left-1/2 top-[30%] h-[80%] w-[300%] -translate-x-1/2 mix-blend-screen"
+          style={{ background: 'radial-gradient(ellipse at 50% 25%, rgb(255 225 150 / .55), rgb(255 225 150 / .18) 45%, transparent 72%)' }}
         />
         <MrKevin
           fullBody
