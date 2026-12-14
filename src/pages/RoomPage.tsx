@@ -95,13 +95,14 @@ export function RoomPage() {
         ) : (
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-5 sm:px-6">
           {/* Room title + question pips */}
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl bg-ink/90 px-4 py-3 shadow-lg">
-            <div>
-              <p className="font-hand text-xl text-amber">{level.subject}</p>
-              <h1 className="font-display text-3xl leading-none sm:text-4xl">
+          {/* The room's door sign (like the ones on the map), and how far along you are */}
+          <div className={`relative z-20 mx-auto mb-6 flex w-full flex-wrap items-end justify-between gap-x-3 gap-y-8 ${isCafe ? 'max-w-6xl' : 'max-w-3xl'}`}>
+            <div className="relative">
+              <h1 className="rounded-md border-2 border-black/40 bg-[#1f3f8f] px-4 py-2 font-display text-2xl leading-none text-white shadow-[0_4px_0_rgb(0_0_0/0.35)] sm:text-3xl">
                 {level.name}
-                {level.roomNumber && <span className="ml-2 text-xl text-mist">{level.roomNumber}</span>}
+                {level.roomNumber && <span className="ml-2 text-lg text-white/70">{level.roomNumber}</span>}
               </h1>
+              <p className="absolute -bottom-5 left-3 rotate-[-3deg] bg-paper px-2 font-hand text-lg leading-tight text-paper-ink shadow">{level.subject}</p>
             </div>
             <QuestionPips total={level.questions.length} current={index} difficulties={level.questions.map((q) => q.difficulty)} />
           </div>
@@ -113,7 +114,7 @@ export function RoomPage() {
               <RoomDone levelName={level.name} lessons={level.questions.map((q) => q.lesson)} onBack={() => dispatch({ type: 'goMap' })} />
             ) : null
           ) : (
-            <div className={`grid items-start gap-6 lg:gap-8 ${isCafe ? 'lg:grid-cols-[1fr_minmax(0,22rem)]' : 'lg:grid-cols-[1.1fr_0.9fr]'}`}>
+            <div className={`mx-auto grid w-full items-start gap-6 lg:gap-8 ${isCafe ? 'max-w-6xl lg:grid-cols-[1fr_minmax(0,20rem)]' : 'max-w-3xl'}`}>
               <AnimatePresence mode="wait">
                 <motion.section
                   key={index}
@@ -145,28 +146,31 @@ export function RoomPage() {
                     {question.interactive && (
                       <InteractivePuzzle puzzle={question.interactive} questionText={question.q} onFill={(value) => setFilled((f) => ({ value, n: (f?.n ?? 0) + 1 }))} />
                     )}
+                    <AnswerCard
+                      surface={level.surface}
+                      key={`${level.id}-${index}`}
+                      question={question}
+                      onCorrect={handleCorrect}
+                      onWrong={(reaction) => {
+                        dispatch({ type: 'wrong' })
+                        handleWrong(reaction)
+                      }}
+                      onHint={(n) => {
+                        dispatch({ type: 'hint' })
+                        if (n === 1) say(school.lines.hint)
+                      }}
+                      onSay={say}
+                      filled={filled}
+                      />
                   </Surface>
                 </motion.section>
               </AnimatePresence>
 
-              <div className="flex flex-col gap-5">
-                {isCafe && <CafeKevin line={cafeLine} />}
-                <AnswerCard
-                  key={`${level.id}-${index}`}
-                  question={question}
-                  onCorrect={handleCorrect}
-                  onWrong={(reaction) => {
-                    dispatch({ type: 'wrong' })
-                    handleWrong(reaction)
-                  }}
-                  onHint={(n) => {
-                    dispatch({ type: 'hint' })
-                    if (n === 1) say(school.lines.hint)
-                  }}
-                  onSay={say}
-                  filled={filled}
-                />
-              </div>
+              {isCafe && (
+                <div className="order-first flex flex-col gap-5 lg:order-last lg:pt-10">
+                  <CafeKevin line={cafeLine} />
+                </div>
+              )}
             </div>
           )}
         </main>
@@ -219,7 +223,7 @@ export function RoomPage() {
 
 function QuestionPips({ total, current, difficulties }: { total: number; current: number; difficulties: string[] }) {
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-end gap-1 rounded-xl bg-ink/85 px-3 py-2 shadow-lg">
     <p className="text-[11px] font-bold uppercase tracking-wide text-mist">Each question is harder: up to 11th-grade level</p>
     <ol className="flex gap-1.5" aria-label={`Question ${Math.min(current + 1, total)} of ${total}`}>
       {Array.from({ length: total }, (_, i) => {

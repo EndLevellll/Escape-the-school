@@ -198,3 +198,40 @@ p, li { text-wrap: pretty; }
 @keyframes look-glow { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
 .look-glow { animation: look-glow 1.6s ease-in-out infinite; pointer-events: none; }
 @media (hover: none) { .look-spot:hover { fill: transparent; stroke: none; } }
+
+/* Hint sticky notes stuck on a room's object */
+.sticky-note {
+  position: relative;
+  background: linear-gradient(180deg, #fff3a8 0%, #ffe97a 100%);
+  border-radius: 2px;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 6px 12px -4px rgb(0 0 0 / 0.35);
+}
+.sticky-note::before {
+  /* a strip of tape at the top */
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 38%;
+  height: 14px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+.sticky-note.folded {
+  /* bottom-right corner folded up: the note hasn't been read yet */
+  clip-path: polygon(0 -12px, 100% -12px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+.sticky-note.folded::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(135deg, #e8cf55 50%, transparent 50%);
+}
+.sticky-note:focus-visible {
+  outline: 3px solid var(--color-amber-deep, #e0a32e);
+  outline-offset: 3px;
+}
