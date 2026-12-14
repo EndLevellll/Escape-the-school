@@ -32,14 +32,14 @@ export async function freshStart(page: Page) {
 
 /** 'calm': Mr. Kevin roams but can't catch you (most tests). 'hunt': he always heads straight for you. */
 type KevinMode = 'calm' | 'hunt'
-type SaveSeed = { cleared: LevelId[]; house?: string | null; threat?: number; kevin?: KevinMode }
+type SaveSeed = { cleared: LevelId[]; house?: string | null; threat?: number; kevin?: KevinMode; spot?: string }
 
 /** Start from a save where these rooms are already cleared. */
-export async function seedSave(page: Page, { cleared, house = 'snow-leopards', threat = 10, kevin = 'calm' }: SaveSeed) {
+export async function seedSave(page: Page, { cleared, house = 'snow-leopards', threat = 10, kevin = 'calm', spot = 'entrance' }: SaveSeed) {
   const progress = Object.fromEntries(levels.map((l) => [l.id, cleared.includes(l.id) ? 5 : 0]))
   const found = levels.filter((l) => cleared.includes(l.id)).flatMap((l) => l.hotspots.filter((h) => h.kind === 'digit').map((h) => h.id))
   const save = {
-    screen: 'start', room: null, spot: 'entrance', cleared, progress, threat, hunt: false, caught: false, found, house,
+    screen: 'start', room: null, spot, cleared, progress, threat, hunt: false, caught: false, found, house,
     stats: { wrong: 0, hints: 0, caught: 0, hides: 0, startedAt: Date.now(), finishedAt: null },
   }
   await page.goto('/')

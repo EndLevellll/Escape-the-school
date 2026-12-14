@@ -20,10 +20,11 @@ test('Mr. Kevin catches you in the open and walks you back to the entrance', asy
   expect(save.cleared).toEqual(['math'])
 })
 
-test('hiding in the shoe cubbies: he walks right past you', async ({ page }) => {
-  await seedSave(page, { cleared: ['math'], threat: 100, kevin: 'hunt' })
-  await page.getByRole('button', { name: 'Hide in the shoe cubbies' }).click()
-  await expect(page.getByRole('button', { name: 'Hiding in the shoe cubbies' })).toBeVisible()
+test('hiding behind the curtains: he walks right past you', async ({ page }) => {
+  // start upstairs by the Chemistry Lab, next to the curtains
+  await seedSave(page, { cleared: ['math', 'history', 'library'], threat: 100, kevin: 'hunt', spot: 'science' })
+  await page.getByRole('button', { name: 'Hide in the curtains' }).click()
+  await expect(page.getByRole('button', { name: 'Hiding in the curtains' })).toBeVisible()
   await expect.poll(async () => (await saved(page)).stats.hides, { timeout: 30_000 }).toBeGreaterThanOrEqual(1)
   await expect(page.getByRole('heading', { name: 'Caught!' })).toBeHidden()
   const save = await saved(page)
@@ -42,8 +43,8 @@ test('hiding in the lost-and-found box: he walks right past you', async ({ page 
 
 test('you can leave a hiding place by walking to a door', async ({ page }) => {
   await seedSave(page, { cleared: ['math'] })
-  await page.getByRole('button', { name: 'Hide in the shoe cubbies' }).click()
-  await expect(page.getByRole('button', { name: 'Hiding in the shoe cubbies' })).toBeVisible()
+  await page.getByRole('button', { name: 'Hide in the big plant' }).click()
+  await expect(page.getByRole('button', { name: 'Hiding in the big plant' })).toBeVisible()
   await page.getByRole('button', { name: /^E-centre 1\. Unlocked/ }).click()
   await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
 })

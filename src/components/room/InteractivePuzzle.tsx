@@ -33,7 +33,11 @@ export function InteractivePuzzle({ puzzle, questionText, onFill }: Props) {
   }
 }
 
-/* ---------- Caesar cipher wheel ---------- */
+/* ---------- Caesar cipher wheel ----------
+   Outer ring = the normal letter, inner ring = its code. Turning the inner ring
+   by N lines every letter up with the one N places later. The marker at the top
+   shows how A lines up, and the strip under the wheel spells out every pair,
+   so you can read off any letter. */
 function CipherWheel({ start }: { start: number }) {
   const [shift, setShift] = useState(start)
   const step = 360 / 26
@@ -42,45 +46,78 @@ function CipherWheel({ start }: { start: number }) {
     setShift((s) => s + d)
   }
   const norm = ((shift % 26) + 26) % 26
+  const code = (i: number) => ABC[(i + norm) % 26]
   return (
-    <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-      <svg viewBox="-110 -110 220 220" className="h-52 w-52 shrink-0" role="img" aria-label={`Cipher wheel. Shift ${norm}: A becomes ${ABC[norm]}`}>
-        <circle r="106" fill="#d9c08a" stroke="#6b4a24" strokeWidth="4" />
-        {ABC.split('').map((c, i) => {
-          const a = ((i * step - 90) * Math.PI) / 180
-          return (
-            <text key={c} x={Math.cos(a) * 92} y={Math.sin(a) * 92} textAnchor="middle" dominantBaseline="central" fontFamily="Bungee" fontSize="13" fill="#3f2510">
-              {c}
-            </text>
-          )
-        })}
-        <motion.g animate={{ rotate: -shift * step }} transition={springs.gentle}>
-          <circle r="78" fill="#3f2510" />
+    <div className="mt-5">
+      <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-center">
+        <svg viewBox="-110 -122 220 232" className="h-56 w-52 shrink-0" role="img" aria-label={`Cipher wheel. Shift ${norm}: A becomes ${ABC[norm]}`}>
+          <circle r="106" fill="#d9c08a" stroke="#6b4a24" strokeWidth="4" />
+          {/* the reading window at the top: outer letter above, its code below */}
+          <rect x="-13" y="-110" width="26" height="58" rx="6" fill="#fff3c4" stroke="#a8341a" strokeWidth="3" />
           {ABC.split('').map((c, i) => {
             const a = ((i * step - 90) * Math.PI) / 180
             return (
-              <text key={c} x={Math.cos(a) * 64} y={Math.sin(a) * 64} textAnchor="middle" dominantBaseline="central" fontFamily="Bungee" fontSize="12" fill="#ffc857" transform={`rotate(${i * step} ${Math.cos(a) * 64} ${Math.sin(a) * 64})`}>
+              <text key={c} x={Math.cos(a) * 92} y={Math.sin(a) * 92} textAnchor="middle" dominantBaseline="central" fontFamily="Bungee" fontSize="13" fill="#3f2510">
                 {c}
               </text>
             )
           })}
-        </motion.g>
-        <circle r="40" fill="#d9c08a" stroke="#6b4a24" strokeWidth="3" />
-        <text textAnchor="middle" y="-6" fontFamily="Bungee" fontSize="11" fill="#3f2510">SHIFT</text>
-        <text textAnchor="middle" y="14" fontFamily="Bungee" fontSize="20" fill="#a8341a">{norm > 13 ? `-${26 - norm}` : `+${norm}`}</text>
-        <path d="M0 -108 L-6 -118 L6 -118 Z" fill="#a8341a" />
-      </svg>
-      <div className="flex flex-col items-center gap-2 sm:items-start">
-        <p className="font-hand text-xl">Outer ring: the plain letter. Inner ring: the coded letter.</p>
-        <div className="flex gap-2">
-          <button type="button" className="btn-game ghost !min-h-[44px] !px-3 text-sm" onClick={() => turn(-1)} aria-label="Turn the wheel one letter back">
-            <ChevronLeft size={18} aria-hidden /> Back
-          </button>
-          <button type="button" className="btn-game ghost !min-h-[44px] !px-3 text-sm" onClick={() => turn(1)} aria-label="Turn the wheel one letter forward">
-            Forward <ChevronRight size={18} aria-hidden />
-          </button>
+          {/* the inner ring turns: CSS transform so it animates smoothly (rotation is around the wheel's centre, 0 0) */}
+          <g style={{ transform: `rotate(${-shift * step}deg)`, transition: 'transform 0.45s cubic-bezier(.3,1.4,.5,1)' }}>
+            <circle r="78" fill="#3f2510" />
+            {ABC.split('').map((c, i) => {
+              const a = ((i * step - 90) * Math.PI) / 180
+              const top = i === norm
+              return (
+                <text
+                  key={c}
+                  x={Math.cos(a) * 64}
+                  y={Math.sin(a) * 64}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontFamily="Bungee"
+                  fontSize={top ? 15 : 12}
+                  fill={top ? '#ffffff' : '#ffc857'}
+                  transform={`rotate(${i * step} ${Math.cos(a) * 64} ${Math.sin(a) * 64})`}
+                >
+                  {c}
+                </text>
+              )
+            })}
+          </g>
+          <circle r="40" fill="#d9c08a" stroke="#6b4a24" strokeWidth="3" />
+          <text textAnchor="middle" y="-6" fontFamily="Bungee" fontSize="11" fill="#3f2510">SHIFT</text>
+          <text textAnchor="middle" y="14" fontFamily="Bungee" fontSize="20" fill="#a8341a">{norm > 13 ? `-${26 - norm}` : `+${norm}`}</text>
+          <path d="M0 -110 L-7 -121 L7 -121 Z" fill="#a8341a" />
+        </svg>
+        <div className="flex max-w-xs flex-col items-center gap-2 text-center sm:items-start sm:text-left">
+          <p className="font-hand text-xl leading-snug">
+            Turn the dark inner ring. The <b>outer</b> letter is the normal one; the <b>inner</b> letter under it is its code.
+          </p>
+          <div className="flex gap-2">
+            <button type="button" className="btn-game ghost !min-h-[44px] !px-3 text-sm" onClick={() => turn(-1)} aria-label="Turn the wheel one letter back">
+              <ChevronLeft size={18} aria-hidden /> Back
+            </button>
+            <button type="button" className="btn-game ghost !min-h-[44px] !px-3 text-sm" onClick={() => turn(1)} aria-label="Turn the wheel one letter forward">
+              Forward <ChevronRight size={18} aria-hidden />
+            </button>
+          </div>
+          <p className="text-sm font-bold" aria-live="polite">
+            Now A → {code(0)}, B → {code(1)}, C → {code(2)}…
+          </p>
         </div>
-        <p className="text-sm font-bold" aria-live="polite">A → {ABC[norm]}, B → {ABC[(norm + 1) % 26]}, C → {ABC[(norm + 2) % 26]}</p>
+      </div>
+      {/* the same thing as a strip: every normal letter with its code underneath */}
+      <div className="mx-auto mt-4 grid max-w-xl grid-cols-13 gap-px overflow-hidden rounded-md border-2 border-[#6b4a24] bg-[#6b4a24]" aria-hidden>
+        {ABC.split('').map((c, i) => (
+          <div key={c} className="flex flex-col items-center bg-[#d9c08a] py-0.5 font-display leading-none">
+            <span className="text-[11px] text-[#3f2510] sm:text-xs">{c}</span>
+            <span className="text-[9px] text-[#a8341a]">↓</span>
+            <motion.span key={`${c}-${norm}`} className="text-sm text-[#3f2510] sm:text-base" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}>
+              {code(i)}
+            </motion.span>
+          </div>
+        ))}
       </div>
     </div>
   )

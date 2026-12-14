@@ -3,8 +3,8 @@
    swings open → the room loads. Rooms are safe; the hallways are not.
    Mr. Kevin roams every floor, and the more wrong answers you've given
    (threat), the faster he walks and the more often he heads for your floor.
-   If he reaches you in the open, you're caught. Each floor has a hiding
-   place: the shoe cubbies, the lockers, and the cleaning cupboard. */
+   If he reaches you in the open, you're caught. Each floor has one hiding
+   place: a lost-and-found box, a big plant, and the curtains. */
 import { BisEmblem } from '../components/school/BisEmblem'
 import { school } from '../data/school'
 import { useEffect, useRef, useState } from 'react'
@@ -13,7 +13,7 @@ import { EyeOff } from 'lucide-react'
 import { levels } from '../data/levels'
 import { kevinWalkLines } from '../data/story'
 import { Hud } from '../components/hud/Hud'
-import { HidingBack, HidingFront, type HidePhase } from '../components/school/HidingPlaces'
+import { HidingFront, type HidePhase } from '../components/school/HidingPlaces'
 import { SchoolBuilding } from '../components/school/SchoolBuilding'
 import { RoomDoor, type DoorHandle, type DoorState } from '../components/school/RoomDoor'
 import { Student } from '../components/characters/Student'
@@ -130,35 +130,25 @@ export function SchoolMap() {
 
   const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
 
-  /** Duck behind the cubbies or into the plant, or open the door, step in and shut it. */
+  /** Duck behind the box, into the plant, or behind the curtain. */
   const enterHiding = async (place: HidePlace) => {
     const token = walkToken.current
     const seq = ++hideSeq.current
-    const hasDoor = place.kind === 'locker' || place.kind === 'cupboard'
-    if (hasDoor) {
-      setHide({ place, phase: 'opening' })
-      sfx.door()
-      await wait(330)
-      if (walkToken.current !== token) return
-    }
     hideSound(place.kind)
     setHide({ place, phase: 'stepping' })
-    await wait(hasDoor ? 420 : 380)
+    await wait(380)
     if (walkToken.current !== token || hideSeq.current !== seq) return
     setHide({ place, phase: 'in' })
-    if (hasDoor) sfx.click()
   }
 
-  /** Open the door (or stand up), then let the walk start; the door shuts behind you. */
+  /** Come out of hiding, then let the walk start. */
   const leaveHiding = async () => {
     const h = hideRef.current
     if (!h || h.phase !== 'in') return
     const seq = ++hideSeq.current
-    const hasDoor = h.place.kind === 'locker' || h.place.kind === 'cupboard'
     setHide({ place: h.place, phase: 'exiting' })
-    if (hasDoor) sfx.door()
-    else hideSound(h.place.kind)
-    await wait(hasDoor ? 380 : 300)
+    hideSound(h.place.kind)
+    await wait(300)
     window.setTimeout(() => {
       if (hideSeq.current !== seq) return
       setHide({ place: h.place, phase: 'closing' })
@@ -249,7 +239,6 @@ export function SchoolMap() {
               </div>
 
               {/* the student, with the hiding place's inside behind and its door in front */}
-              {hide && <HidingBack place={hide.place} />}
               <motion.div
                 className="pointer-events-none absolute z-30 h-[12%] -translate-x-1/2 -translate-y-full"
                 style={{ left: studentLeft, top: studentTop }}
@@ -314,23 +303,16 @@ export function SchoolMap() {
 function hideSound(kind: HidePlace['kind']) {
   if (kind === 'bush') sfx.rustle()
   else if (kind === 'box') sfx.box()
-  else if (kind === 'curtain') sfx.swish()
+  else sfx.swish()
 }
 
-/** How the student's body changes while hiding: duck low, crouch in the plant, or squeeze into a narrow locker. */
+/** How the student's body changes while hiding: crouch behind the box or in the plant, stand still behind the curtain. */
 function pose(hide: { place: HidePlace; phase: HidePhase } | null) {
   const inside = hide && (hide.phase === 'stepping' || hide.phase === 'in')
   if (!inside) return { scaleX: 1, scaleY: 1, filter: 'brightness(1)' }
   const { kind } = hide.place
   if (kind === 'bush' || kind === 'box') return { scaleX: 1.04, scaleY: kind === 'box' ? 0.5 : 0.55, filter: 'brightness(0.8)' }
-  if (kind === 'curtain') return { scaleX: 0.85, scaleY: 1, filter: 'brightness(0.8)' }
-  if (kind === 'cubbies') {
-    // crouch behind the cubbies; once hidden, peek over the top now and then
-    return hide.phase === 'in'
-      ? { scaleX: 1.06, scaleY: [0.62, 0.62, 0.99, 0.99, 0.62], filter: 'brightness(1)', transition: { scaleY: { duration: 6, repeat: Infinity, times: [0, 0.6, 0.65, 0.9, 0.95] } } }
-      : { scaleX: 1.08, scaleY: 0.62, filter: 'brightness(1)' }
-  }
-  return { scaleX: kind === 'locker' ? 0.62 : 0.9, scaleY: 0.97, filter: 'brightness(0.75)' }
+  return { scaleX: 0.85, scaleY: 1, filter: 'brightness(0.8)' } // curtain
 }
 
 const KEVIN_SPEED = [8, 10, 13, 17] // % of map width per second, by danger level

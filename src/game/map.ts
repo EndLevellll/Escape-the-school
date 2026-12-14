@@ -4,8 +4,8 @@
    ========================================================= */
 import type { Level, LevelId } from './types'
 
-export type HideId = 'hide-1' | 'hide-2' | 'hide-3' | 'box-1' | 'bush-2' | 'curtain-3'
-export type HideKind = 'cubbies' | 'locker' | 'cupboard' | 'box' | 'bush' | 'curtain'
+export type HideId = 'box-1' | 'bush-2' | 'curtain-3'
+export type HideKind = 'box' | 'bush' | 'curtain'
 export type Spot = LevelId | 'entrance' | HideId
 export interface Point { x: number; y: number }
 
@@ -23,11 +23,8 @@ export const BUSH_X = 17.5
 /** Floor 3's curtains hang at the window at x 42; you hide behind the left one. */
 export const CURTAIN = { windowX: 42, left: 37.6, width: 4.8, rightLeft: 44, rightWidth: 2.6 }
 
-/** Two hiding places per floor, for when Mr. Kevin comes your way. */
+/** One hiding place per floor, each different, for when Mr. Kevin comes your way. */
 export const HIDE_PLACES: HidePlace[] = [
-  { id: 'hide-1', floor: 1, x: 50, name: 'the shoe cubbies', kind: 'cubbies' },
-  { id: 'hide-2', floor: 2, x: 84.25, name: 'the lockers', kind: 'locker' },
-  { id: 'hide-3', floor: 3, x: 50, name: 'the cleaning cupboard', kind: 'cupboard' },
   { id: 'box-1', floor: 1, x: BOX_X, name: 'the lost-and-found box', kind: 'box' },
   { id: 'bush-2', floor: 2, x: BUSH_X, name: 'the big plant', kind: 'bush' },
   { id: 'curtain-3', floor: 3, x: CURTAIN.left + CURTAIN.width / 2, name: 'the curtains', kind: 'curtain' },
