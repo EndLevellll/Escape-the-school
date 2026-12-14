@@ -26,7 +26,7 @@ export function StartScreen() {
   }
   const start = (house: HouseId) => {
     startMusic()
-    sfx.door()
+    sfx.bell()
     dispatch({ type: 'newGame', house })
   }
 

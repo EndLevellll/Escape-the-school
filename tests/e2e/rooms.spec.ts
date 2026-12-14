@@ -51,6 +51,18 @@ for (const [id, name, before] of order) {
   })
 }
 
+test('after the digit you can keep looking for the excuse note, then leave', async ({ page }) => {
+  await seedSave(page, { cleared: ['math'] })
+  await enterRoom(page, 'E-centre 1')
+  await answerAllQuestions(page)
+  await findDigit(page, 'history')
+  await page.getByRole('button', { name: 'Keep looking around' }).click()
+  const look = page.getByRole('region', { name: 'Look for the excuse note' })
+  await expect(look).toBeVisible()
+  await look.getByRole('button', { name: 'Back to the hallway' }).click()
+  await expect(page.getByRole('button', { name: /^E-centre 1\. Cleared/ })).toBeVisible()
+})
+
 test('Cafeteria: answer all five and go to the exit keypad', async ({ page }) => {
   await seedSave(page, { cleared: ['math', 'history', 'library', 'science', 'computer'] })
   await enterRoom(page, 'Cafeteria')

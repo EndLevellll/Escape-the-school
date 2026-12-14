@@ -23,9 +23,11 @@ interface Props {
   hotspots: Hotspot[]
   found: string[]
   onFind: (h: Hotspot) => void
+  /** After the digit is found: the player is just looking for the excuse note, and can leave any time. */
+  onLeave?: () => void
 }
 
-export function LookAround({ room, hotspots, found, onFind }: Props) {
+export function LookAround({ room, hotspots, found, onFind, onLeave }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 1200, h: 700 })
   const [message, setMessage] = useState<{ id: string; text: string; kind: Hotspot['kind'] } | null>(null)
@@ -137,11 +139,20 @@ export function LookAround({ room, hotspots, found, onFind }: Props) {
       <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-4">
         <div className="max-w-xl rounded-2xl bg-ink/90 px-4 py-2.5 text-center shadow-lg">
           <h2 id="look-title" className="flex items-center justify-center gap-2 font-display text-lg">
-            <Flashlight size={20} aria-hidden className="text-amber" /> Find the exit-code digit
+            <Flashlight size={20} aria-hidden className="text-amber" /> {onLeave ? 'Look for the excuse note' : 'Find the exit-code digit'}
           </h2>
           <p className="text-sm font-semibold text-mist">
-            {glow ? 'Something in here is glowing…' : 'Drag to look around. Click anything that looks suspicious.'}
+            {onLeave
+              ? 'You have the digit. Mr. Kevin hides one excuse note in every room.'
+              : glow
+                ? 'Something in here is glowing…'
+                : 'Drag to look around. Click anything that looks suspicious.'}
           </p>
+          {onLeave && (
+            <button type="button" className="btn-game pointer-events-auto mt-2 !min-h-[44px] !px-4 !py-1 text-sm" onClick={onLeave}>
+              Back to the hallway
+            </button>
+          )}
         </div>
       </div>
 

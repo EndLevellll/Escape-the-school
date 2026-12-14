@@ -62,7 +62,14 @@ export function KeypadPage() {
       if ((e.target as HTMLElement)?.closest('[role="dialog"]')) return
       if (/^[0-9]$/.test(e.key)) press(e.key as (typeof KEYS)[number])
       else if (e.key === 'Backspace') press('del')
-      else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') press('ok')
+      else if (e.key === 'Enter') {
+        // Enter means "Open the door", even after clicking a keypad button
+        // (otherwise the browser would press that focused button again).
+        const el = document.activeElement as HTMLElement | null
+        if (el?.tagName === 'BUTTON' && !el.closest('[data-keypad]')) return
+        e.preventDefault()
+        press('ok')
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -114,7 +121,7 @@ export function KeypadPage() {
                   <span key={i} className="w-7 text-center">{code[i] ?? '·'}</span>
                 ))}
               </output>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2" data-keypad>
                 {KEYS.map((k) => (
                   <button
                     key={k}

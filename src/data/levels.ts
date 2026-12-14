@@ -30,8 +30,8 @@ export const levels: Level[] = [
     surface: 'whiteboard',
     digit: 4,
     intro:
-      'Mr. Kevin left a note on the whiteboard with number patterns. The last answer is the number of the room he is hiding the next clue in.',
-    outro: 'Next stop: E-centre 1, for history. Go!',
+      'Mr. Kevin left a note on the whiteboard with number patterns. The last answer is the code that opens the next room.',
+    outro: '210: the door code for E-centre 1, the history room. Go!',
     learned: 'Number sequences',
     hotspots: [
       { id: 'math-desk', label: "Teacher's desk drawer", at: [560, 560, 440, 140], kind: 'digit', text: 'Under a pile of marked tests: a sticky note with one big number.' },
@@ -88,8 +88,8 @@ export const levels: Level[] = [
       },
       {
         difficulty: '11th grade',
-        q: 'Find the sum of the first 10 terms of 3, 7, 11, 15, … (The answer is the room number.)',
-        answers: ['210', 'room 210'],
+        q: 'Find the sum of the first 10 terms of 3, 7, 11, 15, … (The answer is the door code for the next room.)',
+        answers: ['210'],
         hints: [
           'Use Sₙ = n(a₁ + aₙ) / 2. First find the 10th term.',
           'Example: 2, 4, 6, 8, 10 has 5 terms, so S = 5 × (2 + 10) / 2 = 30.',

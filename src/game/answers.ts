@@ -5,10 +5,15 @@ export function normalize(input: string): string {
     .replace(/[₀-₉]/g, (c) => String(c.charCodeAt(0) - 0x2080))
     .trim()
     .replace(/^the\s+/, '')
+    // "15.0" and "15.50" are just 15 and 15.5
+    .replace(/(\d)[.,](\d*?)0+(?!\d)/g, (_, a: string, b: string) => (b ? `${a}.${b}` : a))
     // keep decimals distinct: "2.5" must not turn into "25"
     .replace(/(\d)[.,](\d)/g, '$1d$2')
     .replace(/[^a-z0-9]/g, '')
 }
+
+/** Units allowed after a number answer, e.g. "60 km/h", "15 cm", "35°" (° is dropped). */
+const UNITS = new Set(['cm', 'mm', 'm', 'km', 'kmh', 'kmph', 'ms', 'ms2', 's', 'g', 'kg', 'n', 'newtons', 'mol', 'mole', 'moles', 'deg', 'degree', 'degrees', 'bits', 'bytes', 'years', 'ad', 'ce'])
 
 /**
  * True when the input matches one of the accepted answers.
@@ -21,7 +26,7 @@ export function isCorrect(input: string, answers: string[]): boolean {
     const target = normalize(a)
     if (clean === target) return true
     if (/^\d+$/.test(target) && clean.startsWith(target)) {
-      return /^[a-z]+$/.test(clean.slice(target.length))
+      return UNITS.has(clean.slice(target.length))
     }
     return false
   })

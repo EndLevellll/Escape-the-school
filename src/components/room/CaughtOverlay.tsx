@@ -15,7 +15,10 @@ export function CaughtOverlay() {
   const line = useMemo(() => caughtLines[state.stats.caught % caughtLines.length], [state.stats.caught])
 
   useEffect(() => {
-    if (state.caught && !playVoice('caught')) sfx.kevin()
+    if (state.caught) {
+      sfx.caught()
+      playVoice('caught')
+    }
   }, [state.caught])
 
   return (

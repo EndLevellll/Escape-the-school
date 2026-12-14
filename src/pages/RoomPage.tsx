@@ -38,13 +38,17 @@ export function RoomPage() {
   const [peek, setPeek] = useState<{ line: string; key: number } | null>(null)
   const peekTimer = useRef<number>()
   const [cafeLine, setCafeLine] = useState(`${school.lines.levelStart} Five questions. Then we talk about that reflection.`)
-  const [filled, setFilled] = useState<{ value: string; n: number } | undefined>()
+  // A value a hands-on puzzle typed in; it belongs to one question only (q = question index).
+  const [filled, setFilled] = useState<{ value: string; n: number; q: number } | undefined>()
 
   // The exit-code digit is hidden in one of the room's objects. The room is
   // only cleared once the player has answered all five AND found it.
   const digitSpot = level.hotspots.find((h) => h.kind === 'digit')
+  const excuseSpot = level.hotspots.find((h) => h.kind === 'excuse')
   const foundDigit = !!digitSpot && state.found.includes(digitSpot.id)
-  const searching = done && !alreadyCleared && !isCafe && !foundDigit && !lesson
+  // After finding the digit the player may keep looking around for the excuse note.
+  const [lookMore, setLookMore] = useState(false)
+  const searching = done && !alreadyCleared && !isCafe && !lesson && (!foundDigit || lookMore)
 
   const question = level.questions[Math.min(index, level.questions.length - 1)]
 
@@ -91,7 +95,13 @@ export function RoomPage() {
         />
 
         {searching ? (
-          <LookAround room={level.id} hotspots={level.hotspots} found={state.found} onFind={(h) => dispatch({ type: 'search', id: h.id })} />
+          <LookAround
+            room={level.id}
+            hotspots={level.hotspots}
+            found={state.found}
+            onFind={(h) => dispatch({ type: 'search', id: h.id })}
+            onLeave={foundDigit ? () => dispatch({ type: 'clearRoom' }) : undefined}
+          />
         ) : (
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-5 sm:px-6">
           {/* Room title + question pips */}
@@ -144,7 +154,7 @@ export function RoomPage() {
                     {question.mirror && <p className="mt-3 font-hand text-xl opacity-70">Hmm… the writing is backwards.</p>}
                     {question.visual && <QuestionVisual visual={question.visual} />}
                     {question.interactive && (
-                      <InteractivePuzzle puzzle={question.interactive} questionText={question.q} onFill={(value) => setFilled((f) => ({ value, n: (f?.n ?? 0) + 1 }))} />
+                      <InteractivePuzzle puzzle={question.interactive} questionText={question.q} onFill={(value) => setFilled((f) => ({ value, n: (f?.n ?? 0) + 1, q: index }))} />
                     )}
                     <AnswerCard
                       surface={level.surface}
@@ -160,7 +170,7 @@ export function RoomPage() {
                         if (n === 1) say(school.lines.hint)
                       }}
                       onSay={say}
-                      filled={filled}
+                      filled={filled?.q === index ? filled : undefined}
                       />
                   </Surface>
                 </motion.section>
@@ -207,12 +217,15 @@ export function RoomPage() {
           />
         )}
 
-        {!lesson && done && !alreadyCleared && (isCafe || foundDigit) && (
+        {!lesson && done && !alreadyCleared && !lookMore && (isCafe || foundDigit) && (
           <RoomClearedDialog
             key="cleared"
             digit={level.digit}
+            foundText={digitSpot?.text}
             outro={level.outro}
             isCafe={isCafe}
+            excuseLeft={!!excuseSpot && !state.found.includes(excuseSpot.id)}
+            onKeepLooking={() => setLookMore(true)}
             onContinue={() => dispatch({ type: 'clearRoom' })}
           />
         )}
@@ -296,7 +309,23 @@ function LessonDialog({ lesson, last, onNext }: { lesson: { q: Question; given: 
   )
 }
 
-function RoomClearedDialog({ digit, outro, isCafe, onContinue }: { digit: number | null; outro: string; isCafe: boolean; onContinue: () => void }) {
+function RoomClearedDialog({
+  digit,
+  foundText,
+  outro,
+  isCafe,
+  excuseLeft,
+  onKeepLooking,
+  onContinue,
+}: {
+  digit: number | null
+  foundText?: string
+  outro: string
+  isCafe: boolean
+  excuseLeft: boolean
+  onKeepLooking: () => void
+  onContinue: () => void
+}) {
   useEffect(() => {
     if (digit !== null) sfx.digit()
     else sfx.fanfare()
@@ -308,6 +337,7 @@ function RoomClearedDialog({ digit, outro, isCafe, onContinue }: { digit: number
         <h2 id="cleared-title" className="font-display text-3xl">{isCafe ? 'All five answered!' : 'Room cleared!'}</h2>
         {digit !== null && (
           <>
+            {foundText && <p className="mt-2 font-hand text-xl leading-snug">{foundText}</p>}
             <p className="mt-2 font-semibold">You found a digit of the exit code! It goes in your notebook.</p>
             <motion.div
               className="mx-auto mt-4 grid h-28 w-24 place-items-center rounded-xl border-4 border-paper-ink bg-amber font-display text-7xl text-paper-ink shadow-[0_8px_0_#b77d1c]"
@@ -322,7 +352,16 @@ function RoomClearedDialog({ digit, outro, isCafe, onContinue }: { digit: number
         )}
         {!isCafe && <p className="mt-4 font-semibold">Mr. Kevin, from somewhere down the corridor: “{school.lines.levelCleared}”</p>}
         <p className="mt-4 font-hand text-2xl leading-snug">{outro}</p>
-        <button type="button" data-autofocus className="btn-game mt-6" onClick={onContinue}>
+        {excuseLeft && !isCafe && (
+          <p className="mt-3 text-sm font-semibold">There's still an excuse note hidden somewhere in this room.</p>
+        )}
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        {excuseLeft && !isCafe && (
+          <button type="button" className="btn-game ghost" onClick={onKeepLooking}>
+            Keep looking around
+          </button>
+        )}
+        <button type="button" data-autofocus className="btn-game" onClick={onContinue}>
           {isCafe ? (
             <>
               <KeyRound size={18} aria-hidden /> Go to the exit keypad
@@ -331,6 +370,7 @@ function RoomClearedDialog({ digit, outro, isCafe, onContinue }: { digit: number
             'Back to the hallway'
           )}
         </button>
+        </div>
       </div>
     </Dialog>
   )

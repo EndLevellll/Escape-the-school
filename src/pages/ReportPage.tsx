@@ -121,7 +121,7 @@ export function ReportPage() {
               className="btn-game px-8 py-4 text-xl"
               onClick={() => {
                 startMusic()
-                dispatch({ type: 'newGame' })
+                dispatch({ type: 'newGame', house: state.house ?? undefined })
               }}
             >
               <RotateCcw aria-hidden /> Play again

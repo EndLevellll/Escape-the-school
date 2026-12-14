@@ -20,7 +20,7 @@ import { Student } from '../components/characters/Student'
 import { MrKevin } from '../components/characters/MrKevin'
 import { isUnlocked, threatBand, useGame } from '../game/state'
 import { FLOOR_Y, HIDING, isHideSpot, routeBetween, routeXY, spotPoint, type Spot } from '../game/map'
-import { sfx } from '../game/audio'
+import { sfx, setDanger } from '../game/audio'
 import { springs } from '../game/motion'
 import type { LevelId } from '../game/types'
 
@@ -438,6 +438,7 @@ function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, 
         if (!passed) {
           passed = true
           setLine("I know you're here somewhere…")
+          window.setTimeout(sfx.phew, 1400)
           live.current.onSneakPast()
         }
       } else {
@@ -446,6 +447,36 @@ function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, 
       }
     }, 100)
     return () => window.clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // You can hear him: footsteps louder as he gets closer, from his side of the screen,
+  // and a heartbeat under the music when he's on your floor.
+  useEffect(() => {
+    let lastX = kx.get()
+    let lastY = ky.get()
+    const id = window.setInterval(() => {
+      const x = kx.get()
+      const y = ky.get()
+      const moving = Math.abs(x - lastX) + Math.abs(y - lastY) > 0.05
+      lastX = x
+      lastY = y
+      if (live.current.paused) {
+        setDanger(0)
+        return
+      }
+      const dx = x - playerX.get()
+      const same = Math.abs(y - playerY.get()) < SAME_FLOOR_Y
+      setDanger(same ? (Math.abs(dx) < 25 ? 3 : 2) : 0)
+      if (!moving) return
+      const near = Math.max(0, 1 - Math.abs(dx) / 80)
+      const vol = (same ? 0.08 + 0.24 * near : 0.035 * near)
+      if (vol > 0.01) sfx.kevinStep(vol, dx / 45)
+    }, 430)
+    return () => {
+      window.clearInterval(id)
+      setDanger(0)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

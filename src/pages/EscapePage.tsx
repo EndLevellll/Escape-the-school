@@ -7,7 +7,7 @@ import { Student } from '../components/characters/Student'
 import { MrKevin } from '../components/characters/MrKevin'
 import { story } from '../data/story'
 import { useGame } from '../game/state'
-import { sfx, stopMusic } from '../game/audio'
+import { sfx } from '../game/audio'
 import { springs } from '../game/motion'
 import { playVoice } from '../game/voice'
 
@@ -16,8 +16,8 @@ export function EscapePage() {
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    stopMusic()
-    sfx.fanfare()
+    sfx.bell()
+    window.setTimeout(sfx.fanfare, 900)
     const v = window.setTimeout(() => playVoice('escape'), 2600)
     const t = window.setTimeout(() => setReady(true), 4200)
     return () => [v, t].forEach((id) => window.clearTimeout(id))

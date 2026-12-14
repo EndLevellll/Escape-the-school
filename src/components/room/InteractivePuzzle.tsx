@@ -127,32 +127,48 @@ function BulbToggle({ values, onFill }: { values: number[]; onFill: (v: string) 
 
 /* ---------- Acrostic: tap the first letter of each line ---------- */
 function Acrostic({ lines, onFill }: { lines: string[]; onFill: (v: string) => void }) {
-  const [picked, setPicked] = useState<boolean[]>(lines.map(() => false))
-  const tap = (i: number) => {
+  // Every word's first letter can be tapped, so the puzzle doesn't point at the answer.
+  // Picked letters go into the answer in reading order.
+  const words = lines.map((l) => l.split(' '))
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const tap = (key: string) => {
     sfx.key()
-    const next = picked.map((p, j) => (j === i ? !p : p))
+    const next = new Set(picked)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
     setPicked(next)
-    onFill(lines.filter((_, j) => next[j]).map((l) => l[0]).join(''))
+    const letters: string[] = []
+    words.forEach((ws, li) => ws.forEach((w, wi) => next.has(`${li}-${wi}`) && letters.push(w[0])))
+    onFill(letters.join(''))
   }
   return (
     <div className="mt-4 rounded-md bg-black/5 px-4 py-3">
-      {lines.map((l, i) => (
-        <p key={l} className="font-hand text-[1.45rem] leading-snug">
-          <button
-            type="button"
-            aria-pressed={picked[i]}
-            aria-label={`First letter of line ${i + 1}: ${l[0]}`}
-            onClick={() => tap(i)}
-            className={`mr-0.5 inline-grid min-h-[36px] min-w-[36px] place-items-center rounded-md border-2 font-display text-xl transition-[background-color,border-color] duration-150 ${
-              picked[i] ? 'border-[#a8341a] bg-[#a8341a] text-white' : 'border-dashed border-current/40 hover:border-[#a8341a]'
-            }`}
-          >
-            {l[0]}
-          </button>
-          {l.slice(1)}
+      {words.map((ws, li) => (
+        <p key={li} className="font-hand text-[1.45rem] leading-snug">
+          {ws.map((w, wi) => {
+            const key = `${li}-${wi}`
+            const on = picked.has(key)
+            return (
+              <span key={key}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={`First letter of "${w.replace(/[^\w']/g, '')}", line ${li + 1}: ${w[0]}`}
+                  onClick={() => tap(key)}
+                  className={`rounded-sm px-[1px] transition-[background-color,color] duration-150 ${
+                    on ? 'bg-[#a8341a] text-white' : 'underline decoration-current/30 decoration-dotted underline-offset-4 hover:bg-[#a8341a]/15'
+                  }`}
+                >
+                  {w[0]}
+                </button>
+                {w.slice(1)}
+                {wi < ws.length - 1 ? ' ' : ''}
+              </span>
+            )
+          })}
         </p>
       ))}
-      <p className="mt-2 text-sm font-bold opacity-80">Tap letters that look suspicious. They go into your answer.</p>
+      <p className="mt-2 text-sm font-bold opacity-80">Tap the first letters that spell something. They go into your answer.</p>
     </div>
   )
 }

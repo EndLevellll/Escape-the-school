@@ -43,7 +43,7 @@ export function houseTaunts(house: string) {
 
 /** Said when Mr. Kevin catches the player. */
 export const caughtLines = [
-  `${school.lines.tooManyWrong} …For now, finish the question.`,
+  `${school.lines.tooManyWrong} …Back to your room. Now.`,
   "Caught you! Do you want to go to Mr. Nurbek's lunchtime reflection? No? Then get back to work.",
   'Caught you in the hallway! …Go on, then. Back to class.',
   'Found you. I’ll pretend I didn’t. This time.',

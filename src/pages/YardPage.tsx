@@ -5,7 +5,7 @@
    open the gate. */
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, FileText, Footprints, Shield, Zap } from 'lucide-react'
+import { ArrowRight, Footprints, Shield, Zap, DoorOpen } from 'lucide-react'
 import { YardScene } from '../components/scenes/YardScene'
 import { Student } from '../components/characters/Student'
 import { MrKevin } from '../components/characters/MrKevin'
@@ -310,9 +310,9 @@ export function YardPage() {
                     className="btn-game mt-4"
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    onClick={() => dispatch({ type: 'finish' })}
+                    onClick={() => dispatch({ type: 'escape' })}
                   >
-                    <FileText aria-hidden /> Read your Reflection Report
+                    <DoorOpen aria-hidden /> Run out through the gate
                   </motion.button>
                 )}
               </AnimatePresence>

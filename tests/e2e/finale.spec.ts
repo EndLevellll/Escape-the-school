@@ -10,6 +10,14 @@ async function typeCode(page: Page, code: string) {
   await keypad.getByRole('button', { name: 'Open the door' }).click()
 }
 
+test('Enter opens the door even after clicking the keypad buttons', async ({ page }) => {
+  await seedSave(page, { cleared: [...ALL] })
+  const keypad = page.getByLabel('Exit door keypad')
+  for (const d of EXIT_CODE) await keypad.getByRole('button', { name: d, exact: true }).click()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Run!' })).toBeVisible()
+})
+
 test('a wrong exit code keeps the door shut', async ({ page }) => {
   await seedSave(page, { cleared: [...ALL] })
   await typeCode(page, '00000')
@@ -29,10 +37,16 @@ for (const route of ['The slide', 'The wooden walkway'] as const) {
     let previous: string | null = null
     for (let i = 0; i < questions; i++) previous = await answerYardQuestion(page, previous)
 
-    await expect(page.getByText('You escaped!')).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByText('You escaped!').first()).toBeVisible({ timeout: 20_000 })
+    // out through the gate: the escape scene, then the report
+    await page.getByRole('button', { name: 'Run out through the gate' }).click({ timeout: 20_000 })
     await page.getByRole('button', { name: 'Read your Reflection Report' }).click({ timeout: 20_000 })
     await expect(page.getByRole('heading', { name: 'Reflection Report' })).toBeVisible()
     await expect(page.getByText(/Phoenixes: \+\d+ house points/)).toBeVisible()
     await expect(page.getByLabel(/^Grade /)).toBeVisible()
+
+    // Play again keeps your house
+    await page.getByRole('button', { name: 'Play again' }).click()
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('escape-the-school:save:v1') ?? '{}').house)).toBe('phoenixes')
   })
 }
