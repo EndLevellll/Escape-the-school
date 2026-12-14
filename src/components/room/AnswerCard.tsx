@@ -159,6 +159,26 @@ export function AnswerCard({ question, surface, onCorrect, onWrong, onHint, onSa
         <label htmlFor={`${id}-a`} className={`block ${look.labelClass}`}>
           {look.label}
         </label>
+        {question.wordBank && (
+          // Choose from these words: it tests understanding, not spelling.
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Word bank: choose one">
+            {question.wordBank.map((w) => (
+              <button
+                key={w}
+                type="button"
+                aria-pressed={value.trim().toLowerCase() === w.toLowerCase()}
+                onClick={() => {
+                  sfx.key()
+                  setValue(w)
+                  setFeedback(null)
+                }}
+                className="min-h-[40px] rounded-full border-2 border-current/30 bg-white/40 px-3 font-semibold transition-[background-color,border-color,transform] duration-150 hover:border-current/60 active:scale-95 aria-pressed:border-[#a8341a] aria-pressed:bg-[#a8341a] aria-pressed:text-white"
+              >
+                {w}
+              </button>
+            ))}
+          </div>
+        )}
         <motion.div animate={shake} className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end">
           <input
             ref={input}
@@ -206,6 +226,7 @@ export function AnswerCard({ question, surface, onCorrect, onWrong, onHint, onSa
       {/* Hints: three sticky notes, folded shut until you open them */}
       <div className="mt-3">
         <h3 className="sr-only">Hints</h3>
+        <p className="mb-2 text-xs font-bold opacity-70">Hints: −2 points each on your final grade. A wrong guess: −3.</p>
         <ol className="grid gap-3 sm:grid-cols-3">
           {HINT_NAMES.map((name, i) => {
             const shown = i < hints

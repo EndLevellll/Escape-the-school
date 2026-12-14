@@ -37,8 +37,6 @@ export const levels: Level[] = [
       { id: 'math-desk', label: "Teacher's desk drawer", at: [560, 560, 440, 140], kind: 'digit', text: 'Under a pile of marked tests: a sticky note with one big number.' },
       { id: 'math-bin', label: 'Recycling bin', at: [1100, 590, 90, 115], kind: 'excuse', text: '"I was helping a lost calculator find its way home."' },
       { id: 'math-board', label: 'Notice board', at: [1270, 220, 260, 190], kind: 'note', text: '"Maths club: every number welcome. Even the irrational ones."' },
-      { id: 'math-whiteboard', label: 'Whiteboard', at: [470, 150, 660, 330], kind: 'empty', text: 'Someone drew a very good Mr. Kevin and then rubbed half of it out. Nothing hidden.' },
-      { id: 'math-window', label: 'Window', at: [60, 170, 300, 300], kind: 'empty', text: 'Just the willows outside, swaying. Nothing here.' },
     ],
     questions: [
       {
@@ -117,8 +115,6 @@ export const levels: Level[] = [
       { id: 'hist-vase', label: 'Greek vase replica', at: [366, 222, 64, 90], kind: 'digit', text: 'Rolled up inside the vase: a scrap of papyrus with a number on it.' },
       { id: 'hist-scroll', label: 'World map poster', at: [500, 200, 200, 120], kind: 'excuse', text: '"I was busy conquering Gaul. It took longer than expected."' },
       { id: 'hist-drawer', label: 'Timeline poster', at: [900, 240, 210, 120], kind: 'note', text: 'Pencilled under 1492: "DQVZHU WKH TXHVWLRQV." (Shift back 3.)' },
-      { id: 'hist-globe', label: 'Old globe', at: [234, 230, 76, 80], kind: 'empty', text: 'This globe still shows the Roman Empire. Nothing hidden.' },
-      { id: 'hist-stairs', label: 'Open door to the stairs', at: [1280, 240, 230, 420], kind: 'empty', text: 'Wooden stairs going up. You can hear footsteps somewhere. Better not.' },
     ],
     questions: [
       {
@@ -173,15 +169,15 @@ export const levels: Level[] = [
       },
       {
         difficulty: '11th grade',
-        q: 'Decode it, then answer it:',
-        visual: { kind: 'cipherText', text: 'ZKLFK 1648 WUHDWLHV HQGHG WKH WKLUWB BHDUV ZDU?' },
+        q: "Which treaties ended the Thirty Years' War in 1648? Mr. Kevin wrote the name in code (shift every letter 3 back):",
+        visual: { kind: 'cipherText', text: 'ZHVWSKDOLD' },
         interactive: { kind: 'cipherWheel' },
         reactions: [{ match: ['versailles', 'treaty of versailles'], line: 'Versailles is the wrong war. Try about 270 years earlier.' }],
         answers: ['westphalia', 'peace of westphalia', 'the peace of westphalia', 'treaty of westphalia', 'treaties of westphalia'],
         hints: [
-          "First decode it (shift back 3). The question asks which treaties ended the Thirty Years' War.",
-          'Example: ZKDW shifted back 3 is WHAT.',
-          "Decoded: WHICH 1648 TREATIES ENDED THE THIRTY YEARS WAR? The Peace of W _ _ _ _ _ _ _ _ _",
+          'Turn the wheel to +3, then find each coded letter on the INNER ring and read the outer letter above it.',
+          'Example: Z on the inner ring sits under W, H sits under E. So it starts W E…',
+          'The Peace of W E S T _ _ _ _ _ _',
         ],
         lesson:
           "The Peace of Westphalia (1648) ended the Thirty Years' War in Europe. Historians see it as the start of the modern idea of state sovereignty: each state rules its own territory.",
@@ -204,7 +200,6 @@ export const levels: Level[] = [
       { id: 'lib-book', label: 'A book that sticks out', at: [384, 276, 52, 84], kind: 'digit', text: 'It is hollow! Inside, a bookmark with a number written in fancy ink.' },
       { id: 'lib-lamp', label: 'Beanbag', at: [556, 770, 184, 130], kind: 'excuse', text: '"I sat on a beanbag to read one page. Then it was 3 o\'clock."' },
       { id: 'lib-shelf', label: 'Paper lanterns', at: [566, 96, 308, 100], kind: 'note', text: 'A label on the red one: "Overdue since 1987: How to Avoid Reflection, by Anonymous."' },
-      { id: 'lib-bin', label: 'Balcony doors', at: [560, 200, 480, 300], kind: 'empty', text: 'Locked. The balcony will have to wait. Nothing useful.' },
     ],
     questions: [
       {
@@ -255,6 +250,7 @@ export const levels: Level[] = [
         difficulty: 'Harder',
         q: '"The wind whispered through the trees." Which literary device is this?',
         answers: ['personification'],
+        wordBank: ['simile', 'metaphor', 'personification', 'alliteration'],
         reactions: [{ match: ['metaphor', 'simile'], line: 'Close cousin. But who usually whispers?' }, { match: ['onomatopoeia'], line: 'Whisper is a sound word, sure. But wind is not a person.' }],
         hints: [
           'Can wind really whisper? Who usually does that?',
@@ -267,6 +263,7 @@ export const levels: Level[] = [
         difficulty: '11th grade',
         q: 'In Romeo and Juliet, the audience knows Juliet is only asleep, but Romeo believes she is dead. What is this technique called?',
         answers: ['dramatic irony'],
+        wordBank: ['foreshadowing', 'dramatic irony', 'soliloquy', 'cliffhanger'],
         reactions: [{ match: ['irony'], line: 'Yes, irony. WHICH kind?' }, { match: ['foreshadowing'], line: 'Good guess. But the audience KNOWS. Romeo does not.' }],
         hints: [
           "The audience knows something a character doesn't.",
@@ -294,8 +291,6 @@ export const levels: Level[] = [
       { id: 'sci-cabinet', label: 'Lab coat pockets', at: [266, 380, 306, 156], kind: 'digit', text: 'In the pocket of the smallest coat: a folded note with a number on it.' },
       { id: 'sci-goggles', label: 'Sink', at: [160, 616, 210, 160], kind: 'excuse', text: '"My goggles fogged up and I walked the wrong way for 40 minutes."' },
       { id: 'sci-beaker', label: 'DANGER door', at: [1400, 250, 150, 400], kind: 'note', text: 'A sign on the door: "DO NOT DRINK ANYTHING IN HERE. This means you, Kevin."' },
-      { id: 'sci-drawer', label: 'Planet mobile', at: [960, 110, 320, 140], kind: 'empty', text: 'You give Saturn a spin. It turns slowly. Nothing hidden in the solar system today.' },
-      { id: 'sci-mirrors', label: 'Geometric mirrors', at: [1140, 250, 190, 170], kind: 'empty', text: 'You see yourself four times. All four of you should be answering questions.' },
     ],
     questions: [
       {
@@ -349,7 +344,7 @@ export const levels: Level[] = [
       },
       {
         difficulty: '11th grade',
-        q: 'How many moles are in 36 g of water? (H = 1, O = 16)',
+        q: 'How many moles are in 36 g of water (H₂O)? Use moles = mass ÷ molar mass. (H = 1, O = 16)',
         answers: ['2', 'two'],
         hints: [
           'First find the molar mass of H₂O.',
@@ -376,7 +371,6 @@ export const levels: Level[] = [
       { id: 'comp-printer', label: 'Computer with headphones', at: [1256, 444, 154, 92], kind: 'digit', text: 'You wiggle the mouse. The screen wakes up showing one big number.' },
       { id: 'comp-keyboard', label: 'Old computer', at: [936, 444, 154, 92], kind: 'excuse', text: '"My computer was updating. 1 of 847 updates."' },
       { id: 'comp-monitor', label: 'Browser stickers', at: [990, 180, 600, 120], kind: 'note', text: 'Written tiny under the stickers: "01001011 01000101 01010110 01001001 01001110" (that spells KEVIN).' },
-      { id: 'comp-bin', label: 'Whiteboard', at: [40, 200, 420, 250], kind: 'empty', text: '"Password: password". Someone has underlined it twice. Nothing hidden.' },
     ],
     questions: [
       {
@@ -428,7 +422,8 @@ export const levels: Level[] = [
       },
       {
         difficulty: '11th grade',
-        q: 'What is the hexadecimal number FF in decimal?',
+        q: 'What is the hexadecimal number FF in decimal? (In hex, A–F mean 10–15.)',
+        interactive: { kind: 'hexDials' },
         answers: ['255'],
         reactions: [{ match: ['1515'], line: 'Hex is not two numbers glued together.' }, { match: ['256'], line: 'Off by one. Count from zero.' }],
         hints: [
@@ -494,24 +489,25 @@ export const levels: Level[] = [
       },
       {
         difficulty: 'Harder',
-        q: 'A 5 kg cart accelerates at 4 m/s². What force (in N) pushes it?',
+        q: 'A 5 kg cart speeds up from 0 to 12 m/s in 3 seconds. What force (in N) pushes it?',
         answers: ['20'],
+        reactions: [{ match: ['60'], line: 'You used the speed, not the acceleration. How fast does the speed change each second?' }],
         hints: [
-          "Use Newton's second law: F = m × a.",
-          'Example: 2 kg at 3 m/s² needs 2 × 3 = 6 N.',
-          'What is 5 × 4?',
+          "Two steps: first the acceleration (change in speed ÷ time), then Newton's second law, F = m × a.",
+          'Example: 0 to 6 m/s in 2 s is 3 m/s². A 2 kg cart then needs 2 × 3 = 6 N.',
+          'Acceleration = 12 ÷ 3 = 4 m/s². Now F = 5 × 4 = ?',
         ],
-        lesson: 'F = 5 × 4 = 20 N. More mass or more acceleration needs more force.',
+        lesson: 'a = 12 ÷ 3 = 4 m/s², so F = 5 × 4 = 20 N. More mass or more acceleration needs more force.',
       },
       {
         difficulty: '11th grade',
-        q: 'An object is 30 cm in front of a concave mirror with a focal length of 10 cm. How far from the mirror is the image, in cm?',
+        q: 'An object is 30 cm in front of a concave mirror with a focal length of 10 cm. How far from the mirror is the image, in cm? Use 1/f = 1/dₒ + 1/dᵢ.',
         mirror: true,
         interactive: { kind: 'pocketMirror' },
         answers: ['15'],
         reactions: [{ match: ['7.5', '7,5'], line: 'You added the fractions. Subtract: 1/10 minus 1/30.' }],
         hints: [
-          'Use the mirror equation: 1/f = 1/dₒ + 1/dᵢ.',
+          'Put in what you know: 1/10 = 1/30 + 1/dᵢ, then get 1/dᵢ on its own.',
           'Example: f = 10 and dₒ = 20 gives 1/dᵢ = 1/10 − 1/20 = 1/20, so dᵢ = 20 cm.',
           '1/dᵢ = 1/10 − 1/30 = 2/30 = 1/15. So dᵢ = ?',
         ],

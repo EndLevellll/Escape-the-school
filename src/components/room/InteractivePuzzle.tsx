@@ -27,9 +27,11 @@ export function InteractivePuzzle({ puzzle, questionText, onFill }: Props) {
     case 'acrostic':
       return <Acrostic lines={puzzle.lines} onFill={onFill} />
     case 'lockDials':
-      return <LockDials numbers={puzzle.numbers} symbols={puzzle.symbols} onFill={onFill} />
+      return <LockDials numbers={puzzle.numbers} symbols={puzzle.symbols} />
     case 'pocketMirror':
       return <PocketMirror text={questionText} />
+    case 'hexDials':
+      return <HexDials />
   }
 }
 
@@ -210,15 +212,16 @@ function Acrostic({ lines, onFill }: { lines: string[]; onFill: (v: string) => v
   )
 }
 
-/* ---------- Lock dials that take element symbols ---------- */
-function LockDials({ numbers, symbols, onFill }: { numbers: number[]; symbols: string[]; onFill: (v: string) => void }) {
+/* ---------- Lock dials that take element symbols ----------
+   The dials are a tool to work it out with; they don't type into the answer box
+   (that kept mixing dial letters with what the player typed). */
+function LockDials({ numbers, symbols }: { numbers: number[]; symbols: string[] }) {
   const [idx, setIdx] = useState<number[]>(numbers.map(() => 0))
   const spin = (d: number, delta: number) => {
     sfx.key()
-    const next = idx.map((v, i) => (i === d ? (v + delta + symbols.length) % symbols.length : v))
-    setIdx(next)
-    onFill(next.map((i) => symbols[i]).join(''))
+    setIdx(idx.map((v, i) => (i === d ? (v + delta + symbols.length) % symbols.length : v)))
   }
+  const spelled = idx.map((i) => symbols[i]).join('')
   return (
     <div className="mt-5">
       <div className="flex justify-center gap-2 sm:gap-3">
@@ -250,7 +253,48 @@ function LockDials({ numbers, symbols, onFill }: { numbers: number[]; symbols: s
           </div>
         ))}
       </div>
-      <p className="mt-3 text-center text-sm font-bold opacity-90">Turn each dial to the element with that atomic number.</p>
+      <p className="mt-3 text-center text-sm font-bold opacity-90" aria-live="polite">
+        Turn each dial to the element with that atomic number. The dials spell: <span className="font-display text-base tracking-wide">{spelled}</span>
+      </p>
+      <p className="text-center text-sm opacity-80">Then type the word into the answer box.</p>
+    </div>
+  )
+}
+
+/* ---------- Hex dials: two hex digits and what they're worth ---------- */
+const HEX = '0123456789ABCDEF'
+function HexDials() {
+  const [d, setD] = useState([0, 0]) // [16s place, 1s place]
+  const spin = (i: number, delta: number) => {
+    sfx.key()
+    setD(d.map((v, j) => (j === i ? (v + delta + 16) % 16 : v)))
+  }
+  const total = d[0] * 16 + d[1]
+  return (
+    <div className="mt-5">
+      <div className="flex items-start justify-center gap-4">
+        {[16, 1].map((place, i) => (
+          <div key={place} className="flex flex-col items-center gap-1">
+            <span className="text-xs font-bold uppercase tracking-wide opacity-80">{place === 16 ? "16s place" : "1s place"}</span>
+            <button type="button" className="icon-btn !h-9 !w-12" onClick={() => spin(i, 1)} aria-label={`${place}s digit up`}>
+              <ChevronUp size={18} aria-hidden />
+            </button>
+            <div className="grid h-16 w-14 place-items-center rounded-md border-2 border-[#3dff7a]/60 bg-black font-display text-3xl text-[#3dff7a]" aria-live="polite" aria-label={`${place}s digit: ${HEX[d[i]]}`}>
+              {HEX[d[i]]}
+            </div>
+            <button type="button" className="icon-btn !h-9 !w-12" onClick={() => spin(i, -1)} aria-label={`${place}s digit down`}>
+              <ChevronDown size={18} aria-hidden />
+            </button>
+            <span className="tabular font-mono text-sm opacity-90">
+              {d[i]} × {place} = {d[i] * place}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-center font-mono text-sm opacity-90">A=10 B=11 C=12 D=13 E=14 F=15</p>
+      <p className="mt-1 text-center font-bold" aria-live="polite">
+        Hex <span className="font-display">{HEX[d[0]]}{HEX[d[1]]}</span> = <span className="tabular font-display text-xl text-[#3dff7a]">{total}</span> in decimal
+      </p>
     </div>
   )
 }

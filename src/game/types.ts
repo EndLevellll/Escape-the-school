@@ -21,6 +21,7 @@ export type Visual =
  * - acrostic: tap the first letter of each poem line; fills the answer
  * - lockDials: turn dials to element symbols; fills the answer
  * - pocketMirror: hold a mirror up to backwards writing to read it
+ * - hexDials: set a two-digit hex number and watch it add up in decimal
  */
 export type Interactive =
   | { kind: 'cipherWheel'; startShift?: number }
@@ -28,6 +29,7 @@ export type Interactive =
   | { kind: 'acrostic'; lines: string[] }
   | { kind: 'lockDials'; numbers: number[]; symbols: string[] }
   | { kind: 'pocketMirror' }
+  | { kind: 'hexDials' }
 
 /** Mr. Kevin's comeback when the player types this exact wrong answer. */
 export interface Reaction {
@@ -47,6 +49,8 @@ export interface Question {
   reactions?: Reaction[]
   /** Show the question in mirror writing. */
   mirror?: boolean
+  /** Words to choose from, shown under the question; clicking one puts it in the answer box. */
+  wordBank?: string[]
 }
 
 /** Something drawn in a room that the player can click while looking around. */

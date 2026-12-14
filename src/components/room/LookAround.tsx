@@ -15,8 +15,8 @@ const SCENE_W = 1600
 const SCENE_H = 900
 /** How far in we are zoomed, compared with seeing the whole width of the room. */
 const ZOOM = 1.8
-/** Seconds before the right object starts to glow. */
-const HINT_AFTER = 30
+/** Seconds before the right object starts to glow (short, so nobody wanders around for long). */
+const HINT_AFTER = 8
 
 interface Props {
   room: LevelId

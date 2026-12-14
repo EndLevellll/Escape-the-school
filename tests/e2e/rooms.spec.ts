@@ -21,9 +21,9 @@ test('the Classroom: wrong answers, English please, then clear the room', async 
   await expect(page.getByText(school.lines.wrong).first()).toBeVisible()
 
   await answerAllQuestions(page)
-  // Looking around: a wrong object gives a joke, the bin holds an excuse note.
-  await searchObject(page, 'Window')
-  await expect(page.getByText('Just the willows outside')).toBeVisible()
+  // Looking around: the notice board has a joke, the bin holds an excuse note.
+  await searchObject(page, 'Notice board')
+  await expect(page.getByText('Maths club: every number welcome')).toBeVisible()
   await searchObject(page, 'Recycling bin')
   await expect(page.getByText('Excuse note found!')).toBeVisible()
   await findDigit(page, 'math')

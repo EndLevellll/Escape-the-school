@@ -1,7 +1,7 @@
 /* Opening screen: the BIS yard at night, drawn from photos of the real school.
    One window is lit, Mr. Kevin's silhouette passes it, and his flashlight
    sweeps across the yard. The game ends in this same yard at sunrise. */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Fish, Flame, PawPrint, Play, RotateCcw, X } from 'lucide-react'
 import { YardScene } from '../components/scenes/YardScene'
@@ -14,6 +14,19 @@ import { sfx, startMusic } from '../game/audio'
 import { durations, easings, springs } from '../game/motion'
 
 export function StartScreen() {
+  // Music on the title screen. Browsers only allow sound after the player does something,
+  // so it starts with the first click, tap or key press anywhere on this screen.
+  useEffect(() => {
+    const go = () => startMusic()
+    const opts = { once: true, capture: true } as const
+    window.addEventListener('pointerdown', go, opts)
+    window.addEventListener('keydown', go, opts)
+    return () => {
+      window.removeEventListener('pointerdown', go, opts)
+      window.removeEventListener('keydown', go, opts)
+    }
+  }, [])
+
   const { state, dispatch } = useGame()
   const saved = hasProgress(state)
 
@@ -83,6 +96,13 @@ export function StartScreen() {
             <p className="font-hand text-2xl leading-snug sm:text-[1.7rem]">{story.intro[0]}</p>
             <p className="font-hand text-2xl leading-snug text-[#b5361a] sm:text-[1.7rem]">{story.intro[1]}</p>
             <p className="mt-2 font-semibold leading-relaxed">{story.intro[2]}</p>
+            <h2 className="mt-4 font-display text-lg">How to play</h2>
+            <ol className="mt-1 list-decimal space-y-0.5 pl-6 font-semibold">
+              <li>In each room, answer 5 questions. Stuck? Use a hint: it costs less than a wrong guess.</li>
+              <li>Then look around the room to find a hidden digit of the exit code.</li>
+              <li>In the hallways, avoid Mr. Kevin: hide if he comes your way.</li>
+            </ol>
+            <p className="mt-2 text-sm font-bold opacity-75">About 20–30 minutes · 6 rooms · 30 questions</p>
           </motion.section>
 
           <motion.div

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Check, KeyRound, Sparkles } from 'lucide-react'
 import { levels } from '../data/levels'
-import { houseTaunts, kevinTaunts } from '../data/story'
+import { houseTaunts, kevinTaunts, roomStartLines } from '../data/story'
 import { houseName } from '../data/school'
 import { Hud } from '../components/hud/Hud'
 import { Dialog } from '../components/ui/Dialog'
@@ -37,7 +37,7 @@ export function RoomPage() {
   const [burst, setBurst] = useState(0)
   const [peek, setPeek] = useState<{ line: string; key: number } | null>(null)
   const peekTimer = useRef<number>()
-  const [cafeLine, setCafeLine] = useState(`${school.lines.levelStart} Five questions. Then we talk about that reflection.`)
+  const [cafeLine, setCafeLine] = useState(`${roomStartLines.cafeteria} Five questions. Then we talk about that reflection.`)
   // A value a hands-on puzzle typed in; it belongs to one question only (q = question index).
   const [filled, setFilled] = useState<{ value: string; n: number; q: number } | undefined>()
 
@@ -198,9 +198,12 @@ export function RoomPage() {
               <h2 id="intro-title" className="font-display text-2xl">{level.name}</h2>
               <p className="mt-3 font-hand text-2xl leading-snug">{level.intro}</p>
               <p className="mt-3 rounded-lg bg-paper-ink/5 px-3 py-2 font-semibold">
-                <span className="font-display text-sm">Mr. Kevin:</span> “{school.lines.levelStart}”
+                <span className="font-display text-sm">Mr. Kevin:</span> “{roomStartLines[level.id] ?? school.lines.levelStart}”
               </p>
-              <p className="mt-3 font-semibold">Five questions, from easy to 11th grade. Stuck? Each question has three hints. The exit-code digit is hidden somewhere in this room. Answer all five, then look around and find it.</p>
+              {/* the full rules only in the first room; after that you know them */}
+              {state.cleared.length === 0 && (
+                <p className="mt-3 font-semibold">Five questions, from easy to 11th grade. Stuck? Each question has three hints (a hint costs 2 points of your final grade, a wrong answer 3). The exit-code digit is hidden somewhere in this room. Answer all five, then look around and find it.</p>
+              )}
               <button type="button" data-autofocus className="btn-game mt-5" onClick={() => setShowIntro(false)}>
                 Start
               </button>
@@ -304,6 +307,7 @@ function LessonDialog({ lesson, last, onNext }: { lesson: { q: Question; given: 
         <button type="button" data-autofocus className="btn-game mint mt-6" onClick={onNext}>
           {last ? 'Finish the room' : 'Next question'}
         </button>
+        <p className="mt-2 text-sm opacity-70">Press Enter to go on.</p>
       </div>
     </Dialog>
   )

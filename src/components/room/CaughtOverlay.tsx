@@ -39,7 +39,7 @@ export function CaughtOverlay() {
               Caught!
             </motion.h2>
             <p className="paper relative mt-5 px-5 py-3 font-hand text-2xl">{line}</p>
-            <p className="mt-3 text-sm font-semibold text-mist">You keep all your progress. He walks you back to the main entrance.</p>
+            <p className="mt-3 text-sm font-semibold text-mist">You keep all your progress, but it costs 10 points of your final grade. He walks you back to the main entrance.</p>
             <button type="button" data-autofocus className="btn-game mt-5" onClick={() => dispatch({ type: 'caughtDone' })}>
               Keep going
             </button>

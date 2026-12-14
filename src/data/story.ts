@@ -85,3 +85,13 @@ export const endings = [
 export function escapeScore(stats: { wrong: number; hints: number; caught: number }) {
   return Math.max(0, Math.min(100, 100 - stats.wrong * 3 - stats.hints * 2 - stats.caught * 10))
 }
+
+/** What Mr. Kevin says as you walk into each room (a different line each time). */
+export const roomStartLines: Record<string, string> = {
+  math: "Phones away. Let's begin.",
+  history: 'History repeats itself. Your mistakes better not.',
+  library: 'Quiet, please. This is a library. Whisper your answers.',
+  science: 'Goggles on. Nothing in here is a snack.',
+  computer: 'No, you may not check your messages first.',
+  cafeteria: 'Sit. Lunch is over. Reflection is not.',
+}

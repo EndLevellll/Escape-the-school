@@ -260,8 +260,8 @@ export function SchoolMap() {
                       onClick={() => void hideAt(spot)}
                       aria-label={inHere ? `Hiding in ${spot.name}` : `Hide in ${spot.name}`}
                       aria-pressed={inHere}
-                      className={`absolute flex -translate-x-1/2 items-center gap-1 rounded-full border-2 px-2 py-0.5 font-display text-[clamp(8px,0.9vw,12px)] shadow transition-[background-color,transform] duration-150 active:scale-95 ${
-                        inHere ? 'border-mint bg-mint text-[#0f2d1a]' : 'border-white/40 bg-ink/85 text-white hover:bg-ink'
+                      className={`absolute flex -translate-x-1/2 items-center gap-1 rounded-full border-2 px-2.5 py-1 font-display text-[clamp(9px,1.05vw,14px)] shadow transition-[background-color,transform] duration-150 active:scale-95 ${
+                        inHere ? 'border-mint bg-mint text-[#0f2d1a]' : 'border-black/50 bg-amber text-paper-ink shadow-[0_0_14px_rgb(255_200_87/0.55)] hover:brightness-110'
                       }`}
                       style={{ left: `${spot.x}%`, top: `${FLOOR_Y[spot.floor] - 23}%` }}
                     >
