@@ -172,7 +172,9 @@ export function AnswerCard({ question, surface, onCorrect, onWrong, onHint, onSa
                   setValue(w)
                   setFeedback(null)
                 }}
-                className="min-h-[40px] rounded-full border-2 border-current/30 bg-white/40 px-3 font-semibold transition-[background-color,border-color,transform] duration-150 hover:border-current/60 active:scale-95 aria-pressed:border-[#a8341a] aria-pressed:bg-[#a8341a] aria-pressed:text-white"
+                className={`min-h-[40px] rounded-full border-2 px-3 font-semibold transition-[background-color,border-color,transform] duration-150 active:scale-95 ${
+                  value.trim().toLowerCase() === w.toLowerCase() ? 'border-[#7c2128] bg-[#7c2128] text-white' : 'border-current/30 bg-white/40 hover:border-current/60'
+                }`}
               >
                 {w}
               </button>

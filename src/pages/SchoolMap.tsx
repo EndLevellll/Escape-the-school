@@ -14,7 +14,7 @@ import { levels } from '../data/levels'
 import { kevinWalkLines } from '../data/story'
 import { Hud } from '../components/hud/Hud'
 import { HidingFront, type HidePhase } from '../components/school/HidingPlaces'
-import { SchoolBuilding } from '../components/school/SchoolBuilding'
+import { SchoolBuilding, TaigansPoster } from '../components/school/SchoolBuilding'
 import { RoomDoor, type DoorHandle, type DoorState } from '../components/school/RoomDoor'
 import { Student } from '../components/characters/Student'
 import { MrKevin } from '../components/characters/MrKevin'
@@ -222,6 +222,8 @@ export function SchoolMap() {
 
               {/* darkness + flashlight */}
               <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-10" style={{ background: darkness }} />
+
+              <TaigansPoster />
 
               {/* doors sit above the darkness so they stay readable */}
               <div className="absolute inset-0 z-20">

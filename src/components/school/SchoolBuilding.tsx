@@ -1,6 +1,7 @@
 /* The static artwork of the school cutaway: three floors, two stairwells,
    lockers, windows, notice boards and ceiling lamps.
    Everything is positioned in % of the map box (see game/map.ts). */
+import taigans from '../../assets/taigans.png'
 import { BOX_X, BUSH_X, CURTAIN, FLOOR_TOP, FLOOR_Y, STAIRS } from '../../game/map'
 
 const FLOORS = [3, 2, 1] as const
@@ -75,7 +76,6 @@ function FloorBand({ floor }: { floor: 1 | 2 | 3 }) {
           <NoticeBoard x={50} />
           <Window x={17.5} />
           <Lockers x={LOCKERS.x} width={LOCKERS.width} />
-          <Pennant x={39.5} />
           <WaterCooler x={64} />
           <PottedPlant x={BUSH_X} />
         </>
@@ -362,12 +362,16 @@ function FlagBunting({ from, to }: { from: number; to: number }) {
   )
 }
 
-/** Go Taigans! The school team's pennant. */
-function Pennant({ x }: { x: number }) {
+/** Go Taigans! The school team's poster on floor 2, between the Library and the notice board.
+    The map draws it above the night darkness; its own little lamp keeps it lit. */
+export function TaigansPoster() {
   return (
-    <div className="absolute -translate-x-1/2 border border-[#d0d3d8] bg-white px-[0.4%] py-[0.3%] text-center shadow" style={{ left: `${x}%`, top: '18%', width: '6%' }}>
-      <div className="mx-auto aspect-square w-[60%] rounded-full bg-[#ffc61a]" />
-      <span className="block font-display text-[clamp(6px,0.75vw,11px)] leading-tight text-[#1f3f8f]">TAIGANS</span>
+    <div className="pointer-events-none absolute z-[11] -translate-x-1/2" style={{ left: '36.7%', top: `${FLOOR_TOP[2] + 7}%`, width: '6.2%' }}>
+      <div aria-hidden className="absolute -inset-[35%] rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(255 225 150 / 0.4), transparent)' }} />
+      <div aria-hidden className="relative mx-auto h-[3px] w-[45%] rounded-full bg-[#ffe9a8]" />
+      <div className="relative mt-[4%] border border-[#d0d3d8] bg-white p-[3%] shadow">
+        <img src={taigans} alt="Taigans, the school team" className="block w-full" draggable={false} />
+      </div>
     </div>
   )
 }
