@@ -42,6 +42,10 @@ export function Hud({ left }: { left?: ReactNode }) {
 
       <CodeNotebook />
 
+      {state.judge && (
+        <span className="rounded-full border-2 border-amber/60 bg-amber/15 px-2 py-0.5 font-display text-xs text-amber">Judge mode</span>
+      )}
+
 
       <div className="ml-auto flex items-center gap-2">
         <PursuitMeter threat={state.threat} />

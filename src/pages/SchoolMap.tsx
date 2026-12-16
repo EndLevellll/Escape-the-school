@@ -214,6 +214,7 @@ export function SchoolMap() {
                 playerY={y}
                 playerFloor={here.floor}
                 threat={state.threat}
+                judge={state.judge}
                 paused={state.caught}
                 hiddenRef={hiddenRef}
                 onCatch={() => dispatch({ type: 'caughtNow' })}
@@ -319,6 +320,9 @@ function pose(hide: { place: HidePlace; phase: HidePhase } | null) {
 
 const KEVIN_SPEED = [8, 10, 13, 17] // % of map width per second, by danger level
 const HUNT_CHANCE = [0.2, 0.35, 0.6, 0.9] // how often he heads for your floor
+// Judge mode: always at a slow stroll, and he rarely comes looking for you.
+const JUDGE_SPEED = 6
+const JUDGE_HUNT = 0.12
 const CATCH_X = 4.5
 /* Only for the automated tests: 'calm' = he can't catch anyone, 'hunt' = he always heads for you.
    Players never set this, so for them he roams normally. */
@@ -336,6 +340,7 @@ interface KevinProps {
   playerY: MotionValue<number>
   playerFloor: 1 | 2 | 3
   threat: number
+  judge: boolean
   paused: boolean
   hiddenRef: { current: boolean }
   onCatch: () => void
@@ -343,7 +348,7 @@ interface KevinProps {
 }
 
 /** Mr. Kevin roaming the school with his flashlight, taking the stairs between floors. */
-function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, onCatch, onSneakPast }: KevinProps) {
+function KevinOnMap({ playerX, playerY, playerFloor, threat, judge, paused, hiddenRef, onCatch, onSneakPast }: KevinProps) {
   const band = threatBand(threat)
   const live = useRef({ band, playerFloor, paused, onCatch, onSneakPast })
   live.current = { band, playerFloor, paused, onCatch, onSneakPast }
@@ -359,7 +364,7 @@ function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, 
   const [coming, setComing] = useState<number | null>(null)
   const [onYourFloor, setOnYourFloor] = useState(false)
   const [line, setLine] = useState<string | null>(null)
-  const fast = band === 3
+  const fast = band === 3 && !judge
 
   // Walk, stop and look, pick somewhere else to go. Often that's your floor.
   useEffect(() => {
@@ -372,7 +377,7 @@ function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, 
       const dx = p.x - kx.get()
       const dy = p.y - ky.get()
       if (Math.abs(dx) > 0.2) setGait(dx < 0 ? 'left' : 'right')
-      const duration = Math.max(0.2, Math.hypot(dx, dy * 0.8) / KEVIN_SPEED[live.current.band])
+      const duration = Math.max(0.2, Math.hypot(dx, dy * 0.8) / (judge ? JUDGE_SPEED : KEVIN_SPEED[live.current.band]))
       anims = [animate(kx, p.x, { duration, ease: 'linear' }), animate(ky, p.y, { duration, ease: 'linear' })]
       await Promise.all(anims)
     }
@@ -381,7 +386,7 @@ function KevinOnMap({ playerX, playerY, playerFloor, threat, paused, hiddenRef, 
       await pause(mode === 'hunt' ? 300 : 2500)
       while (!cancelled) {
         const { band: b, playerFloor: pf } = live.current
-        const hunting = mode === 'hunt' || Math.random() < HUNT_CHANCE[b]
+        const hunting = mode === 'hunt' || Math.random() < (judge ? JUDGE_HUNT : HUNT_CHANCE[b])
         const target = (hunting ? pf : ([1, 2, 3] as const)[Math.floor(Math.random() * 3)]) as 1 | 2 | 3
         const tx = hunting && target === pf ? Math.min(86, Math.max(14, playerX.get() + (Math.random() * 20 - 10))) : 20 + Math.random() * 60
         if (target !== cur.floor && target === pf) {

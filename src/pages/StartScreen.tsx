@@ -37,10 +37,10 @@ export function StartScreen() {
     sfx.door()
     dispatch({ type: 'continue' })
   }
-  const start = (house: HouseId) => {
+  const start = (house: HouseId, judge: boolean) => {
     startMusic()
     sfx.bell()
-    dispatch({ type: 'newGame', house })
+    dispatch({ type: 'newGame', house, judge })
   }
 
   return (
@@ -98,11 +98,11 @@ export function StartScreen() {
             <p className="mt-2 font-semibold leading-relaxed">{story.intro[2]}</p>
             <h2 className="mt-4 font-display text-lg">How to play</h2>
             <ol className="mt-1 list-decimal space-y-0.5 pl-6 font-semibold">
-              <li>In each room, answer 5 questions. Stuck? Use a hint: it costs less than a wrong guess.</li>
+              <li>In each room, answer the questions. Stuck? Use a hint: it costs less than a wrong guess.</li>
               <li>Then look around the room to find a hidden digit of the exit code.</li>
               <li>In the hallways, avoid Mr. Kevin: hide if he comes your way.</li>
             </ol>
-            <p className="mt-2 text-sm font-bold opacity-75">About 20–30 minutes · 6 rooms · 30 questions</p>
+            <p className="mt-2 text-sm font-bold opacity-75">About 20–30 minutes · 6 rooms · 30 questions. Short on time? Pick Judge mode: about 10 minutes.</p>
           </motion.section>
 
           <motion.div
@@ -137,13 +137,18 @@ export function StartScreen() {
   )
 }
 
+const GAME_MODES = [
+  { judge: false, name: 'Full game', text: '30 questions, 20–30 minutes.' },
+  { judge: true, name: 'Judge mode', text: '18 questions, about 10 minutes. Choices on the hardest ones, and a slower Mr. Kevin.' },
+]
 const HOUSE_ICONS = { paw: PawPrint, flame: Flame, fish: Fish }
 
 /** Pick your house before a new game. Mr. Kevin will remember it. */
-function HousePicker({ onPick, onClose }: { onPick: (h: HouseId) => void; onClose: () => void }) {
+function HousePicker({ onPick, onClose }: { onPick: (h: HouseId, judge: boolean) => void; onClose: () => void }) {
+  const [judge, setJudge] = useState(false)
   return (
     <motion.div
-      className="fixed inset-0 z-50 grid place-items-center bg-ink/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink/80 p-4 backdrop-blur-sm"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -165,7 +170,26 @@ function HousePicker({ onPick, onClose }: { onPick: (h: HouseId) => void; onClos
         <button type="button" onClick={onClose} className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full transition-[background-color,transform] duration-150 hover:bg-paper-ink/10 active:scale-95" aria-label="Close">
           <X size={20} aria-hidden />
         </button>
-        <h2 id="house-title" className="font-display text-2xl">Which house are you in?</h2>
+        <fieldset>
+          <legend className="font-display text-lg">Which game?</legend>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {GAME_MODES.map((m) => (
+              <label
+                key={m.name}
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl border-[3px] px-3 py-2.5 transition-[border-color,background-color] duration-150 has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1f3f8f] ${
+                  judge === m.judge ? 'border-[#1f3f8f] bg-[#1f3f8f]/10' : 'border-paper-ink/20 hover:border-paper-ink/40'
+                }`}
+              >
+                <input type="radio" name="game-mode" className="mt-1 h-4 w-4 accent-[#1f3f8f]" checked={judge === m.judge} onChange={() => setJudge(m.judge)} />
+                <span>
+                  <span className="block font-display">{m.name}</span>
+                  <span className="block text-sm font-semibold leading-snug">{m.text}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <h2 id="house-title" className="mt-5 font-display text-2xl">Which house are you in?</h2>
         <p className="mt-1 font-semibold">Every right answer earns points for your house. Mr. Kevin will know who to blame.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           {school.houses.map((h, i) => {
@@ -175,7 +199,7 @@ function HousePicker({ onPick, onClose }: { onPick: (h: HouseId) => void; onClos
                 key={h.id}
                 type="button"
                 autoFocus={i === 0}
-                onClick={() => onPick(h.id)}
+                onClick={() => onPick(h.id, judge)}
                 className="flex min-h-[60px] items-center gap-3 rounded-xl border-4 bg-white px-3 py-3 text-left font-display text-lg shadow-[0_1px_2px_rgb(0_0_0/0.12),0_6px_14px_rgb(0_0_0/0.12)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgb(0_0_0/0.14),0_10px_20px_rgb(0_0_0/0.16)] active:translate-y-0 active:scale-[0.97] focus-visible:outline-4 focus-visible:outline-offset-2 sm:flex-col sm:text-center"
                 style={{ borderColor: h.color, outlineColor: h.color }}
               >

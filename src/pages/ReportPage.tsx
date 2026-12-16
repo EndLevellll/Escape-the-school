@@ -42,7 +42,7 @@ export function ReportPage() {
           <h1 id="report-title" className="font-display text-3xl sm:text-4xl">Reflection Report</h1>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <p className="font-hand text-xl">
-              {school.name ? `${school.name}. ` : ''}Student: you. Teacher: Mr. Kevin. Lunch time reflection: skipped.
+              {school.name ? `${school.name}. ` : ''}Student: you. Teacher: Mr. Kevin. Lunch time reflection: skipped.{state.judge ? ' (Judge mode)' : ''}
             </p>
             <motion.div
               className="grid h-20 w-20 shrink-0 rotate-6 place-items-center rounded-full border-4 border-[#a8341a] font-display text-3xl text-[#a8341a]"
@@ -121,7 +121,7 @@ export function ReportPage() {
               className="btn-game px-8 py-4 text-xl"
               onClick={() => {
                 startMusic()
-                dispatch({ type: 'newGame', house: state.house ?? undefined })
+                dispatch({ type: 'newGame', house: state.house ?? undefined, judge: state.judge })
               }}
             >
               <RotateCcw aria-hidden /> Play again

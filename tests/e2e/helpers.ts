@@ -72,10 +72,11 @@ async function currentQuestion(page: Page, selector: string, previous: string | 
 }
 
 /** Answer every remaining question in the room correctly. */
-export async function answerAllQuestions(page: Page) {
+export async function answerAllQuestions(page: Page, onQuestion?: (n: number) => Promise<void>) {
   let previous: string | null = null
   for (let i = 0; i < 5; i++) {
     previous = await currentQuestion(page, '#q-text', previous)
+    await onQuestion?.(i + 1)
     await page.getByPlaceholder('Type it here…').fill(answerFor(previous))
     await page.getByRole('button', { name: /^Check/ }).click()
     const next = page.getByRole('button', { name: /^(Next question|Finish the room)$/ })

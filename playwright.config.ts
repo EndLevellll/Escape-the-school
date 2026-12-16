@@ -2,7 +2,9 @@
    Run them with:  npm run test:e2e   (see tests/e2e). */
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 5173
+// The tests get their own server: the normal one (5173) reloads the page when files change,
+// which threw tests back to the title screen halfway through.
+const PORT = 5199
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -27,7 +29,7 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: `npm run dev -- --port ${PORT} --strictPort`,
+    command: `npm run dev -- --port ${PORT} --strictPort --mode e2e`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

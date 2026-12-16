@@ -4,7 +4,7 @@
    ========================================================= */
 import type { HouseId } from '../data/school'
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
-import { levels } from '../data/levels'
+import { levels, roomQuestions } from '../data/levels'
 import type { LevelId, Screen } from './types'
 import type { Spot } from './map'
 
@@ -28,7 +28,9 @@ export interface GameState {
   /** Where the student stands on the map. */
   spot: Spot
   cleared: LevelId[]
-  /** Next question index for each room (0–5). */
+  /** Judge mode: a shorter game, choices on the hardest questions, a slower Mr. Kevin. */
+  judge: boolean
+  /** Next question index for each room (0–5, or 0–3 in Judge mode). */
   progress: Record<LevelId, number>
   /** 0–100. At 100 Mr. Kevin catches the player. */
   threat: number
@@ -43,7 +45,7 @@ export interface GameState {
 }
 
 export type Action =
-  | { type: 'newGame'; house?: HouseId }
+  | { type: 'newGame'; house?: HouseId; judge?: boolean }
   | { type: 'continue' }
   | { type: 'goMap' }
   | { type: 'moveTo'; spot: Spot }
@@ -70,6 +72,7 @@ export function freshState(): GameState {
   return {
     screen: 'start',
     room: null,
+    judge: false,
     spot: 'entrance',
     cleared: [],
     progress: emptyProgress(),
@@ -92,7 +95,7 @@ function withThreat(s: GameState, delta: number): GameState {
 function reducer(s: GameState, a: Action): GameState {
   switch (a.type) {
     case 'newGame':
-      return { ...freshState(), house: a.house ?? null, screen: 'map' }
+      return { ...freshState(), house: a.house ?? null, judge: a.judge ?? false, screen: 'map' }
     case 'continue':
       return {
         ...s,
@@ -106,7 +109,8 @@ function reducer(s: GameState, a: Action): GameState {
       return { ...s, screen: 'room', room: a.id, spot: a.id }
     case 'correct': {
       if (!s.room) return s
-      const next = { ...s.progress, [s.room]: Math.min(5, s.progress[s.room] + 1) }
+      const total = roomQuestions(levels.find((l) => l.id === s.room)!, s.judge).length
+      const next = { ...s.progress, [s.room]: Math.min(total, s.progress[s.room] + 1) }
       return withThreat({ ...s, progress: next }, THREAT.correctAnswer)
     }
     case 'wrong':

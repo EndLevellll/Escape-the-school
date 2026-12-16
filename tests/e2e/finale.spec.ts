@@ -50,3 +50,17 @@ for (const route of ['The slide', 'The wooden walkway'] as const) {
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('escape-the-school:save:v1') ?? '{}').house)).toBe('phoenixes')
   })
 }
+
+test('Play again after a judge-mode game stays in judge mode', async ({ page }) => {
+  await seedSave(page, { cleared: [...ALL] })
+  await page.evaluate(() => {
+    const key = 'escape-the-school:save:v1'
+    const save = JSON.parse(localStorage.getItem(key)!)
+    localStorage.setItem(key, JSON.stringify({ ...save, judge: true, stats: { ...save.stats, finishedAt: Date.now() } }))
+  })
+  await page.reload()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText(/\(Judge mode\)/)).toBeVisible()
+  await page.getByRole('button', { name: 'Play again' }).click()
+  await expect(page.getByText('Judge mode', { exact: true })).toBeVisible()
+})

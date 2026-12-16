@@ -58,6 +58,7 @@ Open `src/data/school.ts` to add your school's name, the reflection time and roo
 
 - **Five questions** with three hints each. Some are hands-on: a Caesar cipher wheel (History), tapping poem letters (Library), lock dials (Science), light bulbs (Computer Lab) and a pocket mirror (Cafeteria).
 - **Mr. Kevin's comebacks**: type a common wrong answer and he has a line for it (`reactions` in `levels.ts`).
+- **Judge mode**: pick it when you start a new game. It is a shorter run (about 10 minutes) with three questions per room, answers to choose from on the 11th-grade ones, and a slower Mr. Kevin.
 - **Look around the room**: after the five questions you see the room in first person. Drag (or use the arrows) to look around with your flashlight and click the object that hides the exit-code digit. Each room also hides one excuse note; other objects just have a joke.
 
 ## The Yard Escape (final level)

@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Check, KeyRound, Sparkles } from 'lucide-react'
-import { levels } from '../data/levels'
+import { levels, roomQuestions } from '../data/levels'
 import { houseTaunts, kevinTaunts, roomStartLines } from '../data/story'
 import { houseName } from '../data/school'
 import { Hud } from '../components/hud/Hud'
@@ -27,8 +27,10 @@ import type { Question } from '../game/types'
 export function RoomPage() {
   const { state, dispatch } = useGame()
   const level = levels.find((l) => l.id === state.room) ?? levels[0]
+  const questions = useMemo(() => roomQuestions(level, state.judge), [level, state.judge])
+  const count = questions.length === 3 ? 'Three' : 'Five'
   const index = state.progress[level.id]
-  const done = index >= level.questions.length
+  const done = index >= questions.length
   const alreadyCleared = state.cleared.includes(level.id)
   const isCafe = level.id === 'cafeteria'
 
@@ -37,12 +39,12 @@ export function RoomPage() {
   const [burst, setBurst] = useState(0)
   const [peek, setPeek] = useState<{ line: string; key: number } | null>(null)
   const peekTimer = useRef<number>()
-  const [cafeLine, setCafeLine] = useState(`${roomStartLines.cafeteria} Five questions. Then we talk about that reflection.`)
+  const [cafeLine, setCafeLine] = useState(`${roomStartLines.cafeteria} ${count} questions. Then we talk about that reflection.`)
   // A value a hands-on puzzle typed in; it belongs to one question only (q = question index).
   const [filled, setFilled] = useState<{ value: string; n: number; q: number } | undefined>()
 
   // The exit-code digit is hidden in one of the room's objects. The room is
-  // only cleared once the player has answered all five AND found it.
+  // only cleared once the player has answered every question AND found it.
   const digitSpot = level.hotspots.find((h) => h.kind === 'digit')
   const excuseSpot = level.hotspots.find((h) => h.kind === 'excuse')
   const foundDigit = !!digitSpot && state.found.includes(digitSpot.id)
@@ -50,7 +52,7 @@ export function RoomPage() {
   const [lookMore, setLookMore] = useState(false)
   const searching = done && !alreadyCleared && !isCafe && !lesson && (!foundDigit || lookMore)
 
-  const question = level.questions[Math.min(index, level.questions.length - 1)]
+  const question = questions[Math.min(index, questions.length - 1)]
 
   const say = (line: string) => {
     if (isCafe) {
@@ -114,14 +116,14 @@ export function RoomPage() {
               </h1>
               <p className="absolute -bottom-5 left-3 rotate-[-3deg] bg-paper px-2 font-hand text-lg leading-tight text-paper-ink shadow">{level.subject}</p>
             </div>
-            <QuestionPips total={level.questions.length} current={index} difficulties={level.questions.map((q) => q.difficulty)} />
+            <QuestionPips total={questions.length} current={index} difficulties={questions.map((q) => q.difficulty)} />
           </div>
 
           {done ? (
             // Before the room is marked cleared, only the "Room cleared" dialog shows,
             // so there is exactly one way out and the digit is always saved.
             alreadyCleared ? (
-              <RoomDone levelName={level.name} lessons={level.questions.map((q) => q.lesson)} onBack={() => dispatch({ type: 'goMap' })} />
+              <RoomDone levelName={level.name} lessons={questions.map((q) => q.lesson)} onBack={() => dispatch({ type: 'goMap' })} />
             ) : null
           ) : (
             <div className={`mx-auto grid w-full items-start gap-6 lg:gap-8 ${isCafe ? 'max-w-6xl lg:grid-cols-[1fr_minmax(0,20rem)]' : 'max-w-3xl'}`}>
@@ -137,7 +139,7 @@ export function RoomPage() {
                   <Surface kind={level.surface}>
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <span className="font-display text-sm opacity-75">
-                        Question {index + 1} of {level.questions.length}
+                        Question {index + 1} of {questions.length}
                       </span>
                       <span className="rounded-full border-2 border-current px-2.5 py-0.5 text-xs font-extrabold opacity-80">{question.difficulty}</span>
                     </div>
@@ -202,7 +204,7 @@ export function RoomPage() {
               </p>
               {/* the full rules only in the first room; after that you know them */}
               {state.cleared.length === 0 && (
-                <p className="mt-3 font-semibold">Five questions, from easy to 11th grade. Stuck? Each question has three hints (a hint costs 2 points of your final grade, a wrong answer 3). The exit-code digit is hidden somewhere in this room. Answer all five, then look around and find it.</p>
+                <p className="mt-3 font-semibold">{count} questions, from easy to 11th grade. Stuck? Each question has three hints (a hint costs 2 points of your final grade, a wrong answer 3). The exit-code digit is hidden somewhere in this room. Answer them all, then look around and find it.</p>
               )}
               <button type="button" data-autofocus className="btn-game mt-5" onClick={() => setShowIntro(false)}>
                 Start
@@ -215,7 +217,7 @@ export function RoomPage() {
           <LessonDialog
             key={`lesson-${lesson.n}`}
             lesson={lesson}
-            last={lesson.n === level.questions.length}
+            last={lesson.n === questions.length}
             onNext={() => setLesson(null)}
           />
         )}
@@ -338,7 +340,7 @@ function RoomClearedDialog({
     <Dialog labelledBy="cleared-title" className="max-w-md">
       <div className="paper relative p-6 pt-8 text-center">
         <span className="tape" aria-hidden />
-        <h2 id="cleared-title" className="font-display text-3xl">{isCafe ? 'All five answered!' : 'Room cleared!'}</h2>
+        <h2 id="cleared-title" className="font-display text-3xl">{isCafe ? 'All answered!' : 'Room cleared!'}</h2>
         {digit !== null && (
           <>
             {foundText && <p className="mt-2 font-hand text-xl leading-snug">{foundText}</p>}

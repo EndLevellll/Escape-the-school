@@ -12,12 +12,14 @@
      Rewrite them freely.
    - `lesson`: shown after a correct answer.
    - `reactions`: Mr. Kevin's comeback when someone types one exact wrong answer.
+   - `judgePicks` / `judgeChoices`: the three questions a room asks in the
+     short Judge mode, and the four answers to choose from there.
    - `hotspots`: things players can search in the room. One per room
      (kind 'digit') hides the exit-code digit; 'excuse' notes are
      collected and read out in the Reflection Report.
    ========================================================= */
 
-import type { Level } from '../game/types'
+import type { Level, Question } from '../game/types'
 
 export const levels: Level[] = [
   {
@@ -38,6 +40,7 @@ export const levels: Level[] = [
       { id: 'math-bin', label: 'Recycling bin', at: [1100, 590, 90, 115], kind: 'excuse', text: '"I was helping a lost calculator find its way home."' },
       { id: 'math-board', label: 'Notice board', at: [1270, 220, 260, 190], kind: 'note', text: '"Maths club: every number welcome. Even the irrational ones."' },
     ],
+    judgePicks: [0, 2, 4],
     questions: [
       {
         difficulty: 'Basic',
@@ -88,6 +91,7 @@ export const levels: Level[] = [
         difficulty: '11th grade',
         q: 'Find the sum of the first 10 terms of 3, 7, 11, 15, … (The answer is the door code for the next room.)',
         answers: ['210'],
+        judgeChoices: ['195', '210', '390', '420'],
         hints: [
           'Use Sₙ = n(a₁ + aₙ) / 2. First find the 10th term.',
           'Example: 2, 4, 6, 8, 10 has 5 terms, so S = 5 × (2 + 10) / 2 = 30.',
@@ -116,6 +120,7 @@ export const levels: Level[] = [
       { id: 'hist-scroll', label: 'World map poster', at: [500, 200, 200, 120], kind: 'excuse', text: '"I was busy conquering Gaul. It took longer than expected."' },
       { id: 'hist-drawer', label: 'Timeline poster', at: [900, 240, 210, 120], kind: 'note', text: 'Pencilled under 1492: "DQVZHU WKH TXHVWLRQV." (Shift back 3.)' },
     ],
+    judgePicks: [0, 2, 4],
     questions: [
       {
         difficulty: 'Basic',
@@ -174,6 +179,7 @@ export const levels: Level[] = [
         interactive: { kind: 'cipherWheel' },
         reactions: [{ match: ['versailles', 'treaty of versailles'], line: 'Versailles is the wrong war. Try about 270 years earlier.' }],
         answers: ['westphalia', 'peace of westphalia', 'the peace of westphalia', 'treaty of westphalia', 'treaties of westphalia'],
+        judgeChoices: ['Versailles', 'Utrecht', 'Westphalia', 'Vienna'],
         hints: [
           'Turn the wheel to +3, then find each coded letter on the INNER ring and read the outer letter above it.',
           'Example: Z on the inner ring sits under W, H sits under E. So it starts W E…',
@@ -201,6 +207,7 @@ export const levels: Level[] = [
       { id: 'lib-lamp', label: 'Beanbag', at: [556, 770, 184, 130], kind: 'excuse', text: '"I sat on a beanbag to read one page. Then it was 3 o\'clock."' },
       { id: 'lib-shelf', label: 'Paper lanterns', at: [566, 96, 308, 100], kind: 'note', text: 'A label on the red one: "Overdue since 1987: How to Avoid Reflection, by Anonymous."' },
     ],
+    judgePicks: [0, 2, 4],
     questions: [
       {
         difficulty: 'Basic',
@@ -292,6 +299,7 @@ export const levels: Level[] = [
       { id: 'sci-goggles', label: 'Sink', at: [160, 616, 210, 160], kind: 'excuse', text: '"My goggles fogged up and I walked the wrong way for 40 minutes."' },
       { id: 'sci-beaker', label: 'DANGER door', at: [1400, 250, 150, 400], kind: 'note', text: 'A sign on the door: "DO NOT DRINK ANYTHING IN HERE. This means you, Kevin."' },
     ],
+    judgePicks: [0, 3, 4],
     questions: [
       {
         difficulty: 'Basic',
@@ -346,6 +354,7 @@ export const levels: Level[] = [
         difficulty: '11th grade',
         q: 'How many moles are in 36 g of water (H₂O)? Use moles = mass ÷ molar mass. (H = 1, O = 16)',
         answers: ['2', 'two'],
+        judgeChoices: ['0.5', '2', '18', '36'],
         hints: [
           'First find the molar mass of H₂O.',
           'Example: 48 g of O₂ (molar mass 32 g/mol) is 48 ÷ 32 = 1.5 mol.',
@@ -372,6 +381,7 @@ export const levels: Level[] = [
       { id: 'comp-keyboard', label: 'Old computer', at: [936, 444, 154, 92], kind: 'excuse', text: '"My computer was updating. 1 of 847 updates."' },
       { id: 'comp-monitor', label: 'Browser stickers', at: [990, 180, 600, 120], kind: 'note', text: 'Written tiny under the stickers: "01001011 01000101 01010110 01001001 01001110" (that spells KEVIN).' },
     ],
+    judgePicks: [0, 3, 4],
     questions: [
       {
         difficulty: 'Basic',
@@ -425,6 +435,7 @@ export const levels: Level[] = [
         q: 'What is the hexadecimal number FF in decimal? (In hex, A–F mean 10–15.)',
         interactive: { kind: 'hexDials' },
         answers: ['255'],
+        judgeChoices: ['30', '165', '255', '256'],
         reactions: [{ match: ['1515'], line: 'Hex is not two numbers glued together.' }, { match: ['256'], line: 'Off by one. Count from zero.' }],
         hints: [
           'In hex, A=10 … F=15, and each place is worth 16 times the one to its right.',
@@ -450,6 +461,7 @@ export const levels: Level[] = [
     outro: 'Mr. Kevin points at the keypad on the exit door.',
     learned: 'Laws of reflection and motion',
     hotspots: [],
+    judgePicks: [0, 1, 4],
     questions: [
       {
         difficulty: 'Basic',
@@ -505,6 +517,7 @@ export const levels: Level[] = [
         mirror: true,
         interactive: { kind: 'pocketMirror' },
         answers: ['15'],
+        judgeChoices: ['7.5', '15', '20', '40'],
         reactions: [{ match: ['7.5', '7,5'], line: 'You added the fractions. Subtract: 1/10 minus 1/30.' }],
         hints: [
           'Put in what you know: 1/10 = 1/30 + 1/dᵢ, then get 1/dᵢ on its own.',
@@ -517,6 +530,15 @@ export const levels: Level[] = [
     ],
   },
 ]
+
+/** The questions a room asks: all five, or in Judge mode three, with choices on the hardest. */
+export function roomQuestions(level: Level, judge: boolean): Question[] {
+  if (!judge) return level.questions
+  return level.judgePicks.map((i) => {
+    const q = level.questions[i]
+    return { ...q, wordBank: q.wordBank ?? q.judgeChoices }
+  })
+}
 
 /** The five-digit code on the exit door. Built from the digits above: 4-7-2-9-5. */
 export const EXIT_CODE = levels

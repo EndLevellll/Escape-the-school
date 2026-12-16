@@ -51,6 +51,8 @@ export interface Question {
   mirror?: boolean
   /** Words to choose from, shown under the question; clicking one puts it in the answer box. */
   wordBank?: string[]
+  /** Judge mode only: four answers to choose from (the right one must be in `answers`). */
+  judgeChoices?: string[]
 }
 
 /** Something drawn in a room that the player can click while looking around. */
@@ -84,6 +86,8 @@ export interface Level {
   outro: string
   learned: string
   questions: Question[]
+  /** Judge mode asks only these questions (numbers count from 0). */
+  judgePicks: number[]
   hotspots: Hotspot[]
 }
 
